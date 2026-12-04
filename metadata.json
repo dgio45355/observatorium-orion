@@ -1,0 +1,6 @@
+{
+  "name": "Observatórium Orion · Arnutovce",
+  "description": "Amatérsky astronomický projekt v Arnutovciach na Spiši. Pozorovanie nočnej oblohy, Slnka, planét a hlbokého vesmíru ďalekohľadom Bresser Spica 130/650 EQ3.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

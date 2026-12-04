@@ -1,0 +1,737 @@
+import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { IMAGES, PROGRAMS_LIST } from '../data/observatoryData';
+import { ProgramId } from '../types/navigation';
+import { SmartImage } from '../components/SmartImage';
+import { OPTIC_EASE, Reveal } from '../components/MotionPrimitives';
+import {
+  EmailDispatchResult,
+  formatIsoDateSk,
+  getUpcomingFridaySaturdayDates,
+  isFridayOrSaturday,
+  isValidEmailAddress,
+  OBSERVATORY_TARGET_EMAIL,
+  sendFormToObservatoryEmail,
+  toLocalIsoDate,
+} from '../utils/emailForms';
+
+interface KontaktPageProps {
+  initialProgram?: ProgramId;
+}
+
+type InquiryType = 'Všeobecná otázka' | ProgramId;
+
+export function KontaktPage({ initialProgram }: KontaktPageProps) {
+  const [inquiryType, setInquiryType] = useState<InquiryType>(initialProgram || 'Keď sa zotmie');
+  const [preferredDate, setPreferredDate] = useState('');
+  const [visitors, setVisitors] = useState('2');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [dispatchResult, setDispatchResult] = useState<
+    (EmailDispatchResult & { chosenProgramLabel: string }) | null
+  >(null);
+
+  const todayIso = useMemo(() => toLocalIsoDate(new Date()), []);
+  const upcomingWeekendDates = useMemo(() => getUpcomingFridaySaturdayDates(4), []);
+
+  useEffect(() => {
+    if (initialProgram) {
+      setInquiryType(initialProgram);
+    }
+  }, [initialProgram]);
+
+  const isObservationRequest = inquiryType !== 'Všeobecná otázka';
+  const selectedProgramObj = useMemo(
+    () => PROGRAMS_LIST.find((p) => p.id === inquiryType) || null,
+    [inquiryType]
+  );
+
+  const dateInvalidDay = Boolean(
+    isObservationRequest && preferredDate && !isFridayOrSaturday(preferredDate)
+  );
+
+  const handleDateChange = (value: string) => {
+    setPreferredDate(value);
+    setValidationError(null);
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setValidationError(null);
+    setDispatchResult(null);
+
+    if (dateInvalidDay) {
+      setValidationError(
+        'Pozorujeme iba v piatok a v sobotu. Vyberte prosím piatkový alebo sobotný termín.'
+      );
+      return;
+    }
+
+    if (!name.trim() || !isValidEmailAddress(email) || !message.trim()) {
+      setValidationError('Vyplňte prosím meno, platnú e-mailovú adresu a text správy.');
+      return;
+    }
+
+    setSending(true);
+    const programLabel = selectedProgramObj
+      ? `${selectedProgramObj.title} (${selectedProgramObj.schedule})`
+      : 'Všeobecná otázka (bez programu)';
+
+    const subject = selectedProgramObj
+      ? `Žiadosť o pozorovanie – Program: ${selectedProgramObj.title} (${name.trim()})`
+      : `Správa z webu – ${name.trim()}`;
+
+    const formattedDate = preferredDate ? formatIsoDateSk(preferredDate) : 'Neuvedený';
+
+    const extraFields: Record<string, string> = {
+      'Požadovaný program': programLabel,
+      'Typ dopytu': isObservationRequest ? 'Žiadosť o pozorovanie' : 'Všeobecná otázka',
+    };
+
+    if (isObservationRequest) {
+      extraFields['Preferovaný termín (iba piatok a sobota)'] = formattedDate;
+      if (visitors) extraFields['Počet osôb'] = visitors;
+    }
+
+    const composedMessageLines = [
+      `Požadovaný program: ${programLabel}`,
+      ...(isObservationRequest
+        ? [
+            `Preferovaný termín (piatok/sobota): ${formattedDate}`,
+            `Počet osôb: ${visitors}`,
+          ]
+        : []),
+      '',
+      'Správa od návštevníka:',
+      message.trim(),
+    ];
+
+    const result = await sendFormToObservatoryEmail({
+      formType: isObservationRequest ? 'Žiadosť o pozorovanie' : 'Kontakt',
+      senderName: name,
+      senderEmail: email,
+      subject,
+      message: composedMessageLines.join('\n'),
+      extraFields,
+    });
+
+    setSending(false);
+    setDispatchResult({
+      ...result,
+      chosenProgramLabel: selectedProgramObj ? selectedProgramObj.title : 'Všeobecná otázka',
+    });
+
+    if (result.status === 'sent' || result.status === 'needs_activation') {
+      setName('');
+      setEmail('');
+      setMessage('');
+      setPreferredDate('');
+    }
+  };
+
+  return (
+    <div className="flex flex-col w-full">
+      {/* Header Section */}
+      <section className="relative w-full overflow-hidden py-space-xl">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-surface-container-low pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-margin relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-end">
+            <div className="lg:col-span-7 flex flex-col gap-space-md">
+              <span className="font-label-sm text-label-sm text-primary uppercase tracking-widest">
+                Arnutovce · Spiš · Slovenský raj
+              </span>
+              <h1 className="font-display-lg text-display-lg text-on-surface">
+                Praktické informácie a kontakt
+              </h1>
+              <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+                Malý dvor na Spiši, jeden ďalekohľad a obloha, ktorá nikdy neprestane prekvapovať.
+                Pozorujeme iba v piatok a v sobotu za jasného počasia.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="relative rounded-xl overflow-hidden shadow-xl aspect-[16/10] bg-surface-container">
+                <SmartImage
+                  src={IMAGES.contactNightSky}
+                  alt="Nočná obloha nad Spišom a okolím Arnutoviec"
+                  fallbackTitle="Nočná obloha nad Spišom"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-surface-container-lowest/20 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-space-sm">
+                  <span className="font-label-sm text-label-sm text-starlight-white uppercase">
+                    Nočná obloha nad Spišom
+                  </span>
+                  <span className="font-label-sm text-label-sm text-primary tabular-nums">
+                    48°59&apos;N 20°28&apos;E
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content + Contact Form */}
+      <section className="w-full pb-space-xl">
+        <div className="max-w-7xl mx-auto px-margin">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+            {/* Left Info Cards */}
+            <div className="lg:col-span-6 flex flex-col gap-space-lg">
+              <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl p-space-lg shadow-md flex flex-col gap-space-md">
+                <div className="flex items-center justify-between">
+                  <span className="font-label-sm text-label-sm text-primary uppercase">
+                    01 / Kde nás nájdete
+                  </span>
+                  <span className="material-symbols-outlined text-primary">location_on</span>
+                </div>
+                <h2 className="font-headline-md text-headline-md text-on-surface">
+                  Kontaktné údaje
+                </h2>
+
+                <div className="flex flex-col gap-space-md pt-space-xs">
+                  <div className="flex items-start gap-space-md bg-surface-container-low rounded-lg p-space-md">
+                    <span className="material-symbols-outlined text-celestial-gold mt-0.5">
+                      home_pin
+                    </span>
+                    <div className="flex flex-col gap-space-xs min-w-0">
+                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                        Adresa observatória
+                      </span>
+                      <span className="font-title-md text-title-md text-on-surface">
+                        Arnutovce 7, 053 13 Arnutovce
+                      </span>
+                      <span className="font-body-md text-body-md text-on-surface-variant">
+                        Okres Spišská Nová Ves · Slovenský raj
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-space-md bg-surface-container-low rounded-lg p-space-md">
+                    <span className="material-symbols-outlined text-celestial-gold mt-0.5">
+                      calendar_month
+                    </span>
+                    <div className="flex flex-col gap-space-xs min-w-0">
+                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                        Pozorovacie dni
+                      </span>
+                      <span className="font-title-md text-title-md text-on-surface">
+                        Iba piatok a sobota
+                      </span>
+                      <span className="font-body-md text-body-md text-on-surface-variant">
+                        Všetky denné aj večerné programy prebiehajú výhradne v piatok a v sobotu za
+                        jasného počasia.
+                      </span>
+                    </div>
+                  </div>
+
+                  <a
+                    href="mailto:observatoriumorionarnutovce@gmail.com"
+                    className="flex items-start gap-space-md bg-surface-container-low hover:bg-surface-container-high rounded-lg p-space-md transition-colors group"
+                  >
+                    <span className="material-symbols-outlined text-celestial-gold mt-0.5">
+                      mail
+                    </span>
+                    <div className="flex flex-col gap-space-xs min-w-0">
+                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                        E-mailová komunikácia
+                      </span>
+                      <span className="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors break-all">
+                        observatoriumorionarnutovce@gmail.com
+                      </span>
+                      <span className="font-body-md text-body-md text-on-surface-variant">
+                        Odpovedáme spravidla do 24 hodín.
+                      </span>
+                    </div>
+                  </a>
+                </div>
+              </div>
+
+              <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl p-space-lg shadow-md flex flex-col gap-space-md">
+                <div className="flex items-center justify-between">
+                  <span className="font-label-sm text-label-sm text-primary uppercase">
+                    02 / Logistika
+                  </span>
+                  <span className="material-symbols-outlined text-primary">directions_car</span>
+                </div>
+                <h2 className="font-headline-md text-headline-md text-on-surface">
+                  Parkovanie a príchod
+                </h2>
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                  Observatórium sa nachádza na súkromnom dvore v tichej časti obce Arnutovce. Aby
+                  sme zachovali adaptáciu očí na tmu, prosíme návštevníkov o ohľaduplnosť pri
+                  príchode.
+                </p>
+                <ul className="flex flex-col gap-space-sm">
+                  <li className="flex items-start gap-space-sm">
+                    <span className="material-symbols-outlined text-celestial-gold text-title-md mt-0.5">
+                      check_circle
+                    </span>
+                    <span className="font-body-md text-body-md text-on-surface">
+                      Bezplatné parkovanie priamo pred domom č. 7 alebo na priľahlom obecnom
+                      priestranstve.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-space-sm">
+                    <span className="material-symbols-outlined text-celestial-gold text-title-md mt-0.5">
+                      check_circle
+                    </span>
+                    <span className="font-body-md text-body-md text-on-surface">
+                      Pri príchode po zotmení stlmte diaľkové svetlá a použite červené svetlo, ak ho
+                      máte.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-space-sm">
+                    <span className="material-symbols-outlined text-celestial-gold text-title-md mt-0.5">
+                      check_circle
+                    </span>
+                    <span className="font-body-md text-body-md text-on-surface">
+                      Príďte prosím 10 minút pred začiatkom dohodnutého pozorovania.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl p-space-lg shadow-md flex flex-col gap-space-md">
+                <div className="flex items-center justify-between">
+                  <span className="font-label-sm text-label-sm text-primary uppercase">
+                    03 / Komfort pod hviezdami
+                  </span>
+                  <span className="material-symbols-outlined text-primary">ac_unit</span>
+                </div>
+                <h2 className="font-headline-md text-headline-md text-on-surface">
+                  Čo si obliecť
+                </h2>
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                  Pozorovanie prebieha pod holým nebom na otvorenom dvore. Aj počas letných nocí
+                  dokáže teplota na Spiši po polnoci výrazne klesnúť.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                  <div className="bg-surface-container-low rounded-lg p-space-md flex items-center gap-space-sm">
+                    <span className="material-symbols-outlined text-celestial-gold">layers</span>
+                    <span className="font-body-md text-body-md text-on-surface">
+                      Teplé vrstvené oblečenie
+                    </span>
+                  </div>
+                  <div className="bg-surface-container-low rounded-lg p-space-md flex items-center gap-space-sm">
+                    <span className="material-symbols-outlined text-celestial-gold">hiking</span>
+                    <span className="font-body-md text-body-md text-on-surface">
+                      Pevná uzavretá obuv
+                    </span>
+                  </div>
+                  <div className="bg-surface-container-low rounded-lg p-space-md flex items-center gap-space-sm">
+                    <span className="material-symbols-outlined text-celestial-gold">coffee</span>
+                    <span className="font-body-md text-body-md text-on-surface">
+                      Čiapka a termoska s čajom
+                    </span>
+                  </div>
+                  <div className="bg-surface-container-low rounded-lg p-space-md flex items-center gap-space-sm">
+                    <span className="material-symbols-outlined text-celestial-gold">
+                      flashlight_on
+                    </span>
+                    <span className="font-body-md text-body-md text-on-surface">
+                      Čelovka s červeným svetlom
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Sticky Contact Form */}
+            <div className="lg:col-span-6 lg:sticky lg:top-28">
+              <div className="bg-surface-container/90 backdrop-blur-xl rounded-xl p-space-lg shadow-xl flex flex-col gap-space-md">
+                <div className="flex items-center justify-between">
+                  <span className="font-label-sm text-label-sm text-primary uppercase">
+                    Napíšte nám
+                  </span>
+                  <span className="material-symbols-outlined text-primary">edit_note</span>
+                </div>
+                <h2 className="font-headline-md text-headline-md text-on-surface">
+                  Kontaktný formulár a žiadosť o pozorovanie
+                </h2>
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                  Máte otázku alebo záujem o pozorovanie? Formulár sa odošle na adresu{' '}
+                  <span className="text-primary font-medium">{OBSERVATORY_TARGET_EMAIL}</span>.
+                </p>
+
+                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-space-md pt-space-xs">
+                  <div className="flex flex-col gap-space-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-label-md text-label-md text-on-surface-variant uppercase">
+                        Aký program chcete?
+                      </span>
+                      <span className="font-label-sm text-label-sm text-primary uppercase">
+                        Iba piatok a sobota
+                      </span>
+                    </div>
+
+                    <div
+                      id="contact-inquiry-type"
+                      role="radiogroup"
+                      aria-label="Aký program chcete?"
+                      className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                    >
+                      {PROGRAMS_LIST.map((prog) => {
+                        const active = inquiryType === prog.id;
+                        return (
+                          <button
+                            key={prog.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => {
+                              setInquiryType(prog.id);
+                              if (Number(visitors) > prog.maxVisitors) {
+                                setVisitors(String(prog.maxVisitors));
+                              }
+                            }}
+                            className={`text-left rounded-lg p-3 border transition-colors cursor-pointer flex flex-col gap-1 ${
+                              active
+                                ? 'bg-primary/15 border-primary text-on-surface shadow-sm'
+                                : 'bg-surface-container-lowest border-outline-variant/25 text-on-surface-variant hover:text-on-surface hover:border-primary/40'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-title-md text-sm text-on-surface leading-tight">
+                                {prog.title}
+                              </span>
+                              <span
+                                className={`material-symbols-outlined text-[18px] shrink-0 ${
+                                  active ? 'text-primary' : 'text-on-surface-variant/50'
+                                }`}
+                              >
+                                {active ? 'radio_button_checked' : 'radio_button_unchecked'}
+                              </span>
+                            </div>
+                            <span className="font-label-sm text-[11px] text-primary uppercase tracking-wider">
+                              {prog.badge} · {prog.durationOrCapacity}
+                            </span>
+                            <span className="font-body-md text-xs text-on-surface-variant">
+                              {prog.schedule}
+                            </span>
+                          </button>
+                        );
+                      })}
+
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={inquiryType === 'Všeobecná otázka'}
+                        onClick={() => setInquiryType('Všeobecná otázka')}
+                        className={`text-left rounded-lg p-3 border transition-colors cursor-pointer flex flex-col gap-1 ${
+                          inquiryType === 'Všeobecná otázka'
+                            ? 'bg-primary/15 border-primary text-on-surface shadow-sm'
+                            : 'bg-surface-container-lowest border-outline-variant/25 text-on-surface-variant hover:text-on-surface hover:border-primary/40'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-title-md text-sm text-on-surface leading-tight">
+                            Všeobecná otázka
+                          </span>
+                          <span
+                            className={`material-symbols-outlined text-[18px] shrink-0 ${
+                              inquiryType === 'Všeobecná otázka'
+                                ? 'text-primary'
+                                : 'text-on-surface-variant/50'
+                            }`}
+                          >
+                            {inquiryType === 'Všeobecná otázka'
+                              ? 'radio_button_checked'
+                              : 'radio_button_unchecked'}
+                          </span>
+                        </div>
+                        <span className="font-label-sm text-[11px] text-electric uppercase tracking-wider">
+                          Bez konkrétneho programu
+                        </span>
+                        <span className="font-body-md text-xs text-on-surface-variant">
+                          Otázka k počasiu, ceste alebo technike
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="rounded-lg bg-surface-container-low border border-outline-variant/20 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-on-surface-variant">Požadovaný program v správe:</span>
+                      <span className="font-title-md text-primary">
+                        {selectedProgramObj
+                          ? `${selectedProgramObj.title} (${selectedProgramObj.schedule})`
+                          : 'Všeobecná otázka (bez programu)'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {isObservationRequest && (
+                    <div className="flex flex-col gap-space-sm rounded-lg bg-surface-container-low/70 border border-outline-variant/20 p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label
+                          htmlFor="contact-date"
+                          className="font-label-md text-label-md text-on-surface-variant uppercase"
+                        >
+                          Preferovaný termín (iba piatok a sobota)
+                        </label>
+                        {preferredDate && isFridayOrSaturday(preferredDate) && (
+                          <span className="font-label-sm text-xs text-primary">
+                            {formatIsoDateSk(preferredDate)}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {upcomingWeekendDates.map((opt) => {
+                          const active = preferredDate === opt.iso;
+                          return (
+                            <button
+                              key={opt.iso}
+                              type="button"
+                              onClick={() => handleDateChange(opt.iso)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-label-md transition-colors cursor-pointer tabular-nums ${
+                                active
+                                  ? 'bg-primary text-on-primary'
+                                  : 'bg-surface-container-lowest border border-outline-variant/25 text-on-surface-variant hover:text-on-surface hover:border-primary/40'
+                              }`}
+                            >
+                              {opt.shortLabel}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                        <div className="flex flex-col gap-1">
+                          <input
+                            id="contact-date"
+                            type="date"
+                            min={todayIso}
+                            value={preferredDate}
+                            onChange={(e) => handleDateChange(e.target.value)}
+                            aria-invalid={dateInvalidDay}
+                            className={`w-full bg-surface-container-lowest text-on-surface rounded-lg px-4 py-3 font-body-md text-body-md focus:outline-none focus:ring-2 transition-colors ${
+                              dateInvalidDay
+                                ? 'ring-2 ring-error/70 focus:ring-error'
+                                : 'focus:ring-primary/50'
+                            }`}
+                          />
+                          {dateInvalidDay && (
+                            <span className="text-xs text-error">
+                              Pozorujeme iba v piatok a v sobotu. Vyberte prosím piatok alebo
+                              sobotu.
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <select
+                            id="contact-visitors"
+                            aria-label="Počet osôb"
+                            value={visitors}
+                            onChange={(e) => setVisitors(e.target.value)}
+                            className="w-full bg-surface-container-lowest text-on-surface rounded-lg px-4 py-3 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
+                          >
+                            {Array.from(
+                              { length: selectedProgramObj?.maxVisitors || 6 },
+                              (_, i) => i + 1
+                            ).map((n) => (
+                              <option key={n} value={String(n)}>
+                                {n === 1 ? '1 osoba' : n < 5 ? `${n} osoby` : `${n} osôb`}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-space-xs">
+                    <label
+                      htmlFor="contact-name"
+                      className="font-label-md text-label-md text-on-surface-variant uppercase"
+                    >
+                      Meno
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Vaše meno alebo prezývka"
+                      required
+                      className="w-full bg-surface-container-lowest text-on-surface placeholder-on-surface-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-space-xs">
+                    <label
+                      htmlFor="contact-email"
+                      className="font-label-md text-label-md text-on-surface-variant uppercase"
+                    >
+                      E-mail
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="vas@email.sk"
+                      required
+                      className="w-full bg-surface-container-lowest text-on-surface placeholder-on-surface-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-space-xs">
+                    <label
+                      htmlFor="contact-message"
+                      className="font-label-md text-label-md text-on-surface-variant uppercase"
+                    >
+                      Správa
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      rows={4}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder={
+                        selectedProgramObj
+                          ? `Napíšte nám k programu ${selectedProgramObj.title} (napr. čas príchodu alebo čo chcete vidieť)...`
+                          : 'Napíšte nám, čo vás zaujíma...'
+                      }
+                      required
+                      className="w-full bg-surface-container-lowest text-on-surface placeholder-on-surface-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors resize-none"
+                    />
+                  </div>
+
+                  <div className="pt-space-xs flex flex-col gap-space-sm">
+                    <motion.button
+                      type="submit"
+                      disabled={sending}
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.15, ease: OPTIC_EASE }}
+                      className="w-full bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container disabled:opacity-60 font-title-md text-title-md px-6 py-3.5 rounded-lg transition-colors flex items-center justify-center gap-space-sm cursor-pointer"
+                    >
+                      <span>
+                        {sending
+                          ? 'Odosielam na e-mail...'
+                          : selectedProgramObj
+                          ? `Odoslať žiadosť (${selectedProgramObj.title})`
+                          : 'Odoslať správu'}
+                      </span>
+                      <span className="material-symbols-outlined text-title-md">send</span>
+                    </motion.button>
+
+                    {validationError && (
+                      <div
+                        role="alert"
+                        className="rounded-lg bg-error-container/35 border border-error/40 text-error px-4 py-3 font-body-md text-body-md flex items-center gap-space-sm"
+                      >
+                        <span className="material-symbols-outlined shrink-0">error</span>
+                        <span>{validationError}</span>
+                      </div>
+                    )}
+
+                    <AnimatePresence>
+                      {dispatchResult && (
+                        <motion.div
+                          role="status"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.2, ease: OPTIC_EASE }}
+                          className={`rounded-lg px-4 py-3 font-body-md text-body-md flex flex-col gap-space-sm ${
+                            dispatchResult.status === 'fallback_mailto'
+                              ? 'bg-surface-container-high border border-electric/45 text-on-surface'
+                              : 'bg-primary/15 border border-primary/35 text-on-surface'
+                          }`}
+                        >
+                          <div className="flex items-start gap-space-sm">
+                            <span
+                              className={`material-symbols-outlined shrink-0 mt-0.5 ${
+                                dispatchResult.status === 'fallback_mailto'
+                                  ? 'text-electric'
+                                  : 'text-primary'
+                              }`}
+                            >
+                              {dispatchResult.status === 'fallback_mailto'
+                                ? 'forward_to_inbox'
+                                : 'check_circle'}
+                            </span>
+                            <div className="flex flex-col gap-1">
+                              <span className="text-xs font-label-md uppercase text-primary">
+                                Požadovaný program: {dispatchResult.chosenProgramLabel}
+                              </span>
+                              <span>{dispatchResult.feedback}</span>
+                            </div>
+                          </div>
+                          <a
+                            href={dispatchResult.mailtoUrl}
+                            className="inline-flex items-center gap-1.5 text-sm font-title-md text-primary hover:underline self-start"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">mail</span>
+                            <span>Odoslať aj priamo cez môj e-mail</span>
+                          </a>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Map Card */}
+      <Reveal className="w-full pb-space-xl">
+        <div className="max-w-7xl mx-auto px-margin">
+          <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-5 p-space-lg flex flex-col justify-between gap-space-md">
+              <div className="flex flex-col gap-space-sm">
+                <span className="font-label-sm text-label-sm text-primary uppercase">
+                  Poloha na mape
+                </span>
+                <h2 className="font-headline-md text-headline-md text-on-surface">
+                  Arnutovce, Spiš, Slovenský raj
+                </h2>
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                  Obec leží len pár minút jazdy od Spišskej Novej Vsi a na prahu Slovenského raja,
+                  mimo hlavného svetelného znečistenia miest.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-space-xs bg-surface-container-low rounded-lg p-space-md">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                    Bortle trieda
+                  </span>
+                  <span className="font-label-md text-label-md text-primary">
+                    Trieda 4 · Vidiecka obloha
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                    Nadmorská výška
+                  </span>
+                  <span className="font-label-md text-label-md text-on-surface tabular-nums">
+                    515 m n. m.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 relative min-h-[280px] lg:min-h-[340px]">
+              <SmartImage
+                src={IMAGES.contactMapArnutovce}
+                alt="Mapa lokality Arnutovce, Spiš, Slovenský raj"
+                fallbackTitle="Arnutovce · Spiš · Slovenský raj"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-surface-container/80 via-transparent to-transparent pointer-events-none hidden lg:block" />
+            </div>
+          </div>
+        </div>
+      </Reveal>
+    </div>
+  );
+}

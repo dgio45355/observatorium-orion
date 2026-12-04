@@ -1,0 +1,734 @@
+import { FormEvent, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { IMAGES, PROGRAMS_LIST, WeatherState } from '../data/observatoryData';
+import { NavigateFn } from '../types/navigation';
+import { SmartImage } from '../components/SmartImage';
+import { OPTIC_EASE, Reveal, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
+import {
+  isValidEmailAddress,
+  sendFormToObservatoryEmail,
+} from '../utils/emailForms';
+
+interface DomovPageProps {
+  onNavigate: NavigateFn;
+  weather: WeatherState;
+  onRefreshWeather: () => void;
+}
+
+export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPageProps) {
+  const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [submittingNewsletter, setSubmittingNewsletter] = useState(false);
+  const [newsletterFeedback, setNewsletterFeedback] = useState<{
+    message: string;
+    isError?: boolean;
+    mailtoUrl?: string;
+  } | null>(null);
+
+  const handleNewsletterSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!isValidEmailAddress(email) || !consent) {
+      setNewsletterFeedback({
+        message: 'Vyplňte platnú e-mailovú adresu a potvrďte súhlas s odberom.',
+        isError: true,
+      });
+      return;
+    }
+
+    setSubmittingNewsletter(true);
+    setNewsletterFeedback(null);
+
+    const result = await sendFormToObservatoryEmail({
+      formType: 'Newsletter',
+      senderName: 'Odberateľ newslettera',
+      senderEmail: email,
+      subject: `Nový odberateľ newslettera: ${email.trim()}`,
+      message: `Žiadosť o prihlásenie na odber astronomického newslettera pre e-mail: ${email.trim()}. Súhlas udelený.`,
+    });
+
+    setSubmittingNewsletter(false);
+    setNewsletterFeedback({
+      message: result.feedback,
+      mailtoUrl: result.mailtoUrl,
+    });
+
+    if (result.status === 'sent' || result.status === 'needs_activation') {
+      setEmail('');
+      setConsent(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col w-full">
+      {/* 1. Full-bleed Atmospheric Hero Section */}
+      <section className="relative w-full -mt-16 min-h-[680px] lg:min-h-[760px] flex items-end overflow-hidden bg-surface-container-lowest border-b border-outline-variant/15">
+        <motion.div
+          initial={{ scale: 1.08, opacity: 0.55 }}
+          animate={{ scale: 1.02, opacity: 0.78 }}
+          transition={{ duration: 1.4, ease: OPTIC_EASE }}
+          className="absolute inset-0"
+        >
+          <SmartImage
+            src={IMAGES.heroOrionM42}
+            alt="M42 Veľká hmlovina v Orióne"
+            fallbackTitle="M42 · Veľká hmlovina v Orióne"
+            className="w-full h-full object-cover object-center"
+          />
+        </motion.div>
+        <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-surface/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-surface/55" />
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-margin pt-36 pb-24 lg:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-gutter items-end">
+          <div className="lg:col-span-8 flex flex-col gap-space-md">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.32, ease: OPTIC_EASE }}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-wider uppercase"
+            >
+              <span className="text-primary font-medium">ARNUTOVCE · SPIŠ · SLOVENSKÝ RAJ</span>
+              <span className="text-outline-variant">/</span>
+              <span className="text-electric tabular-nums">48.99° N · 20.53° E · BORTLE 4</span>
+            </motion.div>
+            <motion.h1
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.06, ease: OPTIC_EASE }}
+              className="font-display-lg text-display-lg text-on-surface max-w-3xl"
+            >
+              Orion – keď sa pohľad na oblohu mení na objavovanie.
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.38, delay: 0.12, ease: OPTIC_EASE }}
+              className="font-body-lg text-body-lg text-on-surface-variant max-w-xl"
+            >
+              Malý dvor na Spiši. Jeden ďalekohľad Bresser Spica 130/650 EQ3. A obloha, ktorá nikdy
+              neprestane prekvapovať.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.18, ease: OPTIC_EASE }}
+              className="flex flex-wrap items-center gap-3 pt-space-sm"
+            >
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.16, ease: OPTIC_EASE }}
+                onClick={() => onNavigate('aktualne-na-oblohe')}
+                className="group inline-flex items-center gap-space-sm bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-5 py-3 rounded-lg transition-colors shadow-lg cursor-pointer whitespace-nowrap"
+              >
+                <span>Aktuálne na oblohe</span>
+                <span className="material-symbols-outlined text-[20px] group-hover:translate-x-0.5 transition-transform">
+                  arrow_forward
+                </span>
+              </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.16, ease: OPTIC_EASE }}
+                onClick={() => onNavigate('pozorovanie-astrofotografia')}
+                className="inline-flex items-center gap-space-sm bg-surface-container/90 backdrop-blur-md border border-electric/35 text-on-surface hover:border-electric hover:text-electric font-title-md text-title-md px-5 py-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span className="material-symbols-outlined text-electric text-[19px]">
+                  explore
+                </span>
+                <span>Pozorovanie a astrofoto</span>
+              </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.16, ease: OPTIC_EASE }}
+                onClick={() => onNavigate('encyklopedia')}
+                className="inline-flex items-center gap-space-sm bg-surface-container/85 backdrop-blur-md border border-outline-variant/25 text-on-surface hover:bg-surface-container-high hover:border-primary/40 font-title-md text-title-md px-5 py-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>Vesmírna encyklopédia</span>
+              </motion.button>
+            </motion.div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.45, delay: 0.25 }}
+            className="lg:col-span-4 flex lg:justify-end items-end"
+          >
+            <p className="font-mono text-[11px] tracking-wider text-on-surface-variant/85 uppercase text-left lg:text-right max-w-xs leading-relaxed">
+              M42 · VEĽKÁ HMLOVINA V ORIÓNE / ILUSTRAČNÁ SNÍMKA, NIE Z ARNUTOVIEC
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 2. Live Weather & Observing Conditions Dashboard Card */}
+      <Reveal y={16} delay={0.05} className="relative z-20 w-full max-w-7xl mx-auto px-margin -mt-10">
+        <section>
+          <div className="bg-surface-container/95 backdrop-blur-xl rounded-xl p-6 lg:p-8 shadow-xl border border-outline-variant/20">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pb-6 border-b border-outline-variant/15">
+              <div className="flex flex-col gap-space-xs">
+                <div className="flex items-center gap-space-sm">
+                  <span
+                    className={`material-symbols-outlined text-[18px] ${
+                      weather.isFallback
+                        ? 'text-error'
+                        : weather.isStale
+                        ? 'text-tertiary'
+                        : 'text-electric'
+                    }`}
+                  >
+                    {weather.isFallback
+                      ? 'cloud_off'
+                      : weather.isStale
+                      ? 'schedule'
+                      : 'cloud_queue'}
+                  </span>
+                  <span
+                    className={`font-mono text-xs tracking-wider uppercase ${
+                      weather.isFallback
+                        ? 'text-error'
+                        : weather.isStale
+                        ? 'text-tertiary'
+                        : 'text-electric'
+                    }`}
+                  >
+                    {weather.isFallback
+                      ? 'MERANIE NEDOSTUPNÉ (OFFLINE) · ARNUTOVCE'
+                      : weather.isStale
+                      ? `ZASTARANÉ DÁTA · OPEN-METEO · POSLEDNÁ AKTUALIZÁCIA ${weather.lastUpdated ?? '—'}`
+                      : `LIVE TELEMETRIA · OPEN-METEO · AKTUALIZOVANÉ ${weather.lastUpdated ?? ''}`}
+                  </span>
+                </div>
+                <h2 className="font-headline-sm text-headline-sm text-on-surface">
+                  Aktuálne počasie a pozorovacie podmienky
+                </h2>
+                {weather.error && (
+                  <p className={`text-xs font-body-md ${weather.isStale ? 'text-tertiary' : 'text-error'}`}>
+                    {weather.error}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-space-sm">
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() =>
+                    onNavigate('aktualne-na-oblohe', {
+                      skySection: 'podmienky-pocasie',
+                    })
+                  }
+                  className="flex items-center gap-space-md bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/20 hover:border-primary/40 px-4 py-2.5 rounded-lg transition-colors cursor-pointer text-left"
+                >
+                  <div className="flex flex-col">
+                    <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                      ORION SKY MONITOR
+                    </span>
+                    <span
+                      className={`font-title-md text-title-md ${
+                        weather.isFallback
+                          ? 'text-error'
+                          : weather.isStale
+                          ? 'text-tertiary'
+                          : weather.isGood
+                          ? 'text-primary'
+                          : 'text-error'
+                      }`}
+                    >
+                      {weather.statusLabel}
+                    </span>
+                  </div>
+                  <svg
+                    aria-hidden="true"
+                    className="w-16 h-8 text-electric"
+                    fill="none"
+                    viewBox="0 0 64 32"
+                  >
+                    <motion.path
+                      d="M2 26 C14 24, 22 10, 32 14 C42 18, 50 6, 62 8"
+                      opacity="0.65"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeWidth="2"
+                      initial={{ pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.9, ease: OPTIC_EASE }}
+                    />
+                    <motion.circle
+                      cx="62"
+                      cy="8"
+                      fill="currentColor"
+                      r="3"
+                      initial={{ scale: 0, opacity: 0 }}
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.3, delay: 0.7 }}
+                    />
+                  </svg>
+                </motion.button>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  onClick={onRefreshWeather}
+                  disabled={weather.loading}
+                  title="Obnoviť meranie počasia"
+                  aria-label="Obnoviť meranie počasia"
+                  className="w-11 h-11 rounded-lg bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/20 text-on-surface-variant hover:text-electric flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <span
+                    className={`material-symbols-outlined ${
+                      weather.loading ? 'animate-spin' : ''
+                    }`}
+                  >
+                    refresh
+                  </span>
+                </motion.button>
+              </div>
+            </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-space-md pt-6">
+            <div className="bg-surface-container-low/90 border border-outline-variant/15 rounded-lg p-4 flex flex-col gap-space-xs">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                Teplota
+              </span>
+              <span className="font-mono text-xl font-medium text-on-surface tabular-nums">
+                {weather.temperature}
+              </span>
+            </div>
+            <div className="bg-surface-container-low/90 border border-outline-variant/15 rounded-lg p-4 flex flex-col gap-space-xs">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                Oblačnosť
+              </span>
+              <span className="font-mono text-xl font-medium text-primary tabular-nums">
+                {weather.clouds}
+              </span>
+            </div>
+            <div className="bg-surface-container-low/90 border border-outline-variant/15 rounded-lg p-4 flex flex-col gap-space-xs">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                Vlhkosť
+              </span>
+              <span className="font-mono text-xl font-medium text-on-surface tabular-nums">
+                {weather.humidity}
+              </span>
+            </div>
+            <div className="bg-surface-container-low/90 border border-outline-variant/15 rounded-lg p-4 flex flex-col gap-space-xs">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                Vietor
+              </span>
+              <span className="font-mono text-xl font-medium text-on-surface tabular-nums">
+                {weather.wind}
+              </span>
+            </div>
+            <div className="bg-surface-container-low/90 border border-outline-variant/15 rounded-lg p-4 flex flex-col gap-space-xs">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                Tlak
+              </span>
+              <span className="font-mono text-xl font-medium text-on-surface tabular-nums">
+                {weather.pressure}
+              </span>
+            </div>
+            <div className="bg-surface-container-low/90 border border-outline-variant/15 rounded-lg p-4 flex flex-col gap-space-xs">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                Viditeľnosť
+              </span>
+              <span className="font-mono text-xl font-medium text-electric tabular-nums">
+                {weather.visibility}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-5">
+            <p className="font-body-md text-body-md text-on-surface-variant/85">
+              {weather.sourceNote}
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate('pozorovanie-astrofotografia', {
+                  observingSection: 'podmienky',
+                })
+              }
+              className="group inline-flex items-center gap-1.5 font-label-sm text-label-sm text-electric hover:text-primary uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-auto"
+            >
+              <span>Plánovač a seeing</span>
+              <span className="material-symbols-outlined text-[16px] group-hover:translate-x-0.5 transition-transform">
+                arrow_forward
+              </span>
+            </button>
+          </div>
+          </div>
+        </section>
+      </Reveal>
+
+      {/* 3. Bento Grid: Objekty, ktoré stoja za spoznanie */}
+      <Reveal className="w-full max-w-7xl mx-auto px-margin pt-24 pb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-10">
+          <div className="flex flex-col gap-space-xs">
+            <span className="font-mono text-xs tracking-wider text-electric uppercase">
+              01 / VESMÍRNA ENCYKLOPÉDIA
+            </span>
+            <h2 className="font-headline-lg text-headline-lg text-on-surface">
+              Objekty, ktoré stoja za spoznanie
+            </h2>
+          </div>
+          <div className="flex items-center gap-5 self-start md:self-auto">
+            <button
+              type="button"
+              onClick={() => onNavigate('galeria')}
+              className="inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-electric transition-colors uppercase cursor-pointer"
+            >
+              <span>Galéria</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('encyklopedia')}
+              className="group inline-flex items-center gap-space-xs font-label-md text-label-md text-primary hover:text-primary-fixed transition-colors uppercase cursor-pointer"
+            >
+              <span>Všetky objekty</span>
+              <span className="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">
+                arrow_forward
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+          {/* Mesiac (7 cols) */}
+          <motion.button
+            type="button"
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.99 }}
+            transition={{ duration: 0.18, ease: OPTIC_EASE }}
+            onClick={() =>
+              onNavigate('encyklopedia', { encyclopediaArticleId: 'moon-luna' })
+            }
+            className="group md:col-span-7 relative rounded-xl overflow-hidden bg-surface-container border border-outline-variant/15 hover:border-electric/45 min-h-[340px] flex items-end shadow-md text-left cursor-pointer transition-colors"
+          >
+            <SmartImage
+              src={IMAGES.moonWaxingGibbous}
+              alt="Mesiac - krátery a morské oblasti"
+              fallbackTitle="Mesiac"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent" />
+            <div className="relative z-10 p-6 lg:p-8 flex flex-col gap-space-xs max-w-lg">
+              <span className="font-mono text-[11px] tracking-wider text-primary uppercase">
+                SLNEČNÁ SÚSTAVA · MESIAC (LUNA)
+              </span>
+              <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">
+                Mesiac
+              </h3>
+              <p className="font-body-md text-body-md text-on-surface-variant">
+                Náš prirodzený satelit. Spoznajte fázy, krátery a morské oblasti na jeho povrchu.
+              </p>
+            </div>
+          </motion.button>
+
+          {/* Plejády (5 cols) */}
+          <motion.button
+            type="button"
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.99 }}
+            transition={{ duration: 0.18, ease: OPTIC_EASE }}
+            onClick={() =>
+              onNavigate('encyklopedia', { encyclopediaArticleId: 'pleiades-m45' })
+            }
+            className="group md:col-span-5 relative rounded-xl overflow-hidden bg-surface-container border border-outline-variant/15 hover:border-electric/45 min-h-[340px] flex items-end shadow-md text-left cursor-pointer transition-colors"
+          >
+            <SmartImage
+              src={IMAGES.pleiadesWiki}
+              alt="Plejády M45 otvorená hviezdokopa"
+              fallbackTitle="Plejády (M45)"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent" />
+            <div className="relative z-10 p-6 lg:p-8 flex flex-col gap-space-xs">
+              <span className="font-mono text-[11px] tracking-wider text-electric uppercase">
+                HVIEZDOKOPA · M45 · 444 LY
+              </span>
+              <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">
+                Plejády
+              </h3>
+              <p className="font-body-md text-body-md text-on-surface-variant">
+                Otvorená hviezdokopa v súhvezdí Býka, známa aj ako Sedem sestier.
+              </p>
+            </div>
+          </motion.button>
+
+          {/* Saturn (4 cols) */}
+          <motion.button
+            type="button"
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.99 }}
+            transition={{ duration: 0.18, ease: OPTIC_EASE }}
+            onClick={() =>
+              onNavigate('encyklopedia', { encyclopediaArticleId: 'saturn' })
+            }
+            className="group md:col-span-4 relative rounded-xl overflow-hidden bg-surface-container border border-outline-variant/15 hover:border-electric/45 min-h-[300px] flex items-end shadow-md text-left cursor-pointer transition-colors"
+          >
+            <SmartImage
+              src={IMAGES.saturnWiki}
+              alt="Saturn a jeho prstence"
+              fallbackTitle="Saturn"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/65 to-transparent" />
+            <div className="relative z-10 p-6 flex flex-col gap-space-xs">
+              <span className="font-mono text-[11px] tracking-wider text-primary uppercase">
+                PLANÉTA · 9,58 AU
+              </span>
+              <h3 className="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                Saturn
+              </h3>
+              <p className="font-body-md text-body-md text-on-surface-variant line-clamp-2">
+                Plynný obor s výraznými prstencami, ktoré možno pozorovať aj menším teleskopom.
+              </p>
+            </div>
+          </motion.button>
+
+          {/* Jupiter (4 cols) */}
+          <motion.button
+            type="button"
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.99 }}
+            transition={{ duration: 0.18, ease: OPTIC_EASE }}
+            onClick={() =>
+              onNavigate('encyklopedia', { encyclopediaArticleId: 'jupiter' })
+            }
+            className="group md:col-span-4 relative rounded-xl overflow-hidden bg-surface-container border border-outline-variant/15 hover:border-electric/45 min-h-[300px] flex items-end shadow-md text-left cursor-pointer transition-colors"
+          >
+            <SmartImage
+              src={IMAGES.jupiterHubble}
+              alt="Jupiter s oblačnými pásmi"
+              fallbackTitle="Jupiter"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/65 to-transparent" />
+            <div className="relative z-10 p-6 flex flex-col gap-space-xs">
+              <span className="font-mono text-[11px] tracking-wider text-primary uppercase">
+                PLANÉTA · 5,20 AU
+              </span>
+              <h3 className="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                Jupiter
+              </h3>
+              <p className="font-body-md text-body-md text-on-surface-variant line-clamp-2">
+                Plynný obor s výraznými oblačnými pásmi a sústavou veľkých mesiacov.
+              </p>
+            </div>
+          </motion.button>
+
+          {/* Veľká hmlovina v Orióne (4 cols) */}
+          <motion.button
+            type="button"
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.99 }}
+            transition={{ duration: 0.18, ease: OPTIC_EASE }}
+            onClick={() =>
+              onNavigate('encyklopedia', { encyclopediaArticleId: 'm42-orion' })
+            }
+            className="group md:col-span-4 relative rounded-xl overflow-hidden bg-surface-container border border-outline-variant/15 hover:border-electric/45 min-h-[300px] flex items-end shadow-md text-left cursor-pointer transition-colors"
+          >
+            <SmartImage
+              src={IMAGES.orionHubble}
+              alt="Veľká hmlovina v Orióne M42"
+              fallbackTitle="Veľká hmlovina v Orióne"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/65 to-transparent" />
+            <div className="relative z-10 p-6 flex flex-col gap-space-xs">
+              <span className="font-mono text-[11px] tracking-wider text-electric uppercase">
+                EMISNÁ HMLOVINA · M42 · 1 344 LY
+              </span>
+              <h3 className="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                Veľká hmlovina v Orióne
+              </h3>
+              <p className="font-body-md text-body-md text-on-surface-variant line-clamp-2">
+                Oblasť tvorby hviezd v súhvezdí Orión, známa aj pod označením M42.
+              </p>
+            </div>
+          </motion.button>
+        </div>
+      </Reveal>
+
+      {/* 4. Program Cards: Zdvihnite zrak. My pripravíme ďalekohľad. */}
+      <section className="w-full bg-surface-container-low/80 border-y border-outline-variant/15 py-20">
+        <div className="max-w-7xl mx-auto px-margin">
+          <Reveal className="flex flex-col gap-space-xs pb-12 max-w-2xl">
+            <span className="font-mono text-xs tracking-wider text-electric uppercase">
+              02 / POZOROVACIE PROGRAMY
+            </span>
+            <h2 className="font-headline-lg text-headline-lg text-on-surface">
+              Zdvihnite zrak. My pripravíme ďalekohľad.
+            </h2>
+          </Reveal>
+
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+            {PROGRAMS_LIST.map((prog) => (
+              <StaggerItem key={prog.id}>
+                <motion.div
+                  whileHover={{ y: -3 }}
+                  transition={{ duration: 0.18, ease: OPTIC_EASE }}
+                  className="h-full bg-surface-container border border-outline-variant/15 hover:border-primary/40 rounded-xl p-8 flex flex-col justify-between gap-space-lg shadow-sm hover:bg-surface-container-high transition-colors"
+                >
+                  <div className="flex flex-col gap-space-md">
+                    <span className="font-mono text-xs tracking-wider text-primary uppercase">
+                      {prog.code}
+                    </span>
+                    <h3 className="font-headline-md text-headline-md text-on-surface">
+                      {prog.title}
+                    </h3>
+                    <p className="font-body-md text-body-md text-on-surface-variant">
+                      {prog.shortDesc}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('program')}
+                    className="group inline-flex items-center gap-space-xs font-title-md text-title-md text-primary hover:text-primary-fixed transition-colors cursor-pointer self-start"
+                  >
+                    <span>Zistiť viac</span>
+                    <span className="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">
+                      arrow_forward
+                    </span>
+                  </button>
+                </motion.div>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* 5. Story Section: Veľké meno. Úprimne malá výbava. */}
+      <Reveal className="w-full max-w-7xl mx-auto px-margin py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+          <div className="lg:col-span-6 relative rounded-xl overflow-hidden bg-surface-container border border-outline-variant/20 aspect-[4/3] shadow-lg group">
+            <SmartImage
+              src={IMAGES.backyardDusk}
+              alt="Ďalekohľad Bresser Spica 130/650 EQ3 na dvore v Arnutovciach za súmraku"
+              fallbackTitle="Bresser Spica 130/650 EQ3"
+              className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+            />
+          </div>
+          <div className="lg:col-span-6 flex flex-col gap-space-md">
+            <span className="font-mono text-xs tracking-wider text-electric uppercase">
+              03 / NÁŠ PRÍBEH
+            </span>
+            <h2 className="font-headline-lg text-headline-lg text-on-surface">
+              Veľké meno. Úprimne malá výbava.
+            </h2>
+            <p className="font-body-lg text-body-lg text-on-surface-variant">
+              <strong className="text-on-surface font-semibold">
+                Observatórium Orion je fiktívne observatórium
+              </strong>{' '}
+              a amatérsky projekt, nie vedecká inštitúcia. Nemáme kupolu ani tím vedcov. Celú
+              našu techniku tvorí jediný Bresser Spica 130/650 EQ3. Nadšenie sa však do technických
+              parametrov nezmestí.
+            </p>
+            <div className="pt-space-sm">
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.16, ease: OPTIC_EASE }}
+                onClick={() => onNavigate('o-nas')}
+                className="group inline-flex items-center gap-space-sm bg-surface-container-high border border-outline-variant/25 hover:bg-primary hover:text-on-primary hover:border-primary text-on-surface font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
+              >
+                <span>Spoznajte náš príbeh</span>
+                <span className="material-symbols-outlined text-[20px] group-hover:translate-x-0.5 transition-transform">
+                  arrow_forward
+                </span>
+              </motion.button>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+
+      {/* 6. Newsletter Signup: Dobré správy z nočnej oblohy. */}
+      <Reveal className="w-full max-w-7xl mx-auto px-margin pb-24">
+        <div className="bg-surface-container border border-outline-variant/20 rounded-xl p-8 lg:p-12 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
+          <div className="lg:col-span-6 flex flex-col gap-space-sm">
+            <span className="font-mono text-xs tracking-wider text-electric uppercase">
+              NEWSLETTER · SPIŠSKÁ OBLOHA
+            </span>
+            <h2 className="font-headline-md text-headline-md text-on-surface">
+              Dobré správy z nočnej oblohy.
+            </h2>
+            <p className="font-body-md text-body-md text-on-surface-variant">
+              Astronomický newsletter: úkazy, nové termíny a malé objavy zo Spiša.
+            </p>
+          </div>
+
+          <form onSubmit={handleNewsletterSubmit} noValidate className="lg:col-span-6 flex flex-col gap-space-md">
+            <div className="flex flex-col sm:flex-row gap-space-sm">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Váš e-mail"
+                required
+                className="flex-1 bg-surface-container-lowest border border-outline-variant/25 text-on-surface placeholder:text-on-surface-variant/60 px-4 py-3 rounded-lg font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+              />
+              <motion.button
+                type="submit"
+                disabled={submittingNewsletter}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.15, ease: OPTIC_EASE }}
+                className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container disabled:opacity-60 font-title-md text-title-md px-6 py-3 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {submittingNewsletter ? 'Odosielam...' : 'Odoberať'}
+              </motion.button>
+            </div>
+
+            <label className="flex items-start gap-space-sm cursor-pointer">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                required
+                className="mt-1 w-4 h-4 accent-primary rounded cursor-pointer"
+              />
+              <span className="font-body-md text-body-md text-on-surface-variant">
+                Súhlasím so zasielaním astronomického newslettera. Odber môžem zrušiť e-mailom.
+              </span>
+            </label>
+
+            <AnimatePresence>
+              {newsletterFeedback && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: OPTIC_EASE }}
+                  className="flex flex-col gap-1"
+                >
+                  <p
+                    className={`font-label-md text-label-md ${
+                      newsletterFeedback.isError ? 'text-error' : 'text-primary'
+                    }`}
+                  >
+                    {newsletterFeedback.message}
+                  </p>
+                  {newsletterFeedback.mailtoUrl && (
+                    <a
+                      href={newsletterFeedback.mailtoUrl}
+                      className="text-xs text-primary hover:underline self-start"
+                    >
+                      Odoslať aj priamo e-mailom
+                    </a>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </form>
+        </div>
+      </Reveal>
+    </div>
+  );
+}
