@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { FloatingOrionChat } from './components/ai/FloatingOrionChat';
 import { OPTIC_EASE } from './components/MotionPrimitives';
 import { StarfieldBackdrop } from './components/StarfieldBackdrop';
 import { DEFAULT_WEATHER, WeatherState } from './data/observatoryData';
@@ -52,6 +53,9 @@ const EncyklopediaPage = lazy(() =>
 const KontaktPage = lazy(() =>
   import('./pages/KontaktPage').then((m) => ({ default: m.KontaktPage }))
 );
+const PravidlaPage = lazy(() =>
+  import('./pages/PravidlaPage').then((m) => ({ default: m.PravidlaPage }))
+);
 
 function PageLoader() {
   return (
@@ -82,6 +86,7 @@ const VALID_PAGES: MainPageId[] = [
   'technika',
   'galeria',
   'encyklopedia',
+  'pravidla',
   'kontakt',
 ];
 
@@ -95,6 +100,7 @@ const PAGE_TITLES: Record<MainPageId, string> = {
   technika: 'Technika',
   galeria: 'Galéria',
   encyklopedia: 'Vesmírna encyklopédia',
+  pravidla: 'Pravidlá pre návštevníkov',
   rezervacie: 'Kontakt',
   kontakt: 'Kontakt',
 };
@@ -213,7 +219,7 @@ export function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18, ease: OPTIC_EASE }}
-                className="relative z-30 w-full bg-surface-container-lowest/90 border-b border-outline-variant/20"
+                className="relative z-30 w-full bg-surface-container-lowest/90 border-b border-outline-variant/20 print:hidden"
               >
                 <div className="max-w-7xl mx-auto px-margin py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
@@ -302,13 +308,17 @@ export function App() {
                     initialCategory={encyclopediaCategory}
                   />
                 )}
-                {currentPage === 'kontakt' && <KontaktPage initialProgram={selectedProgram} />}
+                {currentPage === 'pravidla' && <PravidlaPage onNavigate={handleNavigate} />}
+                {currentPage === 'kontakt' && (
+                  <KontaktPage initialProgram={selectedProgram} onNavigate={handleNavigate} />
+                )}
               </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>
 
         <Footer onNavigate={handleNavigate} />
+        <FloatingOrionChat weather={weather} />
       </div>
     </MotionConfig>
   );

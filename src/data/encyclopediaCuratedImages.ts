@@ -1,572 +1,347 @@
+import { BilingualText } from '../types/encyclopedia';
+import { VERIFIED_ENCYCLOPEDIA_MEDIA } from './encyclopediaVerifiedMedia';
+
 /**
- * Verified, authentic astronomical photography URLs for the top 100+ prominent
- * celestial targets in the Orion Arnutovce Observatory encyclopedia.
- *
- * Sources: NASA JPL (images-assets.nasa.gov), ESA Hubble (esahubble.org),
- * ESO (cdn.eso.org), and Wikimedia Commons (upload.wikimedia.org)
- * with no-referrer policy.
+ * Curated bilingual captions for prominent celestial targets in the
+ * Orion Arnutovce Observatory encyclopedia, backed strictly by verified
+ * URLs and institutional metadata in `VERIFIED_ENCYCLOPEDIA_MEDIA`.
  */
 
 export interface CuratedImageData {
   image: string;
-  caption: {
-    sk: string;
-    en: string;
-  };
+  caption: BilingualText;
 }
 
-export const EXACT_OBJECT_IMAGES: Record<string, CuratedImageData> = {
-  // === SLNEČNÁ SÚSTAVA (Planéty a centrálna hviezda) ===
+const VERIFIED_CAPTIONS: Record<string, BilingualText> = {
   slnko: {
-    image: 'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001427/GSFC_20171208_Archive_e001427~medium.jpg',
-    caption: {
-      sk: 'Slnko – vysokorozlíšený záber fotosféry, slnečných škvŕn a protuberancií z družice NASA SDO.',
-      en: 'The Sun – high-resolution view of the photosphere, sunspots, and prominences from NASA SDO.',
-    },
+    sk: 'Slnko – pozorovanie slnečnej erupcie triedy X družicou NASA Solar Dynamics Observatory (SDO).',
+    en: 'The Sun – X-class solar flare observed by NASA’s Solar Dynamics Observatory (SDO).',
   },
   merkur: {
-    image: 'https://images-assets.nasa.gov/image/PIA11364/PIA11364~medium.jpg',
-    caption: {
-      sk: 'Planéta Merkúr – globálna mozaika impaktných kráterov a zlomových zrázov zo sondy MESSENGER.',
-      en: 'Planet Mercury – global mosaic of impact craters and lobate scarps by the MESSENGER spacecraft.',
-    },
+    sk: 'Planéta Merkúr – globálna farebná mozaika povrchu zo sondy NASA MESSENGER.',
+    en: 'Planet Mercury – enhanced global color view captured by NASA’s MESSENGER spacecraft.',
   },
   venusa: {
-    image: 'https://images-assets.nasa.gov/image/PIA00207/PIA00207~medium.jpg',
-    caption: {
-      sk: 'Planéta Venuša – radarová globálna hemisférická mapa povrchu vytvorená sondou Magellan.',
-      en: 'Planet Venus – global radar mosaic of volcanic plains and rift valleys mapped by Magellan.',
-    },
+    sk: 'Planéta Venuša – globálna radarová mozaika povrchu vytvorená sondou Magellan.',
+    en: 'Planet Venus – global radar mosaic mapped by NASA’s Magellan spacecraft.',
   },
   'zem-a-mesiac': {
-    image: 'https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~medium.jpg',
-    caption: {
-      sk: 'Zem – ikonická fotografia „Modrá sklenená guľôčka“ (The Blue Marble) zachytená posádkou Apolla 17.',
-      en: 'Earth – the iconic "Blue Marble" photograph captured by the Apollo 17 crew.',
-    },
+    sk: 'Zem – ikonická fotografia „Modrá sklenená guľôčka“ (The Blue Marble) zachytená posádkou Apolla 17.',
+    en: 'Earth – the iconic "Blue Marble" photograph captured by the Apollo 17 crew.',
   },
   mesiac: {
-    image: 'https://images-assets.nasa.gov/image/PIA00405/PIA00405~medium.jpg',
-    caption: {
-      sk: 'Mesiac – detailný pohľad na mesačné moria a impaktné krátery Tycho a Copernicus zo sondy Galileo.',
-      en: 'The Moon – detailed multispectral mosaic showing lunar maria and impact craters by Galileo.',
-    },
+    sk: 'Mesiac – detailná multispektrálna mozaika mesačných morí a kráterov zo sondy Galileo.',
+    en: 'The Moon – multispectral mosaic showing lunar maria and impact craters by Galileo.',
   },
   mars: {
-    image: 'https://images-assets.nasa.gov/image/PIA02992/PIA02992~medium.jpg',
-    caption: {
-      sk: 'Planéta Mars – globálny pohľad v reálnych farbách s obrovským kaňonom Valles Marineris (NASA MGS).',
-      en: 'Planet Mars – global true-color mosaic featuring Valles Marineris canyon system (NASA MGS).',
-    },
+    sk: 'Planéta Mars – portrét červenej planéty počas priblíženia z Hubblovho vesmírneho ďalekohľadu.',
+    en: 'Planet Mars – global portrait near close approach captured by the Hubble Space Telescope.',
   },
   fobos: {
-    image: 'https://images-assets.nasa.gov/image/PIA10368/PIA10368~medium.jpg',
-    caption: {
-      sk: 'Fobos – detailný záber krátera Stickney s ryhami na povrchu mesiaca Marsu zo sondy MRO (HiRISE).',
-      en: 'Phobos – high-resolution color view of Stickney crater from Mars Reconnaissance Orbiter (HiRISE).',
-    },
+    sk: 'Fobos – farebný záber krátera Stickney na povrchu mesiaca Marsu zo sondy MRO (HiRISE).',
+    en: 'Phobos – color view of Stickney crater from Mars Reconnaissance Orbiter (HiRISE).',
   },
   deimos: {
-    image: 'https://images-assets.nasa.gov/image/PIA11826/PIA11826~medium.jpg',
-    caption: {
-      sk: 'Deimos – hladký prachový povrch vonkajšieho mesiaca Marsu zachytený kamerou HiRISE (NASA MRO).',
-      en: 'Deimos – smooth regolith blanket covering Mars’ outer moon, imaged by NASA MRO HiRISE.',
-    },
+    sk: 'Deimos – detailný záber menšieho mesiaca Marsu kamerou HiRISE (NASA MRO).',
+    en: 'Deimos – detailed view of Mars’s outer moon imaged by NASA MRO HiRISE.',
   },
   jupiter: {
-    image: 'https://esahubble.org/media/archives/images/large/heic1410a.jpg',
-    caption: {
-      sk: 'Planéta Jupiter – detailný portrét atmosféry, oblačných pásov a Veľkej červenej škvrny z Hubblovho ďalekohľadu.',
-      en: 'Planet Jupiter – full-disk portrait of atmospheric belts and Great Red Spot by Hubble Space Telescope.',
-    },
+    sk: 'Planéta Jupiter – detailný portrét oblačných pásov a Veľkej červenej škvrny z Hubblovho ďalekohľadu.',
+    en: 'Planet Jupiter – full-disk portrait of cloud belts and Great Red Spot by Hubble Space Telescope.',
   },
   europa: {
-    image: 'https://images-assets.nasa.gov/image/PIA26443/PIA26443~medium.jpg',
-    caption: {
-      sk: 'Európa – popraskaný ľadový povrch zakrývajúci podpovrchový oceán, zachytený sondou NASA Juno.',
-      en: 'Europa – fracture-lined icy crust over a subsurface ocean, imaged during Juno’s close flyby.',
-    },
+    sk: 'Európa – ľadový povrch s trhlinami nad podpovrchovým oceánom zachytený sondou Galileo.',
+    en: 'Europa – fractured water-ice crust over a subsurface ocean imaged by NASA’s Galileo.',
   },
   io: {
-    image: 'https://images-assets.nasa.gov/image/PIA00899/PIA00899~medium.jpg',
-    caption: {
-      sk: 'Io – vulkanicky najaktívnejšie teleso v slnečnej sústave s erupciami síry, záber zo sondy Galileo.',
-      en: 'Io – volcanically active moon with sulfur calderas and plumes, imaged by NASA’s Galileo.',
-    },
+    sk: 'Io – vulkanicky najaktívnejšie teleso v slnečnej sústave zachytené sondou Galileo.',
+    en: 'Io – volcanically active Jovian moon imaged by NASA’s Galileo.',
   },
   ganymedes: {
-    image: 'https://images-assets.nasa.gov/image/PIA25012/PIA25012~medium.jpg',
-    caption: {
-      sk: 'Ganymedes – najväčší mesiac v slnečnej sústave (väčší než Merkúr), ostrý záber zo sondy Juno.',
-      en: 'Ganymede – largest moon in the Solar System, captured in sharp detail by NASA’s Juno.',
-    },
+    sk: 'Ganymedes – najväčší mesiac v slnečnej sústave, záber zo sondy NASA Juno.',
+    en: 'Ganymede – largest moon in the Solar System, captured by NASA’s Juno spacecraft.',
   },
   kallisto: {
-    image: 'https://images-assets.nasa.gov/image/PIA25032/PIA25032~medium.jpg',
-    caption: {
-      sk: 'Kallisto – starobylý, krátermi husto posiaty ľadový povrch s panvou Valhalla (NASA Galileo).',
-      en: 'Callisto – ancient, heavily cratered icy surface surrounding the Valhalla multi-ring impact basin.',
-    },
+    sk: 'Kallisto – krátermi posiaty ľadový povrch s Jupiterom v pozadí zo sondy Juno.',
+    en: 'Callisto – heavily cratered icy moon imaged by NASA’s Juno mission.',
   },
   saturn: {
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/1280px-Saturn_during_Equinox.jpg',
-    caption: {
-      sk: 'Planéta Saturn – slávny záber prstencov počas rovnodennosti zachytený sondou Cassini.',
-      en: 'Planet Saturn – panoramic true-color mosaic during equinox captured by NASA/ESA Cassini.',
-    },
+    sk: 'Planéta Saturn – pohľad na prstence planéty zo sondy NASA/ESA Cassini.',
+    en: 'Planet Saturn – panoramic view of the ring system captured by NASA/ESA Cassini.',
   },
   titan: {
-    image: 'https://images-assets.nasa.gov/image/PIA18410/PIA18410~medium.jpg',
-    caption: {
-      sk: 'Titan – obrovský mesiac Saturna s hustou dusíkovou atmosférou a jazerami metánu (NASA Cassini).',
-      en: 'Titan – Saturn’s giant moon wrapped in golden hydrocarbon haze and methane seas (NASA Cassini).',
-    },
+    sk: 'Titan – najväčší mesiac Saturna v prirodzených farbách s prstencami v pozadí (Cassini).',
+    en: 'Titan – Saturn’s largest moon in true color ahead of the ring plane (NASA Cassini).',
   },
   enceladus: {
-    image: 'https://images-assets.nasa.gov/image/PIA01383/PIA01383~medium.jpg',
-    caption: {
-      sk: 'Enceladus – gejzíry vodnej pary a ľadových kryštálov prýštiace z „tigrích pruhov“ južného pólu (Cassini).',
-      en: 'Enceladus – water ice plumes erupting from south polar "tiger stripe" fractures (NASA Cassini).',
-    },
+    sk: 'Enceladus – detailný pohľad na mesiac Saturna zo sondy Cassini.',
+    en: 'Enceladus – close flyby portrait of Saturn’s icy moon captured by NASA Cassini.',
   },
   mimas: {
-    image: 'https://images-assets.nasa.gov/image/PIA12570/PIA12570~medium.jpg',
-    caption: {
-      sk: 'Mimas – ľadový mesiac Saturna s obrovským 130 km kráterom Herschel pripomínajúcim Hviezdu smrti.',
-      en: 'Mimas – Saturnian moon dominated by the 130 km Herschel impact crater (NASA Cassini).',
-    },
+    sk: 'Mimas – ľadový mesiac Saturna s dominantným kráterom Herschel (NASA Cassini).',
+    en: 'Mimas – Saturnian moon dominated by the giant Herschel crater (NASA Cassini).',
   },
   uran: {
-    image: 'https://images-assets.nasa.gov/image/PIA18182/PIA18182~medium.jpg',
-    caption: {
-      sk: 'Planéta Urán – tyrkysový ľadový obor so sklonenou rotačnou osou, zachytený sondou Voyager 2.',
-      en: 'Planet Uranus – cyan ice giant with extreme axial tilt, photographed by Voyager 2 in 1986.',
-    },
+    sk: 'Planéta Urán – ľadový obor zachytený sondou Voyager 2.',
+    en: 'Planet Uranus – color-calibrated view of the ice giant by Voyager 2.',
   },
   neptun: {
-    image: 'https://images-assets.nasa.gov/image/PIA01492/PIA01492~medium.jpg',
-    caption: {
-      sk: 'Planéta Neptún – sýtomodrý ľadový obor s Veľkou tmavou škvrnou a cirrusovými oblakmi (Voyager 2).',
-      en: 'Planet Neptune – deep azure ice giant featuring the Great Dark Spot and cirrus clouds (Voyager 2).',
-    },
+    sk: 'Planéta Neptún – modrý ľadový obor zachytený sondou Voyager 2.',
+    en: 'Planet Neptune – azure ice giant imaged by NASA’s Voyager 2.',
   },
   triton: {
-    image: 'https://images-assets.nasa.gov/image/PIA01491/PIA01491~medium.jpg',
-    caption: {
-      sk: 'Triton – najväčší mesiac Neptúna s dusíkovými gejzírmi a terénom „melónovej kôry“ (Voyager 2).',
-      en: 'Triton – captured retrograde Kuiper Belt world with nitrogen cryovolcanoes imaged by Voyager 2.',
-    },
+    sk: 'Triton – najväčší mesiac Neptúna zachytený sondou Voyager 2.',
+    en: 'Triton – Neptune’s largest moon imaged during the Voyager 2 flyby.',
   },
-
-  // === TRPASLIČIE PLANÉTY A ASTEROIDY ===
   pluto: {
-    image: 'https://images-assets.nasa.gov/image/PIA19952/PIA19952~medium.jpg',
-    caption: {
-      sk: 'Pluto – detailný pohľad na dusíkový ľadovec Tombaugh Regio („Srdce Pluta“) zo sondy New Horizons.',
-      en: 'Pluto – high-resolution color portrait featuring the nitrogen-ice heart Tombaugh Regio (New Horizons).',
-    },
+    sk: 'Pluto – záber oblasti Tombaugh Regio („Srdce Pluta“) vo vysokom rozlíšení zo sondy New Horizons.',
+    en: 'Pluto – high-resolution enhanced color view featuring Tombaugh Regio (New Horizons).',
   },
   ceres: {
-    image: 'https://images-assets.nasa.gov/image/PIA21906/PIA21906~medium.jpg',
-    caption: {
-      sk: 'Ceres – najväčšie teleso v Hlavnom páse asteroidov so žiarivými soľnými škvrnami v kráteri Occator (Dawn).',
-      en: 'Dwarf planet Ceres – bright sodium carbonate deposits inside Occator Crater mapped by NASA’s Dawn.',
-    },
+    sk: 'Ceres – trpasličia planéta s jasnými ložiskami solí v kráteri Occator zo sondy Dawn.',
+    en: 'Dwarf planet Ceres – bright carbonate deposits inside Occator Crater imaged by NASA Dawn.',
   },
   'ast-vesta': {
-    image: 'https://images-assets.nasa.gov/image/PIA15658/PIA15658~medium.jpg',
-    caption: {
-      sk: 'Asteroid 4 Vesta – diferencovaná protoplanéta s gigantickou južnou impaktnou panvou Rheasilvia (Dawn).',
-      en: 'Asteroid 4 Vesta – differentiated protoplanet with the gigantic Rheasilvia impact basin (NASA Dawn).',
-    },
-  },
-  'kometa-halley': {
-    image: 'https://cdn.eso.org/images/screen/eso8605a.jpg',
-    caption: {
-      sk: 'Kométa Halley (1P/Halley) – historický záber hlavy a prachového chvosta kométy počas návratu v roku 1986.',
-      en: 'Halley’s Comet (1P/Halley) – historical wide-field plate of coma and dust tail during its 1986 apparition.',
-    },
+    sk: 'Asteroid 4 Vesta – diferencovaná protoplanéta v prirodzených farbách zo sondy Dawn.',
+    en: 'Asteroid 4 Vesta – natural color global mosaic captured by NASA’s Dawn spacecraft.',
   },
   'kometa-hale-bopp': {
-    image: 'https://images-assets.nasa.gov/image/KSC-97pc558/KSC-97pc558~medium.jpg',
-    caption: {
-      sk: 'Kométa Hale-Bopp (C/1995 O1) – veľkolepý dvojitý prachový (žltý) a iónový (modrý) chvost v roku 1997.',
-      en: 'Comet Hale-Bopp (C/1995 O1) – iconic 1997 view showing distinct blue ion and golden dust tails.',
-    },
+    sk: 'Kométa Hale-Bopp (C/1995 O1) – dvojitý prachový a iónový chvost z roku 1997.',
+    en: 'Comet Hale-Bopp (C/1995 O1) – 1997 apparition showing distinct dust and ion tails.',
   },
   'kometa-neowise': {
-    image: 'https://images-assets.nasa.gov/image/NHQ202007120001/NHQ202007120001~medium.jpg',
-    caption: {
-      sk: 'Kométa NEOWISE (C/2020 F3) – jasná kométa júla 2020 viditeľná voľným okom nad severným obzorom.',
-      en: 'Comet NEOWISE (C/2020 F3) – brilliant naked-eye comet soaring through twilight skies in July 2020.',
-    },
+    sk: 'Kométa NEOWISE (C/2020 F3) – jasná kométa júla 2020 na rannej oblohe.',
+    en: 'Comet NEOWISE (C/2020 F3) – bright naked-eye comet photographed in July 2020.',
   },
   'kometa-67p': {
-    image: 'https://images-assets.nasa.gov/image/PIA21068/PIA21068~medium.jpg',
-    caption: {
-      sk: 'Kométa 67P/Čurjumov-Gerasimenko – dvojlaločné kometárne jadro zblízka zachytené sondou ESA Rosetta.',
-      en: 'Comet 67P/Churyumov–Gerasimenko – contact-binary icy nucleus imaged up close by ESA’s Rosetta.',
-    },
+    sk: 'Kométa 67P/Čurjumov-Gerasimenko – jadro kométy zachytené kamerou OSIRIS na sonde ESA Rosetta.',
+    en: 'Comet 67P/Churyumov–Gerasimenko – nucleus imaged by the OSIRIS camera on ESA’s Rosetta.',
   },
-
-  // === MESSIEROVE OBJEKTY (Hlboký vesmír) ===
   m1: {
-    image: 'https://esahubble.org/media/archives/images/large/heic0515a.jpg',
-    caption: {
-      sk: 'Krabia hmlovina (M1) – pozostatok historickej supernovy z roku 1054 s centrálnym pulzarom (Hubble).',
-      en: 'Crab Nebula (M1) – supernova remnant of 1054 CE harboring a pulsating neutron star (Hubble).',
-    },
+    sk: 'Krabia hmlovina (M1) – pozostatok supernovy z roku 1054 zachytený Hubblovým teleskopom.',
+    en: 'Crab Nebula (M1) – supernova remnant of 1054 CE imaged by the Hubble Space Telescope.',
   },
   m8: {
-    image: 'https://cdn.eso.org/images/screen/eso1531a.jpg',
-    caption: {
-      sk: 'Hmlovina Lagúna (M8) – obrovské hviezdne pôrodnice v Strelcovi s prachovými piliermi (ESO VLT).',
-      en: 'Lagoon Nebula (M8) – giant interstellar starburst cloud in Sagittarius imaged in sharp detail by ESO.',
-    },
+    sk: 'Hmlovina Lagúna (M8) – mohutná hviezdotvorná oblasť zachytená prehliadkovým teleskopom ESO VST.',
+    en: 'Lagoon Nebula (M8) – giant star-forming complex imaged by the ESO VLT Survey Telescope.',
   },
   m13: {
-    image: 'https://cdn.eso.org/images/screen/eso0107b.jpg',
-    caption: {
-      sk: 'Veľká hviezdokopa v Herkulovi (M13) – guľová hviezdokopa s vyše 300 000 prastarými hviezdami.',
-      en: 'Great Globular Cluster in Hercules (M13) – dense swarm of over 300,000 ancient stars.',
-    },
+    sk: 'Veľká guľová hviezdokopa v Herkulovi (M13) – hlboká snímka státisícov starých hviezd.',
+    en: 'Great Globular Cluster in Hercules (M13) – deep optical portrait of the dense cluster.',
   },
   m16: {
-    image: 'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000842/GSFC_20171208_Archive_e000842~medium.jpg',
-    caption: {
-      sk: 'Orlia hmlovina (M16) – svetoznáme prachové stĺpy „Piliere stvorenia“ zachytené Hubblovým teleskopom.',
-      en: 'Eagle Nebula (M16) – the legendary "Pillars of Creation" star-forming gas columns (Hubble).',
-    },
+    sk: 'Orlia hmlovina (M16) – prachové stĺpy „Piliere stvorenia“ v blízkej infračervenej oblasti (Hubble).',
+    en: 'Eagle Nebula (M16) – near-infrared Hubble view of the Pillars of Creation.',
   },
   m20: {
-    image: 'https://cdn.eso.org/images/screen/eso0926a.jpg',
-    caption: {
-      sk: 'Hmlovina Trifid (M20) – trojlaločná emisná, reflexná a temná hmlovina v súhvezdí Strelca (ESO).',
-      en: 'Trifid Nebula (M20) – rare trifid combination of emission, reflection, and dark nebulae (ESO).',
-    },
+    sk: 'Hmlovina Trifid (M20) – emisná, reflexná a prachová hmlovina v Strelcovi (NSF–DOE Rubin Observatory).',
+    en: 'Trifid Nebula (M20) – emission, reflection, and dark nebula complex (Rubin Observatory / NOIRLab).',
   },
   m27: {
-    image: 'https://cdn.eso.org/images/screen/eso9846a.jpg',
-    caption: {
-      sk: 'Hmlovina Činka (M27) – prvá objavená planetárna hmlovina na oblohe v súhvezdí Líšky (ESO VLT).',
-      en: 'Dumbbell Nebula (M27) – first planetary nebula ever discovered, in Vulpecula (ESO VLT).',
-    },
+    sk: 'Hmlovina Činka (M27) – ikonická planetárna hmlovina v súhvezdí Líšky zachytená teleskopom ESO VLT.',
+    en: 'Dumbbell Nebula (M27) – classic planetary nebula in Vulpecula imaged by ESO VLT.',
   },
   m31: {
-    image: 'https://esahubble.org/media/archives/images/screen/heic1502a.jpg',
-    caption: {
-      sk: 'Galaxia v Androméde (M31) – najbližšia veľká špirálová galaxia vzdialená 2,5 milióna svetelných rokov.',
-      en: 'Andromeda Galaxy (M31) – the nearest major spiral galaxy, containing approximately one trillion stars.',
-    },
+    sk: 'Galaxia v Androméde (M31) – panoramatický záber z Hubblovho vesmírneho ďalekohľadu.',
+    en: 'Andromeda Galaxy (M31) – sweeping Hubble Space Telescope mosaic of our neighbor galaxy.',
   },
   m33: {
-    image: 'https://cdn.eso.org/images/screen/eso1424a.jpg',
-    caption: {
-      sk: 'Galaxia v Trojuholníku (M33) – tretí najväčší člen našej Miestnej skupiny galaxií (VLT Survey).',
-      en: 'Triangulum Galaxy (M33) – face-on spiral rich in star-forming H II nebulae, third-largest in Local Group.',
-    },
+    sk: 'Galaxia v Trojuholníku (M33) – špirálová galaxia zachytená prehliadkovým ďalekohľadom ESO VST.',
+    en: 'Triangulum Galaxy (M33) – spiral galaxy imaged in detail by the ESO VLT Survey Telescope.',
   },
   m42: {
-    image: 'https://esahubble.org/media/archives/images/screen/heic0601a.jpg',
-    caption: {
-      sk: 'Veľká hmlovina v Orióne (M42) – ikonická emisná hmlovina a Trapéz hviezd, portrét z Hubblovho teleskopu.',
-      en: 'Great Orion Nebula (M42) – stellar nursery and the Trapezium cluster in stunning Hubble resolution.',
-    },
+    sk: 'Veľká hmlovina v Orióne (M42) – najpodrobnejší portrét hmloviny z Hubblovho ďalekohľadu.',
+    en: 'Great Orion Nebula (M42) – sharpest optical mosaic from the Hubble Space Telescope.',
   },
   m45: {
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Pleiades_large.jpg/1280px-Pleiades_large.jpg',
-    caption: {
-      sk: 'Plejády (M45 / Kuriatka) – mladá otvorená hviezdokopa v Býkovi obklopená modrou reflexnou hmlovinou.',
-      en: 'The Pleiades (M45 / Seven Sisters) – young open cluster enveloped in brilliant blue reflection nebulosity.',
-    },
+    sk: 'Plejády (M45 / Kuriatka) – mladá otvorená hviezdokopa s modrou reflexnou hmlovinou.',
+    en: 'The Pleiades (M45) – young open cluster enveloped in blue reflection nebulosity.',
   },
   m51: {
-    image: 'https://esahubble.org/media/archives/images/large/heic0506a.jpg',
-    caption: {
-      sk: 'Vírová galaxia (M51) – majestátna špirálová galaxia interagujúca s menšou spoločníčkou NGC 5195 (Hubble).',
-      en: 'Whirlpool Galaxy (M51) – classic grand-design spiral interacting with companion NGC 5195 (Hubble).',
-    },
+    sk: 'Vírová galaxia (M51) – špirálová galaxia interagujúca s NGC 5195 (Hubble).',
+    en: 'Whirlpool Galaxy (M51) – grand-design spiral interacting with companion NGC 5195 (Hubble).',
   },
   m57: {
-    image: 'https://esahubble.org/media/archives/images/large/heic1310a.jpg',
-    caption: {
-      sk: 'Prstencová hmlovina (M57) – odhalená plynná obálka zomierajúceho bieleho trpaslíka v Lýre (Hubble).',
-      en: 'Ring Nebula (M57) – expanding glowing gas shell shed by a dying white dwarf star in Lyra (Hubble).',
-    },
+    sk: 'Prstencová hmlovina (M57) – žiariaca plynná obálka v Lýre zachytená Hubblovým ďalekohľadom.',
+    en: 'Ring Nebula (M57) – expanding glowing gas shell in Lyra imaged by Hubble.',
   },
   m63: {
-    image: 'https://esahubble.org/media/archives/images/screen/heic1519a.jpg',
-    caption: {
-      sk: 'Galaxia Slnečnica (M63) – flokulentná špirálová galaxia v Poľovných psoch (Hubble Space Telescope).',
-      en: 'Sunflower Galaxy (M63) – flocculent spiral in Canes Venatici with winding patchy arms (Hubble).',
-    },
+    sk: 'Galaxia Slnečnica (M63 / NGC 5055) – archívna snímka z Hubblovho ďalekohľadu (HLA).',
+    en: 'Sunflower Galaxy (M63 / NGC 5055) – Hubble Legacy Archive spiral galaxy portrait.',
   },
   m64: {
-    image: 'https://esahubble.org/media/archives/images/screen/heic0404a.jpg',
-    caption: {
-      sk: 'Galaxia Čierne oko (M64) – nápadný temný absorpčný pás prachu pred jasným galaktickým jadrom (Hubble).',
-      en: 'Black Eye Galaxy (M64) – prominent dark dust band absorbing light before a brilliant nucleus (Hubble).',
-    },
+    sk: 'Galaxia Čierne oko (M64 / NGC 4826) – spracovanie dát Hubblovho teleskopu s výrazným prachovým pásom.',
+    en: 'Black Eye Galaxy (M64 / NGC 4826) – Hubble optical view showing its dark absorbing dust band.',
   },
   m74: {
-    image: 'https://cdn.eso.org/images/screen/eso2211a.jpg',
-    caption: {
-      sk: 'Fantómová galaxia (M74) – dokonale symetrická špirála v Rybách zachytená teleskopmi JWST a VLT.',
-      en: 'Phantom Galaxy (M74) – grand-design spiral in Pisces captured in multi-wavelength detail (JWST/VLT).',
-    },
+    sk: 'Fantómová galaxia (M74 / NGC 628) – kombinácia pozorovaní teleskopov JWST a Hubble.',
+    en: 'Phantom Galaxy (M74 / NGC 628) – combined multi-wavelength view from JWST and Hubble.',
   },
   m78: {
-    image: 'https://cdn.eso.org/images/screen/eso1105a.jpg',
-    caption: {
-      sk: 'Hmlovina M78 – najjasnejšia difúzna reflexná hmlovina na oblohe v súhvezdí Orión (ESO La Silla).',
-      en: 'Messier 78 – brightest diffuse reflection nebula in Orion, scattering blue starlight through dust.',
-    },
+    sk: 'Hmlovina M78 – difúzna reflexná hmlovina v súhvezdí Orión zachytená na observatóriu ESO La Silla.',
+    en: 'Messier 78 – diffuse reflection nebula in Orion imaged at ESO La Silla.',
   },
   m81: {
-    image: 'https://esahubble.org/media/archives/images/screen/heic0710a.jpg',
-    caption: {
-      sk: 'Bodeho galaxia (M81) – veľkolepá špirálová galaxia v Veľkej medvedici s aktívnym jadrom (Hubble).',
-      en: 'Bode’s Galaxy (M81) – magnificent grand-design spiral galaxy in Ursa Major imaged by Hubble.',
-    },
+    sk: 'Bodeho galaxia (M81) – veľkolepá špirálová galaxia vo Veľkej medvedici (Hubble).',
+    en: 'Bode’s Galaxy (M81) – grand-design spiral galaxy in Ursa Major imaged by Hubble.',
   },
   m82: {
-    image: 'https://esahubble.org/media/archives/images/large/heic0604a.jpg',
-    caption: {
-      sk: 'Galaxia Cigara (M82) – hviezdotvorná galaxia s masívnymi výtryskami svietiaceho vodíka (Hubble).',
-      en: 'Cigar Galaxy (M82) – starburst galaxy blowing superwinds of ionized hydrogen into space (Hubble).',
-    },
+    sk: 'Galaxia Cigara (M82) – hviezdotvorná galaxia s výtryskami vodíka zachytená Hubblovým ďalekohľadom.',
+    en: 'Cigar Galaxy (M82) – starburst galaxy with hydrogen filaments imaged by Hubble.',
   },
   m87: {
-    image: 'https://images-assets.nasa.gov/image/PIA23122/PIA23122~medium.jpg',
-    caption: {
-      sk: 'Supermasívna čierna diera M87* (Powehi) – historicky prvý priamy rádiový záber horizontu udalostí (EHT).',
-      en: 'Supermassive Black Hole M87* (Powehi) – first direct image of an event horizon shadow (EHT Collaboration).',
-    },
+    sk: 'Galaxia Messier 87 (Virgo A) – infračervený pohľad teleskopu Spitzer s projekciou tieňa EHT.',
+    en: 'Messier 87 (Virgo A) – NASA Spitzer and Event Horizon Telescope multi-scale study.',
   },
   m101: {
-    image: 'https://esahubble.org/media/archives/images/large/heic0817a.jpg',
-    caption: {
-      sk: 'Galaxia Veterník (M101) – obrovská čelná špirála s priemerom 170 000 svetelných rokov (Hubble).',
-      en: 'Pinwheel Galaxy (M101) – massive face-on spiral sprawling 170,000 light-years across (Hubble).',
-    },
+    sk: 'Galaxia Veterník (M101) – obrovská čelná špirála zachytená Hubblovým vesmírnym ďalekohľadom.',
+    en: 'Pinwheel Galaxy (M101) – massive face-on spiral galaxy mosaic by the Hubble Space Telescope.',
   },
   m104: {
-    image: 'https://esahubble.org/media/archives/images/large/heic0715a.jpg',
-    caption: {
-      sk: 'Galaxia Sombrero (M104) – ikonický široký prachový kruh a masívne centrálne halo v Panne (Hubble).',
-      en: 'Sombrero Galaxy (M104) – brilliant white bulbous core circled by a sharp dark dust ring (Hubble).',
-    },
+    sk: 'Galaxia Sombrero (M104) – prachový prstenec a jasné jadro zachytené Hubblovým teleskopom.',
+    en: 'Sombrero Galaxy (M104) – bright bulge and dark dust ring imaged by the Hubble Space Telescope.',
   },
-
-  // === NGC A CALDWELL OBJEKTY (Ikonické hmloviny a galaxie) ===
   'ngc-7000': {
-    image: 'https://cdn.eso.org/images/screen/eso0926b.jpg',
-    caption: {
-      sk: 'Hmlovina Severná Amerika (NGC 7000) – rozsiahla emisná hmlovina v Labuti pripomínajúca kontinent (ESO).',
-      en: 'North America Nebula (NGC 7000) – vast emission complex in Cygnus resembling the continent (ESO).',
-    },
+    sk: 'Hmlovina Severná Amerika (NGC 7000) – rozľahlá emisná hmlovina v súhvezdí Labute.',
+    en: 'North America Nebula (NGC 7000) – vast emission nebula complex in Cygnus.',
   },
   'ic-434-horsehead': {
-    image: 'https://esahubble.org/media/archives/images/large/heic1307a.jpg',
-    caption: {
-      sk: 'Hmlovina Konská hlava (Barnard 33 / IC 434) – temný prachový oblak v infračervenom svetle (Hubble).',
-      en: 'Horsehead Nebula (Barnard 33) – silhouette of cold interstellar dust against hydrogen gas (Hubble).',
-    },
+    sk: 'Hmlovina Konská hlava (Barnard 33 / IC 434) – infračervený záber Hubblovho ďalekohľadu.',
+    en: 'Horsehead Nebula (Barnard 33) – near-infrared Hubble portrait.',
   },
   'ngc-7293': {
-    image: 'https://cdn.eso.org/images/screen/eso0907a.jpg',
-    caption: {
-      sk: 'Hmlovina Slimák (NGC 7293 / Helix) – „Božie oko“, jedna z najbližších planetárnych hmlovín (ESO VST).',
-      en: 'Helix Nebula (NGC 7293) – glowing gaseous eye produced by a dying sun-like star in Aquarius (ESO).',
-    },
+    sk: 'Hmlovina Slimák (NGC 7293 / Helix) – jedna z najbližších planetárnych hmlovín (ESO).',
+    en: 'Helix Nebula (NGC 7293) – nearby planetary nebula in Aquarius imaged by ESO.',
   },
   'ngc-2237': {
-    image: 'https://images-assets.nasa.gov/image/PIA09266/PIA09266~medium.jpg',
-    caption: {
-      sk: 'Hmlovina Rozeta (NGC 2237) – obrovský kvetnatý emisný oblak s centrálnou hviezdokopou NGC 2244 (NASA).',
-      en: 'Rosette Nebula (NGC 2237) – floral emission nebula sculpted by winds from open cluster NGC 2244.',
-    },
+    sk: 'Hmlovina Rozeta (NGC 2237 / NGC 2244) – úzkopásmová fotografia emisnej hmloviny v Jednorožcovi.',
+    en: 'Rosette Nebula (NGC 2237 / NGC 2244) – narrowband optical photograph in Monoceros.',
   },
   'ngc-6960': {
-    image: 'https://images-assets.nasa.gov/image/PIA15413/PIA15413~medium.jpg',
-    caption: {
-      sk: 'Hmlovina Riasy / Závoj (NGC 6960 / Čarodejnícke košte) – vláknitý pozostatok supernovy v Labuti (NASA).',
-      en: 'Veil Nebula (NGC 6960 / Western Veil) – gossamer filaments of an exploded star in Cygnus (NASA/JPL).',
-    },
+    sk: 'Západná časť hmloviny Riasy (NGC 6960) – vláknitý pozostatok supernovy v Labuti.',
+    en: 'Western Veil Nebula (NGC 6960) – filamentary supernova remnant in Cygnus.',
   },
   'ngc-3372': {
-    image: 'https://esahubble.org/media/archives/images/large/heic0702a.jpg',
-    caption: {
-      sk: 'Hmlovina Carina (NGC 3372) – obrovská hviezdna pôrodnica obklopujúca hyperobra Eta Carinae (Hubble).',
-      en: 'Great Carina Nebula (NGC 3372) – colossal star-forming nebula enclosing hypergiant Eta Carinae (Hubble).',
-    },
+    sk: 'Hmlovina Carina (NGC 3372) – rozsiahla hviezdna pôrodnica na južnej oblohe.',
+    en: 'Great Carina Nebula (NGC 3372) – vast southern star-forming nebula complex.',
   },
   'ngc-5128': {
-    image: 'https://images-assets.nasa.gov/image/PIA04624/PIA04624~medium.jpg',
-    caption: {
-      sk: 'Centaurus A (NGC 5128) – blízka rádiová galaxia s preťatým prachovým diskom a čiernou dierou (NASA).',
-      en: 'Centaurus A (NGC 5128) – giant peculiar elliptical galaxy bisected by a turbulent dust lane (NASA).',
-    },
+    sk: 'Centaurus A (NGC 5128) – aktívna galaxia s výrazným prachovým pásom zachytená teleskopom GALEX.',
+    en: 'Centaurus A (NGC 5128) – active galaxy bisected by a dust lane (NASA GALEX).',
   },
   'ngc-253': {
-    image: 'https://cdn.eso.org/images/screen/eso0902a.jpg',
-    caption: {
-      sk: 'Galaxia Sochár (NGC 253) – jasná hviezdotvorná špirálová galaxia v Južnom póle galaxie (ESO VLT).',
-      en: 'Sculptor Galaxy (NGC 253 / Silver Coin) – dust-streaked starburst spiral galaxy (ESO VLT).',
-    },
+    sk: 'Galaxia Sochár (NGC 253) – jasná hviezdotvorná špirálová galaxia (ESO VLT).',
+    en: 'Sculptor Galaxy (NGC 253) – dust-streaked starburst spiral galaxy (ESO VLT).',
   },
   'ngc-4565': {
-    image: 'https://cdn.eso.org/images/screen/eso1020a.jpg',
-    caption: {
-      sk: 'Ihlová galaxia (NGC 4565) – dokonalý príklad zboku orientovanej špirálovej galaxie vo Vlasoch Bereniky.',
-      en: 'Needle Galaxy (NGC 4565) – quintessential edge-on spiral galaxy showing a slender central bulge (ESO).',
-    },
+    sk: 'Ihlová galaxia (NGC 4565) – z boku orientovaná špirálová galaxia vo Vlasoch Bereniky.',
+    en: 'Needle Galaxy (NGC 4565) – edge-on spiral galaxy in Coma Berenices.',
   },
   'ngc-6543': {
-    image: 'https://esahubble.org/media/archives/images/large/heic0406a.jpg',
-    caption: {
-      sk: 'Hmlovina Mačacie oko (NGC 6543) – komplexné prstence a výtrysky plynu planetárnej hmloviny (Hubble).',
-      en: 'Cat’s Eye Nebula (NGC 6543) – intricately structured concentric gas shells of a dying star (Hubble).',
-    },
+    sk: 'Hmlovina Mačacie oko (NGC 6543) – koncentrické plynné štruktúry planetárnej hmloviny (Hubble).',
+    en: 'Cat’s Eye Nebula (NGC 6543) – intricate concentric gas shells (Hubble Space Telescope).',
   },
   'ngc-6302': {
-    image: 'https://esahubble.org/media/archives/images/large/heic0910e.jpg',
-    caption: {
-      sk: 'Motýlia hmlovina (NGC 6302) – bipolárne krídla plynu s teplotou vyše 20 000 °C v Škorpiónovi (Hubble).',
-      en: 'Butterfly Nebula (NGC 6302) – bipolar planetary nebula wings driven by an extremely hot central dwarf.',
-    },
+    sk: 'Motýlia hmlovina (NGC 6302) – bipolárna planetárna hmlovina v Škorpiónovi.',
+    en: 'Butterfly Nebula (NGC 6302) – bipolar planetary nebula in Scorpius.',
   },
   'ngc-7635': {
-    image: 'https://esahubble.org/media/archives/images/screen/heic1608a.jpg',
-    caption: {
-      sk: 'Hmlovina Bublina (NGC 7635) – obrovská sférická bublina nafúknutá vetrom masívnej hviezdy O-typu (Hubble).',
-      en: 'Bubble Nebula (NGC 7635) – 7-light-year cosmic bubble inflated by the stellar wind of a massive O star.',
-    },
+    sk: 'Hmlovina Bublina (NGC 7635) – plynná bublina vyfukovaná masívnou hviezdou (Hubble).',
+    en: 'Bubble Nebula (NGC 7635) – expanding interstellar bubble imaged by Hubble.',
   },
   'ngc-5139': {
-    image: 'https://cdn.eso.org/images/screen/eso0844a.jpg',
-    caption: {
-      sk: 'Omega Centauri (NGC 5139) – najväčšia a najjasnejšia guľová hviezdokopa na oblohe (10 miliónov hviezd).',
-      en: 'Omega Centauri (NGC 5139) – most massive globular cluster in the Milky Way, likely a stripped dwarf galaxy.',
-    },
+    sk: 'Omega Centauri (NGC 5139) – najhmotnejšia guľová hviezdokopa našej Galaxie (ESO).',
+    en: 'Omega Centauri (NGC 5139) – most massive globular cluster in the Milky Way (ESO).',
   },
-
-  // === NAJJASNEJŠIE A NAJSLÁVNEJŠIE HVIEZDY ===
   sirius: {
-    image: 'https://esahubble.org/media/archives/images/screen/heic0516a.jpg',
-    caption: {
-      sk: 'Sírius (α CMa) – najjasnejšia hviezda nočnej oblohy s bielym trpaslíkom Sírius B (Hubble).',
-      en: 'Sirius (Alpha Canis Majoris) – the brightest star in the night sky, with white dwarf Sirius B (Hubble).',
-    },
+    sk: 'Sírius (α CMa) – najjasnejšia hviezda nočnej oblohy so spoločníkom bielym trpaslíkom Síriom B (Hubble).',
+    en: 'Sirius (Alpha Canis Majoris) – night sky’s brightest star with white dwarf Sirius B (Hubble).',
   },
   betelgeuse: {
-    image: 'https://cdn.eso.org/images/screen/eso2003a.jpg',
-    caption: {
-      sk: 'Betelgeuze (α Ori) – červený superor v Orióne; priamy záber povrchových škvŕn z prístroja ESO SPHERE.',
-      en: 'Betelgeuse (Alpha Orionis) – pulsating red supergiant with resolved surface spots imaged by ESO SPHERE.',
-    },
+    sk: 'Betelgeuze (α Ori) – priamy pohľad na fotosféru červeného nadobra prístrojom ESO VLT SPHERE.',
+    en: 'Betelgeuse (Alpha Orionis) – resolved surface imaging by ESO VLT SPHERE.',
   },
   rigel: {
-    image: 'https://images-assets.nasa.gov/image/PIA05546/PIA05546~small.jpg',
-    caption: {
-      sk: 'Rigel (β Ori) – žiarivý modrobiely superor v nohe Orióna s jasnosťou 120 000 Sĺnk.',
-      en: 'Rigel (Beta Orionis) – brilliant blue-white supergiant anchor star radiating 120,000 times more light than our Sun.',
-    },
+    sk: 'Rigel (β Ori) a reflexná hmlovina Hlava čarodejnice (IC 2118) v súhvezdí Orión.',
+    en: 'Rigel (Beta Orionis) illuminating the Witch Head Reflection Nebula (IC 2118).',
   },
   vega: {
-    image: 'https://images-assets.nasa.gov/image/PIA07217/PIA07217~medium.jpg',
-    caption: {
-      sk: 'Vega (α Lyr) – referenčný nulový štandard jasnosti s prachovým prstencom, záber z teleskopu Spitzer.',
-      en: 'Vega (Alpha Lyrae) – zero-magnitude standard star surrounded by a circumstellar debris ring (NASA Spitzer).',
-    },
+    sk: 'Vega (α Lyr) – infračervený prachový disk okolo jasnej hviezdy z teleskopu NASA Spitzer.',
+    en: 'Vega (Alpha Lyrae) – circumstellar debris disk observed by NASA Spitzer.',
   },
   polaris: {
-    image: 'https://images-assets.nasa.gov/image/ED08-0067-19/ED08-0067-19~medium.jpg',
-    caption: {
-      sk: 'Severka / Polárka (α UMi) – navigačný severný pól a cefeida trojhviezdneho systému v Malej medvedici.',
-      en: 'Polaris (North Star / Alpha Ursae Minoris) – celestial north pole anchor and multiple cepheid system.',
-    },
+    sk: 'Severka / Polárka (α UMi) – optický záber trojnásobného hviezdneho systému v Malej medvedici.',
+    en: 'Polaris (North Star / Alpha Ursae Minoris) – deep optical frame of the pole star system.',
   },
   'eta-carinae': {
-    image: 'https://cdn.eso.org/images/screen/eso1644a.jpg',
-    caption: {
-      sk: 'Eta Carinae – gigantický nestabilný modrý hyperor obklopený bipolárnou hmlovinou Homunculus (ESO).',
-      en: 'Eta Carinae – luminous blue variable hypergiant encased in the eruptive Homunculus Nebula (ESO).',
-    },
+    sk: 'Eta Carinae – gigantická hviezda obklopená erupčnou hmlovinou Homunculus (Hubble).',
+    en: 'Eta Carinae – luminous hypergiant encased in the expanding Homunculus Nebula (Hubble).',
   },
-  'trappist-1': {
-    image: 'https://cdn.eso.org/images/screen/eso1706a.jpg',
-    caption: {
-      sk: 'Sústava TRAPPIST-1 – ultra-chladný červený trpaslík so 7 kamennými exoplanétami veľkosti Zeme (ESO).',
-      en: 'TRAPPIST-1 System – ultra-cool dwarf star orbited by seven Earth-sized terrestrial worlds (ESO illustration).',
-    },
-  },
-
-  // === ČIERNE DIERY, VEDA A PRÍSTROJE ===
   'bh-sgra': {
-    image: 'https://images-assets.nasa.gov/image/PIA23122/PIA23122~medium.jpg',
-    caption: {
-      sk: 'Sagittarius A* – supermasívna čierna diera v centre Mliečnej dráhy s hmotnosťou 4,1 milióna Sĺnk (EHT).',
-      en: 'Sagittarius A* – the 4.1-million-solar-mass supermassive black hole at the core of our Milky Way (EHT).',
-    },
+    sk: 'Sagittarius A* – prvý priamy obraz supermasívnej čiernej diery v centre Mliečnej dráhy (EHT Collaboration).',
+    en: 'Sagittarius A* – first direct Event Horizon Telescope reconstruction of the Milky Way’s central black hole.',
+  },
+  'bh-m87-star': {
+    sk: 'Čierna diera M87* – historický prvý záber tieňa horizontu udalostí spoluprácou Event Horizon Telescope.',
+    en: 'Supermassive Black Hole M87* – first direct event horizon shadow imaged by the Event Horizon Telescope.',
   },
   'bh-cyg-x1': {
-    image: 'https://images-assets.nasa.gov/image/8003548/8003548~medium.jpg',
-    caption: {
-      sk: 'Cygnus X-1 – prvá potvrdená hviezdna čierna diera pohlcujúca plyn z modrého superobra (NASA Chandra).',
-      en: 'Cygnus X-1 – first confirmed stellar-mass black hole drawing accretion gas from a blue supergiant star.',
-    },
+    sk: 'Cygnus X-1 – röntgenové pozorovanie hviezdnej čiernej diery z observatória Einstein (HEAO-2).',
+    en: 'Cygnus X-1 – X-ray observation of the stellar-mass black hole by HEAO-2 (Einstein Observatory).',
   },
   'inst-hst': {
-    image: 'https://images-assets.nasa.gov/image/PIA05982/PIA05982~medium.jpg',
-    caption: {
-      sk: 'Hubblov vesmírny ďalekohľad (HST) – legendárny orbitálny teleskop fotografovaný z raketoplánu Columbia.',
-      en: 'Hubble Space Telescope (HST) – deployed in low Earth orbit, photographed from Space Shuttle Columbia.',
-    },
+    sk: 'Hubblov vesmírny ďalekohľad (HST) – orbitálna fotografia z servisnej misie v roku 2009.',
+    en: 'Hubble Space Telescope (HST) – photographed in orbit during Servicing Mission 4 (2009).',
   },
   'inst-jwst': {
-    image: 'https://images-assets.nasa.gov/image/NHQ202201080032/NHQ202201080032~medium.jpg',
-    caption: {
-      sk: 'Vesmírny ďalekohľad Jamesa Webba (JWST) – 6,5 m zlaté berýliové zrkadlo v libračnom bode L2 (NASA).',
-      en: 'James Webb Space Telescope (JWST) – 6.5-meter gold-coated beryllium primary mirror operating at Sun-Earth L2.',
-    },
+    sk: 'Vesmírny ďalekohľad Jamesa Webba (JWST) – primárne berýliové zrkadlá v čistej hale NASA Goddard.',
+    en: 'James Webb Space Telescope (JWST) – primary mirror segments during assembly at NASA Goddard.',
   },
   'inst-vlt': {
-    image: 'https://cdn.eso.org/images/screen/eso1828a.jpg',
-    caption: {
-      sk: 'ESO VLT (Paranal) – štyri 8,2 m ďalekohľady s laserovými sprievodnými hviezdami pod čílym nebom.',
-      en: 'ESO Very Large Telescope (Paranal) – four 8.2-meter unit telescopes firing laser guide stars in Atacama.',
-    },
+    sk: 'ESO VLT (Paranal) – štyri hlavné 8,2 m ďalekohľady na hore Cerro Paranal v Čile.',
+    en: 'ESO Very Large Telescope (Paranal) – 8.2-meter unit telescopes atop Cerro Paranal, Chile.',
   },
   'inst-alma': {
-    image: 'https://cdn.eso.org/images/screen/eso1216a.jpg',
-    caption: {
-      sk: 'Rádioastronomická sieť ALMA – 66 submilimetrových antén na náhornej plošine Chajnantor (5 000 m n. m.).',
-      en: 'ALMA Array – 66 high-precision radio antennas probing the cold universe at 5,000 meters elevation in Chile.',
-    },
+    sk: 'Rádioastronomická sieť ALMA – antény na náhornej plošine Chajnantor v nadmorskej výške 5 000 m.',
+    en: 'ALMA Array – submillimeter radio antennas on the Chajnantor plateau at 5,000 meters.',
   },
   'sonda-voyager-1': {
-    image: 'https://images-assets.nasa.gov/image/PIA17464/PIA17464~medium.jpg',
-    caption: {
-      sk: 'Sonda Voyager 1 – najvzdialenejší ľudský výtvor vo vesmíre letiaci medzihviezdnym priestorom (NASA).',
-      en: 'Voyager 1 – human-made spacecraft currently traversing interstellar space over 24 billion km from Earth.',
-    },
+    sk: 'Sonda Voyager 1 – štart na rakete Titan IIIE/Centaur v roku 1977 (NASA KSC).',
+    en: 'Voyager 1 – launch aboard Titan IIIE/Centaur from Cape Canaveral in 1977 (NASA KSC).',
   },
   'stanica-iss': {
-    image: 'https://images-assets.nasa.gov/image/KSC-02PP-0485/KSC-02PP-0485~medium.jpg',
-    caption: {
-      sk: 'Medzinárodná vesmírna stanica (ISS) – najväčšie trvalo obývané laboratórium na nízkej obežnej dráhe Zeme.',
-      en: 'International Space Station (ISS) – the largest orbiting laboratory, permanently crewed over 400 km high.',
-    },
+    sk: 'Medzinárodná vesmírna stanica (ISS) – pohľad z kozmickej lode Crew Dragon na obežnej dráhe.',
+    en: 'International Space Station (ISS) – orbital photograph taken from Crew Dragon.',
   },
 };
 
+export const EXACT_OBJECT_IMAGES: Record<string, CuratedImageData> = {};
+
+for (const [id, entry] of Object.entries(VERIFIED_ENCYCLOPEDIA_MEDIA)) {
+  const caption = VERIFIED_CAPTIONS[id];
+  if (caption) {
+    EXACT_OBJECT_IMAGES[id] = {
+      image: entry.image,
+      caption,
+    };
+  }
+}
+
+// Preserve canonical lookup keys for aliases mapped in encyclopediaDatabase.ts
+for (const [aliasKey, caption] of Object.entries(VERIFIED_CAPTIONS)) {
+  if (!EXACT_OBJECT_IMAGES[aliasKey]) {
+    EXACT_OBJECT_IMAGES[aliasKey] = {
+      image: '',
+      caption,
+    };
+  }
+}
+
 /**
- * Curated list of the Top 100+ prominent astronomical objects
- * for the dedicated "100 klenotov oblohy" feature filter.
+ * Curated list of prominent astronomical objects
+ * for the dedicated "Top 100 klenotov" feature filter.
  */
 export const FEATURED_TOP_100_IDS: string[] = [
-  // 1-10: Slnečná sústava
   'slnko',
   'merkur',
   'venusa',
@@ -577,7 +352,6 @@ export const FEATURED_TOP_100_IDS: string[] = [
   'deimos',
   'jupiter',
   'saturn',
-  // 11-20: Mesiace a vonkajšie planéty
   'io',
   'europa',
   'ganymedes',
@@ -588,7 +362,6 @@ export const FEATURED_TOP_100_IDS: string[] = [
   'uran',
   'neptun',
   'triton',
-  // 21-30: Trpasličie planéty, kométy, asteroidy
   'pluto',
   'ceres',
   'ast-vesta',
@@ -599,7 +372,6 @@ export const FEATURED_TOP_100_IDS: string[] = [
   'trappist-1',
   'bh-sgra',
   'bh-cyg-x1',
-  // 31-50: Kľúčové Messierove klenoty
   'm1',
   'm8',
   'm13',
@@ -620,7 +392,6 @@ export const FEATURED_TOP_100_IDS: string[] = [
   'm74',
   'm78',
   'm81',
-  // 51-70: Ďalšie Messierove galaxie a kopy
   'm82',
   'm87',
   'm94',
@@ -641,7 +412,6 @@ export const FEATURED_TOP_100_IDS: string[] = [
   'm46',
   'm47',
   'm50',
-  // 71-85: Najznámejšie NGC & IC objekty
   'ngc-7000',
   'ic-434-horsehead',
   'ngc-7293',
@@ -657,7 +427,6 @@ export const FEATURED_TOP_100_IDS: string[] = [
   'ngc-5139',
   'ngc-869',
   'ngc-884',
-  // 86-95: Najvýznamnejšie hviezdy
   'sirius',
   'betelgeuse',
   'rigel',
@@ -668,7 +437,6 @@ export const FEATURED_TOP_100_IDS: string[] = [
   'aldebaran',
   'antares',
   'arcturus',
-  // 96-105: Prístroje a kozmonautika
   'inst-hst',
   'inst-jwst',
   'inst-vlt',

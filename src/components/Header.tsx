@@ -189,8 +189,15 @@ export function Header({ currentPage, onNavigate, weather }: HeaderProps) {
               })}
               <button
                 type="button"
+                onClick={() => handleNav('pravidla')}
+                className="col-span-1 w-full text-center px-3 py-3 rounded-lg text-sm font-semibold bg-surface-container-high text-primary border border-primary/30 mt-1 cursor-pointer"
+              >
+                Pravidlá návštevy
+              </button>
+              <button
+                type="button"
                 onClick={() => handleNav('kontakt')}
-                className="col-span-2 sm:col-span-3 w-full text-center px-4 py-3 rounded-lg text-sm font-semibold bg-primary text-on-primary mt-1 cursor-pointer"
+                className="col-span-1 sm:col-span-2 w-full text-center px-4 py-3 rounded-lg text-sm font-semibold bg-primary text-on-primary mt-1 cursor-pointer"
               >
                 Napíšte nám · Kontakt
               </button>

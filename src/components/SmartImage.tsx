@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface SmartImageProps {
   src: string;
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  isNeutralPlaceholder?: boolean;
+  placeholderLabel?: string;
 }
 
 export function SmartImage({
@@ -12,13 +14,21 @@ export function SmartImage({
   alt,
   className = '',
   fallbackTitle,
+  isNeutralPlaceholder = false,
+  placeholderLabel,
 }: SmartImageProps) {
   const [hasError, setHasError] = useState(false);
 
-  if (hasError) {
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  const showPlaceholder = isNeutralPlaceholder || hasError || !src || !src.trim();
+
+  if (showPlaceholder) {
     return (
       <div
-        className={`relative flex flex-col items-center justify-center bg-gradient-to-br from-surface-container-lowest via-surface-container to-surface-container-high text-on-surface-variant p-6 text-center overflow-hidden ${className}`}
+        className={`relative flex flex-col items-center justify-center bg-gradient-to-br from-surface-container-lowest via-surface-container to-surface-container-high text-on-surface-variant p-4 text-center overflow-hidden ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -35,22 +45,32 @@ export function SmartImage({
           <circle cx="62" cy="90" r="1.2" fill="#ffcf96" />
           <circle cx="120" cy="60" r="24" stroke="#ffd165" strokeWidth="0.6" strokeDasharray="3 3" fill="none" />
         </svg>
-        <span className="material-symbols-outlined text-primary text-3xl mb-2 relative z-10">
+        <span className="material-symbols-outlined text-primary text-3xl mb-1.5 relative z-10">
           nights_stay
         </span>
-        <span className="font-label-sm text-label-sm text-on-surface-variant uppercase relative z-10 max-w-[22ch]">
+        <span className="font-label-sm text-label-sm text-on-surface-variant uppercase relative z-10 max-w-[24ch] line-clamp-2">
           {fallbackTitle || alt}
         </span>
+        {placeholderLabel && (
+          <span className="mt-1 text-[11px] leading-tight text-on-surface-variant/75 relative z-10 max-w-[28ch]">
+            {placeholderLabel}
+          </span>
+        )}
       </div>
     );
   }
 
+  const resolvedSrc = src.startsWith('/src/assets/')
+    ? `${import.meta.env.BASE_URL ?? '/'}${src.slice(1)}`
+    : src;
+
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"
+      decoding="async"
       onError={() => setHasError(true)}
       className={className}
     />

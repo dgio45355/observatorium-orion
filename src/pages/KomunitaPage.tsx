@@ -14,6 +14,7 @@ import {
   ObjectOfMonthSection,
   WeeklyQuestionSection,
 } from '../components/community/CommunityInteractiveSections';
+import { OrionNetworkHub } from '../components/community/OrionNetworkHub';
 import { OPTIC_EASE } from '../components/MotionPrimitives';
 import { CommunitySubSection, NavigateFn } from '../types/navigation';
 
@@ -30,7 +31,8 @@ const COMMUNITY_NAV: {
   desc: string;
   icon: string;
 }[] = [
-  { id: 'prehlad', number: '00', label: 'Prehľad tém', desc: 'Zoznam všetkých 10 tém', icon: 'dashboard' },
+  { id: 'prehlad', number: '00', label: 'Prehľad tém', desc: 'Zoznam tém a sieť Orion', icon: 'dashboard' },
+  { id: 'siet-pozorovatelov', number: 'E5', label: 'Orion Network', desc: 'Profily, mapa lokalít, galéria, Messier a cloud sync', icon: 'hub' },
   { id: 'vyzvy', number: '01', label: 'Výzvy', desc: 'Jednoduché nočné úlohy bez techniky', icon: 'flag' },
   { id: 'objekt-mesiaca', number: '02', label: 'Objekt mesiaca', desc: 'Ukážková rubrika mesiaca (M42, M45)', icon: 'flare' },
   { id: 'otazka-tyzdna', number: '03', label: 'Otázka týždňa', desc: 'Krátky overovací kvíz (ukážka)', icon: 'quiz' },
@@ -87,8 +89,8 @@ export function KomunitaPage({
                 : `${COMMUNITY_NAV[activeIndex]?.number} · ${COMMUNITY_NAV[activeIndex]?.label}`}
             </h1>
             <p className="font-body-md text-body-md text-on-surface-variant astro-prose">
-              Vyberte si jednu tému zo záložiek nižšie, aby ste sa pri čítaní nestrácali.
-              Všetky interakcie fungujú ako prototyp priamo v prehliadači bez účtov.
+              Pripojte sa do Orion Observatory Network (Etapa 5) alebo si vyberte jednu z 10
+              vzdelávacích tém zo záložiek nižšie.
             </p>
           </div>
 
@@ -198,18 +200,28 @@ export function KomunitaPage({
                   ))}
                 </div>
 
-                <div className="bg-surface-container-low rounded-xl p-5 border border-outline-variant/20 text-xs text-on-surface-variant astro-prose">
-                  <strong className="text-electric block mb-1">
-                    Poznámka k prototypu (Observatórium Orion – Arnutovce)
-                  </strong>
-                  Sme fiktívny amatérsky astronomický projekt. Rubriky Objekt mesiaca, Otázka týždňa a
-                  Výzvy slúžia ako ukážkový prototyp v prehliadači bez používateľských účtov, backendovej
-                  databázy či automatickej aktualizácie obsahu.
+                <div className="bg-surface-container-low rounded-xl p-5 border border-primary/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="text-xs text-on-surface-variant astro-prose">
+                    <strong className="text-primary block mb-1">
+                      Nové v Etape 5: Orion Observatory Network
+                    </strong>
+                    Vyskúšajte komunitnú vrstvu s profilmi, dobrovoľnou mapou lokalít, galériou s
+                    odstránením EXIF/GPS, výzvou Messierovho katalógu, spoločným kalendárom a
+                    cloudovou zálohou cez Supabase RLS.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => jumpToSection('siet-pozorovatelov')}
+                    className="px-4 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-title-sm text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Otvoriť Orion Network →
+                  </button>
                 </div>
               </div>
             )}
 
-            {/* Active Single Section (or all 10 when showAllAtOnce is toggled) */}
+            {/* Active Single Section (or all sections when showAllAtOnce is toggled) */}
+            {showSection('siet-pozorovatelov') && <OrionNetworkHub onNavigate={onNavigate} />}
             {showSection('vyzvy') && <CommunityChallengesSection onNavigate={onNavigate} />}
             {showSection('objekt-mesiaca') && <ObjectOfMonthSection onNavigate={onNavigate} />}
             {showSection('otazka-tyzdna') && <WeeklyQuestionSection onNavigate={onNavigate} />}

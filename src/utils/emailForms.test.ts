@@ -5,7 +5,9 @@ import {
   formatIsoDateSk,
   FORMSUBMIT_AJAX_ENDPOINT,
   getUpcomingFridaySaturdayDates,
+  getUpcomingSaturdayDates,
   isFridayOrSaturday,
+  isSaturday,
   isValidEmailAddress,
   OBSERVATORY_TARGET_EMAIL,
   sendFormToObservatoryEmail,
@@ -54,6 +56,24 @@ test('accepts only Friday and Saturday dates and generates upcoming weekends', (
       '2026-12-05:Sobota',
       '2026-12-11:Piatok',
       '2026-12-12:Sobota',
+    ]
+  );
+});
+
+test('accepts only Saturday dates for solar observing and generates upcoming Saturdays', () => {
+  assert.equal(isSaturday('2026-12-04'), false);
+  assert.equal(isSaturday('2026-12-05'), true);
+  assert.equal(isSaturday('2026-12-06'), false);
+  assert.equal(isSaturday('invalid'), false);
+
+  const satOptions = getUpcomingSaturdayDates(4, new Date(2026, 11, 4, 10, 0, 0));
+  assert.deepEqual(
+    satOptions.map((o) => `${o.iso}:${o.shortLabel}`),
+    [
+      '2026-12-05:So 05.12.',
+      '2026-12-12:So 12.12.',
+      '2026-12-19:So 19.12.',
+      '2026-12-26:So 26.12.',
     ]
   );
 });

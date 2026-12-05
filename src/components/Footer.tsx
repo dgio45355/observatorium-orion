@@ -15,6 +15,7 @@ const QUICK_LINKS: { id: Parameters<NavigateFn>[0]; label: string }[] = [
   { id: 'technika', label: 'Technika' },
   { id: 'galeria', label: 'Galéria' },
   { id: 'o-nas', label: 'O nás' },
+  { id: 'pravidla', label: 'Pravidlá návštevy' },
   { id: 'kontakt', label: 'Kontakt' },
 ];
 

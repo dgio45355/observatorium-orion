@@ -1,5 +1,4 @@
 import { EncyclopediaArticle } from '../types/encyclopedia';
-import { IMAGES } from './observatoryData';
 
 export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
   {
@@ -8,7 +7,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Mars', en: 'Mars' },
     scientificDesignation: 'Sol IV · Mars (IV. planéta slnečnej sústavy)',
     objectType: { sk: 'Terestrická planéta', en: 'Terrestrial Planet' },
-    image: IMAGES.encPlanets,
+    image: '',
     imageCaption: {
       sk: 'Planéta Mars – červená skalnatá planéta s tenkou atmosférou CO₂ a polárnymi čiapočkami.',
       en: 'Planet Mars – rocky terrestrial world with a thin CO₂ atmosphere and polar ice caps.',
@@ -103,7 +102,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Fobos', en: 'Phobos' },
     scientificDesignation: 'Mars I · Phobos',
     objectType: { sk: 'Mesiac planéty Mars', en: 'Martian Moon' },
-    image: IMAGES.encDwarfPlanets,
+    image: '',
     imageCaption: {
       sk: 'Vnútorný a väčší z dvoch mesiacov planéty Mars s dominantným kráterom Stickney.',
       en: 'The inner and larger Martian moon featuring the prominent Stickney crater.',
@@ -180,7 +179,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Deimos', en: 'Deimos' },
     scientificDesignation: 'Mars II · Deimos',
     objectType: { sk: 'Mesiac planéty Mars', en: 'Martian Moon' },
-    image: IMAGES.encDwarfPlanets,
+    image: '',
     imageCaption: {
       sk: 'Menší a vzdialenejší mesiac Marsu s hladším povrchom zasypaným jemným prachom.',
       en: 'The smaller, outer moon of Mars with a smoother regolith-blanketed surface.',
@@ -254,7 +253,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Slnko', en: 'Sun' },
     scientificDesignation: 'Sol · Hviezda hlavnej postupnosti G2V',
     objectType: { sk: 'Žltý trpaslík (G2V)', en: 'G2V Main-Sequence Star' },
-    image: IMAGES.encSun,
+    image: '',
     imageCaption: {
       sk: 'Naša najbližšia hviezda zachytená so slnečnými škvrnami a aktívnymi oblasťami plazmy.',
       en: 'Our nearest star showing active sunspot groups and solar plasma granulation.',
@@ -334,7 +333,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Zem a Mesiac', en: 'Earth & Moon' },
     scientificDesignation: 'Sol III · Terra & Luna',
     objectType: { sk: 'Terestrická planéta + satelit', en: 'Terrestrial Planet & Moon' },
-    image: IMAGES.moonTerminator,
+    image: '',
     imageCaption: {
       sk: 'Povrch Mesiaca pozdĺž terminátora s ostrými tieňmi kráterov — náš hlavný cieľ pri okulári.',
       en: 'Lunar surface along the terminator with sharp crater shadows.',
@@ -411,7 +410,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Jupiter', en: 'Jupiter' },
     scientificDesignation: 'Sol V · Jupiter',
     objectType: { sk: 'Plynný obor', en: 'Gas Giant' },
-    image: IMAGES.jupiterHubble,
+    image: '',
     imageCaption: {
       sk: 'Najväčšia planéta slnečnej sústavy s rovníkovými pásmi a Veľkou červenou škvrnou.',
       en: 'The largest planet in the Solar System showing cloud belts and the Great Red Spot.',
@@ -495,7 +494,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Európa', en: 'Europa' },
     scientificDesignation: 'Jupiter II · Europa',
     objectType: { sk: 'Ľadový mesiac Jupitera', en: 'Galilean Icy Moon' },
-    image: IMAGES.encMoons,
+    image: '',
     imageCaption: {
       sk: 'Ľadová kôra mesiaca Európa ukrýva globálny podpovrchový oceán slanej vody.',
       en: 'Europa’s fractured water-ice crust conceals a global subsurface saltwater ocean.',
@@ -570,7 +569,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Saturn', en: 'Saturn' },
     scientificDesignation: 'Sol VI · Saturnus',
     objectType: { sk: 'Plynný obor s prstencami', en: 'Ringed Gas Giant' },
-    image: IMAGES.saturnWiki,
+    image: '',
     imageCaption: {
       sk: 'Saturn s ikonickým systémom ľadových prstencov a Cassiniho delením.',
       en: 'Saturn with its iconic water-ice ring system and Cassini Division.',
@@ -653,7 +652,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Titan', en: 'Titan' },
     scientificDesignation: 'Saturn VI · Titan',
     objectType: { sk: 'Mesiac s hustou atmosférou', en: 'Atmosphere-Bearing Moon' },
-    image: IMAGES.encMoons,
+    image: '',
     imageCaption: {
       sk: 'Najväčší mesiac Saturnu a jediný mesiac s hustou dusíkovou atmosférou a jazerami metánu.',
       en: 'Saturn’s largest moon, the only moon with a dense nitrogen atmosphere and liquid methane lakes.',
@@ -730,7 +729,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Pluto', en: 'Pluto' },
     scientificDesignation: '134340 Pluto · Objekt Kuiperovho pásu',
     objectType: { sk: 'Trpasličia planéta', en: 'Dwarf Planet' },
-    image: IMAGES.encDwarfPlanets,
+    image: '',
     imageCaption: {
       sk: 'Pluto s ľadovou nížinou Sputnik Planitia zachytené sondou New Horizons.',
       en: 'Pluto and its heart-shaped Sputnik Planitia nitrogen-ice basin imaged by New Horizons.',
@@ -812,7 +811,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: '1 Ceres', en: '1 Ceres' },
     scientificDesignation: '1 Ceres · Hlavný pás asteroidov',
     objectType: { sk: 'Trpasličia planéta', en: 'Dwarf Planet' },
-    image: IMAGES.encDwarfPlanets,
+    image: '',
     imageCaption: {
       sk: 'Najväčšie teleso hlavného pásu asteroidov medzi Marsom a Jupiterom.',
       en: 'The largest body in the main Asteroid Belt between Mars and Jupiter.',
@@ -888,7 +887,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: '136199 Eris', en: '136199 Eris' },
     scientificDesignation: '136199 Eris · Rozptýlený disk',
     objectType: { sk: 'Trpasličia planéta', en: 'Dwarf Planet' },
-    image: IMAGES.encDwarfPlanets,
+    image: '',
     imageCaption: {
       sk: 'Najhmotnejšia známa trpasličia planéta vo vonkajšom rozptýlenom disku.',
       en: 'The most massive known dwarf planet orbiting in the distant scattered disc.',
@@ -968,7 +967,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: '136472 Makemake', en: '136472 Makemake' },
     scientificDesignation: '136472 Makemake · Klasický Kuiperov pás',
     objectType: { sk: 'Trpasličia planéta', en: 'Dwarf Planet' },
-    image: IMAGES.encDwarfPlanets,
+    image: '',
     imageCaption: {
       sk: 'Druhý najjasnejší objekt Kuiperovho pásu po Plute.',
       en: 'The second-brightest known object in the Kuiper Belt after Pluto.',

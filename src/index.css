@@ -229,3 +229,61 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    color-scheme: light !important;
+    font-size: 10.5pt !important;
+    line-height: 1.48 !important;
+  }
+
+  header,
+  footer,
+  .no-print,
+  [data-print-hide="true"] {
+    display: none !important;
+  }
+
+  main {
+    padding-top: 0 !important;
+  }
+
+  .print-rules-root,
+  .print-rules-root * {
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    color: #111827 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-rules-card {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    padding: 10pt 12pt !important;
+    margin-bottom: 10pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-rules-heading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-always-open {
+    display: block !important;
+  }
+}
+

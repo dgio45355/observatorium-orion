@@ -320,7 +320,7 @@ export const SKY_HUB_SECTIONS: SkyHubSection[] = [
     highlights: [
       { name: 'Aktívne slnečné škvrny', detail: 'Chladnejšie oblasti v fotosfére s temnou umbrou a penumbrou.', eyepiece: '20 mm + Solar filter' },
       { name: 'Fakulové polia', detail: 'Jasnejšie oblasti na okraji slnečného disku v okolí škvŕn.', eyepiece: '10 mm + Solar filter' },
-      { name: 'Bezpečnosť na prvom mieste', detail: 'Hľadáčik vždy zakrytý krytkou; nikdy nepozeráme bez filtra.', eyepiece: 'Piatok – Sobota 13:00 – 15:00' },
+      { name: 'Bezpečnosť na prvom mieste', detail: 'Hľadáčik vždy zakrytý krytkou; nikdy nepozeráme bez filtra.', eyepiece: 'Sobota 13:00 – 15:00' },
     ],
   },
   {
@@ -725,17 +725,17 @@ export const PROGRAMS_LIST: {
 }[] = [
   {
     id: 'Naša najbližšia hviezda',
-    code: '01 / PIATOK – SOBOTA · 13:00 – 15:00',
-    schedule: 'PIATOK – SOBOTA · 13:00 – 15:00',
+    code: '01 / SOBOTA · 13:00 – 15:00',
+    schedule: 'SOBOTA · 13:00 – 15:00',
     badge: 'Denný program',
     title: 'Naša najbližšia hviezda',
     shortDesc: 'Bezpečné pozorovanie Slnka cez určený slnečný filter. Denný program pre zvedavých.',
     longDesc:
-      'Bezpečné pozorovanie Slnka cez určený slnečný filter (iba v piatok a v sobotu). Denný program pre zvedavých, ktorí chcú vidieť slnečné škvrny a granuláciu na vlastné oči.',
+      'Bezpečné pozorovanie Slnka cez určený slnečný filter (iba v sobotu). Denný program pre zvedavých, ktorí chcú vidieť slnečné škvrny a granuláciu na vlastné oči.',
     durationOrCapacity: 'Max 6 osôb',
     maxVisitors: 6,
     defaultSlot: '13:00 – 15:00',
-    bookingNote: 'Piatok – Sobota · Denné pozorovanie',
+    bookingNote: 'Sobota · Denné pozorovanie',
     image: IMAGES.programSolar,
     specs: [
       { label: 'Trvanie', value: '60 – 90 min' },
@@ -743,7 +743,7 @@ export const PROGRAMS_LIST: {
       { label: 'Vhodné pre', value: 'Rodiny a deti' },
     ],
     ctaLabel: 'Rezervovať denný termín',
-    footnote: 'Iba piatok a sobota · Za jasna',
+    footnote: 'Iba sobota · Za jasna',
   },
   {
     id: 'Keď sa zotmie',

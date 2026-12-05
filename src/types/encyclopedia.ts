@@ -48,6 +48,28 @@ export interface DiscoveryEvent {
   detail: BilingualText;
 }
 
+export type ImageVerificationStatus =
+  | 'verified'
+  | 'scientific_visualization'
+  | 'artistic_representation'
+  | 'neutral_placeholder';
+
+export interface EpistemicDistinction {
+  confirmed: BilingualText;
+  hypothesis: BilingualText;
+  visualizationNote: BilingualText;
+}
+
+export interface ImageAttribution {
+  status: ImageVerificationStatus;
+  sourceName: string;
+  sourcePageUrl: string;
+  author: string;
+  license: string;
+  originalDescription: string;
+  epistemicDistinction?: EpistemicDistinction;
+}
+
 export interface EncyclopediaArticle {
   id: string;
   category: EncyclopediaCategoryId;
@@ -56,6 +78,7 @@ export interface EncyclopediaArticle {
   objectType: BilingualText;
   image: string;
   imageCaption: BilingualText;
+  imageAttribution?: ImageAttribution;
   // Coordinates & Atlas metadata
   raHours: number; // 0 - 24
   decDeg: number; // -90 to +90

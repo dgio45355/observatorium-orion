@@ -744,9 +744,39 @@ export function EncyklopediaPage({
                             src={art.image}
                             alt={art.name[lang]}
                             fallbackTitle={art.name[lang]}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            isNeutralPlaceholder={art.imageAttribution?.status === 'neutral_placeholder'}
+                            placeholderLabel={
+                              lang === 'sk'
+                                ? 'Neutrálny placeholder'
+                                : 'Neutral placeholder'
+                            }
+                            className={
+                              art.image.startsWith('/src/assets/images/illustrations/')
+                                ? 'w-full h-full object-contain bg-[#070b15] group-hover:scale-105 transition-transform duration-500'
+                                : art.category === 'suhvezdia' && art.image
+                                  ? 'w-full h-full object-contain bg-surface-container-lowest group-hover:scale-105 transition-transform duration-500'
+                                  : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'
+                            }
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/20 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/20 to-transparent pointer-events-none" />
+                          {(art.imageAttribution?.status === 'scientific_visualization' ||
+                            art.imageAttribution?.status === 'artistic_representation') && (
+                            <span
+                              className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-label-sm uppercase tracking-wider backdrop-blur-sm border pointer-events-none ${
+                                art.imageAttribution.status === 'artistic_representation'
+                                  ? 'bg-[#0b101d]/90 text-amber-200 border-amber-400/35'
+                                  : 'bg-[#0b101d]/90 text-sky-200 border-sky-400/35'
+                              }`}
+                            >
+                              {art.imageAttribution.status === 'artistic_representation'
+                                ? lang === 'sk'
+                                  ? 'Umelecká predstava'
+                                  : 'Artist’s Impression'
+                                : lang === 'sk'
+                                  ? 'Vedecká ilustrácia'
+                                  : 'Scientific Illustration'}
+                            </span>
+                          )}
                           <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 font-label-sm text-label-sm">
                             <span className="text-primary uppercase truncate">
                               {cat?.title[lang]}

@@ -7,7 +7,6 @@ import {
   ScientificParam,
   ScientificReference,
 } from '../types/encyclopedia';
-import { IMAGES } from './observatoryData';
 
 export interface CreateEncyclopediaEntryOptions {
   id: string;
@@ -75,23 +74,6 @@ export function formatDec(decDeg?: number): string {
   return `${sign}${deg.toString().padStart(2, '0')}° ${min.toString().padStart(2, '0')}′ ${sec.toString().padStart(2, '0')}″`;
 }
 
-const CATEGORY_DEFAULT_IMAGE_MAP: Record<EncyclopediaCategoryId, string> = {
-  'slnecna-sustava': IMAGES.encPlanets,
-  'trpaslicie-planety': IMAGES.encDwarfPlanets,
-  hviezdy: IMAGES.encStars,
-  suhvezdia: IMAGES.encStars,
-  galaxie: IMAGES.encNebulae,
-  hmloviny: IMAGES.encNebulae,
-  hviezdokopy: IMAGES.pleiadesWiki,
-  'cierne-diery': IMAGES.encNebulae,
-  kozmologia: IMAGES.encPhenomena,
-  'astronomicke-javy': IMAGES.encPhenomena,
-  'kozmicke-telesa': IMAGES.encComets,
-  kozmonautika: IMAGES.encMissions,
-  'astronomicke-pristroje': IMAGES.techHero,
-  astrofyzika: IMAGES.techHero,
-};
-
 const DEFAULT_REFERENCES: ScientificReference[] = [
   {
     source: 'NASA',
@@ -139,11 +121,14 @@ export function createEncyclopediaEntry(opts: CreateEncyclopediaEntryOptions): E
     }
   }
 
-  const defaultImg = CATEGORY_DEFAULT_IMAGE_MAP[opts.category] || IMAGES.encNebulae;
-  const image = opts.image || defaultImg;
+  const image = opts.image || '';
   const imageCaption: BilingualText = {
-    sk: opts.imageCaptionSk || `${opts.nameSk} – astronomická vizualizácia a pozorovací portrét v archíve Observatória Orion.`,
-    en: opts.imageCaptionEn || `${opts.nameEn} – astronomical imaging and observation portrait in the Orion Observatory archive.`,
+    sk:
+      opts.imageCaptionSk ||
+      `${opts.nameSk} – neutrálny zástupný symbol (overený archívny záber zatiaľ nie je priradený).`,
+    en:
+      opts.imageCaptionEn ||
+      `${opts.nameEn} – neutral placeholder (no verified archive image currently assigned).`,
   };
 
   const parameters: ScientificParam[] = [
@@ -312,10 +297,10 @@ export function buildConstellationArticle(
       sk: `Oficiálne súhvezdie IAU (${c.season})`,
       en: `Official IAU Constellation (${c.season})`,
     },
-    image: IMAGES.encStars,
+    image: '',
     imageCaption: {
-      sk: `Hviezdna mapa a oblasť súhvezdia ${c.skName} (${c.latinName}) na hviezdnej oblohe.`,
-      en: `Star field and celestial boundaries of ${c.enName} (${c.latinName}).`,
+      sk: `Oficiálna hviezdna mapa a hranice súhvezdia ${c.skName} (${c.latinName}) podľa IAU.`,
+      en: `Official IAU star chart and boundaries of ${c.enName} (${c.latinName}).`,
     },
     raHours: c.raHours,
     decDeg: c.decDeg,

@@ -326,23 +326,119 @@ export function EncyclopediaArticleView({
 
           <div className="lg:col-span-5">
             <figure className="rounded-xl overflow-hidden bg-surface-container border border-outline-variant/20 shadow-2xl">
-              <div className="relative h-72 sm:h-80 w-full overflow-hidden">
+              <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-surface-container-lowest">
                 <SmartImage
                   src={article.image}
                   alt={article.name[lang]}
                   fallbackTitle={article.name[lang]}
-                  className="w-full h-full object-cover"
+                  isNeutralPlaceholder={article.imageAttribution?.status === 'neutral_placeholder'}
+                  placeholderLabel={
+                    lang === 'sk'
+                      ? 'Neutrálny zástupný symbol'
+                      : 'Neutral placeholder'
+                  }
+                  className={
+                    article.image.startsWith('/src/assets/images/illustrations/')
+                      ? 'w-full h-full object-contain bg-[#070b15]'
+                      : article.category === 'suhvezdia' && article.image
+                        ? 'w-full h-full object-contain bg-surface-container-lowest'
+                        : 'w-full h-full object-cover'
+                  }
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-transparent" />
-                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 font-label-sm text-label-sm text-starlight-white">
+                <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-transparent pointer-events-none" />
+                {(article.imageAttribution?.status === 'scientific_visualization' ||
+                  article.imageAttribution?.status === 'artistic_representation') && (
+                  <span
+                    className={`absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-label-sm uppercase tracking-wider backdrop-blur-sm border pointer-events-none ${
+                      article.imageAttribution.status === 'artistic_representation'
+                        ? 'bg-[#0b101d]/90 text-amber-200 border-amber-400/40'
+                        : 'bg-[#0b101d]/90 text-sky-200 border-sky-400/40'
+                    }`}
+                  >
+                    {article.imageAttribution.status === 'artistic_representation'
+                      ? lang === 'sk'
+                        ? 'Umelecká predstava'
+                        : 'Artist’s Impression'
+                      : lang === 'sk'
+                        ? 'Vedecká ilustrácia'
+                        : 'Scientific Illustration'}
+                  </span>
+                )}
+                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 font-label-sm text-label-sm text-starlight-white pointer-events-none">
                   <span className="font-mono tabular-nums">{article.scientificDesignation}</span>
                   {article.constellationName && (
                     <span className="text-primary">{article.constellationName[lang]}</span>
                   )}
                 </div>
               </div>
-              <figcaption className="px-4 py-3 font-body-md text-body-md text-on-surface-variant bg-surface-container">
-                {article.imageCaption[lang]}
+              <figcaption className="px-4 py-3 font-body-md text-body-md text-on-surface-variant bg-surface-container flex flex-col gap-1.5">
+                <span>{article.imageCaption[lang]}</span>
+                {article.imageAttribution &&
+                  (article.imageAttribution.status === 'neutral_placeholder' ? (
+                    <span className="text-xs text-on-surface-variant/80 pt-1.5 border-t border-outline-variant/15">
+                      {lang === 'sk'
+                        ? 'Stav média: Neutrálny zástupný prvok — overený záber pre objekt zatiaľ chýba.'
+                        : 'Media status: Neutral placeholder — verified object image not yet assigned.'}
+                    </span>
+                  ) : (
+                    <div className="text-xs text-on-surface-variant/85 pt-1.5 border-t border-outline-variant/15 flex flex-col gap-1.5">
+                      {article.imageAttribution.epistemicDistinction && (
+                        <div className="rounded-md bg-surface-container-lowest/70 border border-outline-variant/20 p-2.5 flex flex-col gap-1 text-xs leading-snug">
+                          <div>
+                            <span className="font-semibold text-emerald-300">
+                              {lang === 'sk' ? 'Potvrdené poznatky:' : 'Confirmed science:'}{' '}
+                            </span>
+                            <span className="text-on-surface-variant">
+                              {article.imageAttribution.epistemicDistinction.confirmed[lang]}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-semibold text-amber-200">
+                              {lang === 'sk' ? 'Hypotézy a neistoty:' : 'Hypotheses & open questions:'}{' '}
+                            </span>
+                            <span className="text-on-surface-variant">
+                              {article.imageAttribution.epistemicDistinction.hypothesis[lang]}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-semibold text-sky-200">
+                              {lang === 'sk' ? 'Charakter zobrazenia:' : 'Representation note:'}{' '}
+                            </span>
+                            <span className="text-on-surface-variant">
+                              {article.imageAttribution.epistemicDistinction.visualizationNote[lang]}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span>
+                          {lang === 'sk' ? 'Zdroj:' : 'Source:'}{' '}
+                          <a
+                            href={article.imageAttribution.sourcePageUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline"
+                          >
+                            {article.imageAttribution.sourceName}
+                          </a>
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {lang === 'sk' ? 'Autor:' : 'Credit:'} {article.imageAttribution.author}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {lang === 'sk' ? 'Licencia:' : 'License:'} {article.imageAttribution.license}
+                        </span>
+                      </div>
+                      <details className="text-on-surface-variant/75">
+                        <summary className="cursor-pointer hover:text-on-surface select-none">
+                          {lang === 'sk' ? 'Pôvodný popis zo zdroja' : 'Original source description'}
+                        </summary>
+                        <p className="mt-1 leading-snug">{article.imageAttribution.originalDescription}</p>
+                      </details>
+                    </div>
+                  ))}
               </figcaption>
             </figure>
           </div>
@@ -743,7 +839,14 @@ export function EncyclopediaArticleView({
                     src={rel.image}
                     alt={rel.name[lang]}
                     fallbackTitle={rel.name[lang]}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    isNeutralPlaceholder={rel.imageAttribution?.status === 'neutral_placeholder'}
+                    className={
+                      rel.image.startsWith('/src/assets/images/illustrations/')
+                        ? 'w-full h-full object-contain bg-[#070b15]'
+                        : rel.category === 'suhvezdia' && rel.image
+                          ? 'w-full h-full object-contain bg-surface-container-lowest'
+                          : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300'
+                    }
                   />
                 </div>
                 <div className="flex flex-col gap-1 min-w-0 flex-1">
@@ -755,6 +858,19 @@ export function EncyclopediaArticleView({
                   </span>
                   <span className="font-label-sm text-label-sm text-on-surface-variant tabular-nums truncate">
                     {rel.distanceLabel[lang]}
+                    {(rel.imageAttribution?.status === 'scientific_visualization' ||
+                      rel.imageAttribution?.status === 'artistic_representation') && (
+                      <>
+                        {' · '}
+                        {rel.imageAttribution.status === 'artistic_representation'
+                          ? lang === 'sk'
+                            ? 'Umelecká predstava'
+                            : 'Artist’s Impression'
+                          : lang === 'sk'
+                            ? 'Vedecká ilustrácia'
+                            : 'Scientific Illustration'}
+                      </>
+                    )}
                   </span>
                 </div>
                 <span className="material-symbols-outlined text-primary group-hover:translate-x-1 transition-transform shrink-0">
@@ -778,21 +894,111 @@ export function EncyclopediaArticleView({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
             <div className="lg:col-span-5 rounded-xl overflow-hidden bg-surface-container border border-outline-variant/15 flex flex-col">
-              <div className="h-64 w-full overflow-hidden">
+              <div className="relative h-64 w-full overflow-hidden bg-surface-container-lowest">
                 <SmartImage
                   src={article.image}
                   alt={article.name[lang]}
                   fallbackTitle={article.name[lang]}
-                  className="w-full h-full object-cover"
+                  isNeutralPlaceholder={article.imageAttribution?.status === 'neutral_placeholder'}
+                  placeholderLabel={
+                    lang === 'sk'
+                      ? 'Neutrálny zástupný symbol'
+                      : 'Neutral placeholder'
+                  }
+                  className={
+                    article.image.startsWith('/src/assets/images/illustrations/')
+                      ? 'w-full h-full object-contain bg-[#070b15]'
+                      : article.category === 'suhvezdia' && article.image
+                        ? 'w-full h-full object-contain bg-surface-container-lowest'
+                        : 'w-full h-full object-cover'
+                  }
                 />
+                {(article.imageAttribution?.status === 'scientific_visualization' ||
+                  article.imageAttribution?.status === 'artistic_representation') && (
+                  <span
+                    className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md text-xs font-label-sm uppercase tracking-wider backdrop-blur-sm border pointer-events-none ${
+                      article.imageAttribution.status === 'artistic_representation'
+                        ? 'bg-[#0b101d]/90 text-amber-200 border-amber-400/40'
+                        : 'bg-[#0b101d]/90 text-sky-200 border-sky-400/40'
+                    }`}
+                  >
+                    {article.imageAttribution.status === 'artistic_representation'
+                      ? lang === 'sk'
+                        ? 'Umelecká predstava'
+                        : 'Artist’s Impression'
+                      : lang === 'sk'
+                        ? 'Vedecká ilustrácia'
+                        : 'Scientific Illustration'}
+                  </span>
+                )}
               </div>
-              <div className="p-4 flex flex-col gap-1">
+              <div className="p-4 flex flex-col gap-1.5">
                 <span className="font-label-sm text-label-sm text-primary uppercase font-mono">
                   {article.scientificDesignation}
                 </span>
                 <p className="font-body-md text-body-md text-on-surface-variant">
                   {article.imageCaption[lang]}
                 </p>
+                {article.imageAttribution &&
+                  (article.imageAttribution.status === 'neutral_placeholder' ? (
+                    <span className="text-xs text-on-surface-variant/80 pt-1.5 border-t border-outline-variant/15">
+                      {lang === 'sk'
+                        ? 'Stav média: Neutrálny zástupný prvok (bez neovereného obrázka).'
+                        : 'Media status: Neutral placeholder (no unverified image).'}
+                    </span>
+                  ) : (
+                    <div className="text-xs text-on-surface-variant/85 pt-1.5 border-t border-outline-variant/15 flex flex-col gap-1.5">
+                      {article.imageAttribution.epistemicDistinction && (
+                        <div className="rounded-md bg-surface-container-lowest/70 border border-outline-variant/20 p-2.5 flex flex-col gap-1 text-xs leading-snug">
+                          <div>
+                            <span className="font-semibold text-emerald-300">
+                              {lang === 'sk' ? 'Potvrdené poznatky:' : 'Confirmed science:'}{' '}
+                            </span>
+                            <span className="text-on-surface-variant">
+                              {article.imageAttribution.epistemicDistinction.confirmed[lang]}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-semibold text-amber-200">
+                              {lang === 'sk' ? 'Hypotézy a neistoty:' : 'Hypotheses & open questions:'}{' '}
+                            </span>
+                            <span className="text-on-surface-variant">
+                              {article.imageAttribution.epistemicDistinction.hypothesis[lang]}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-semibold text-sky-200">
+                              {lang === 'sk' ? 'Charakter zobrazenia:' : 'Representation note:'}{' '}
+                            </span>
+                            <span className="text-on-surface-variant">
+                              {article.imageAttribution.epistemicDistinction.visualizationNote[lang]}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span>
+                          {lang === 'sk' ? 'Zdroj:' : 'Source:'}{' '}
+                          <a
+                            href={article.imageAttribution.sourcePageUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline"
+                          >
+                            {article.imageAttribution.sourceName}
+                          </a>
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {lang === 'sk' ? 'Autor:' : 'Credit:'} {article.imageAttribution.author}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {lang === 'sk' ? 'Licencia:' : 'License:'} {article.imageAttribution.license}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
               </div>
             </div>
 

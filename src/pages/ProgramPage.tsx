@@ -114,8 +114,9 @@ export function ProgramPage({ onNavigate }: ProgramPageProps) {
             </h2>
           </div>
           <p className="font-body-md text-body-md text-on-surface-variant max-w-md">
-            Pozorujeme iba v piatok a v sobotu podľa aktuálnych podmienok na oblohe. Pozorujeme
-            ďalekohľadom Bresser Spica 130/650 EQ3.
+            Večerné a VIP programy prebiehajú v piatok a v sobotu, denné pozorovanie Slnka iba v
+            sobotu podľa aktuálnych podmienok na oblohe. Pozorujeme ďalekohľadom Bresser Spica
+            130/650 EQ3.
           </p>
         </div>
 
@@ -363,9 +364,14 @@ export function ProgramPage({ onNavigate }: ProgramPageProps) {
             </div>
 
             <div className="pt-space-sm flex flex-wrap items-center justify-between gap-space-md">
-              <span className="font-body-md text-body-md text-on-surface-variant">
-                Máte vybraný program?
-              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('pravidla')}
+                className="inline-flex items-center gap-1.5 font-title-md text-sm text-primary hover:underline cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">fact_check</span>
+                <span>Prečítať pravidlá pre návštevníkov</span>
+              </button>
               <button
                 type="button"
                 onClick={() => onNavigate('kontakt')}

@@ -573,13 +573,43 @@ export function AstronomicalAtlasView({
             {selectedArticleMap ? (
               <>
                 <div className="flex flex-col gap-3">
-                  <div className="h-44 rounded-lg overflow-hidden bg-surface-container-lowest">
+                  <div className="relative h-44 rounded-lg overflow-hidden bg-surface-container-lowest">
                     <SmartImage
                       src={selectedArticleMap.image}
                       alt={selectedArticleMap.name[lang]}
                       fallbackTitle={selectedArticleMap.name[lang]}
-                      className="w-full h-full object-cover"
+                      isNeutralPlaceholder={selectedArticleMap.imageAttribution?.status === 'neutral_placeholder'}
+                      placeholderLabel={
+                        lang === 'sk'
+                          ? 'Neutrálny placeholder'
+                          : 'Neutral placeholder'
+                      }
+                      className={
+                        selectedArticleMap.image.startsWith('/src/assets/images/illustrations/')
+                          ? 'w-full h-full object-contain bg-[#070b15]'
+                          : selectedArticleMap.category === 'suhvezdia' && selectedArticleMap.image
+                            ? 'w-full h-full object-contain bg-surface-container-lowest'
+                            : 'w-full h-full object-cover'
+                      }
                     />
+                    {(selectedArticleMap.imageAttribution?.status === 'scientific_visualization' ||
+                      selectedArticleMap.imageAttribution?.status === 'artistic_representation') && (
+                      <span
+                        className={`absolute top-2 left-2 px-2 py-0.5 rounded-md text-[11px] font-label-sm uppercase tracking-wider backdrop-blur-sm border pointer-events-none ${
+                          selectedArticleMap.imageAttribution.status === 'artistic_representation'
+                            ? 'bg-[#0b101d]/90 text-amber-200 border-amber-400/35'
+                            : 'bg-[#0b101d]/90 text-sky-200 border-sky-400/35'
+                        }`}
+                      >
+                        {selectedArticleMap.imageAttribution.status === 'artistic_representation'
+                          ? lang === 'sk'
+                            ? 'Umelecká predstava'
+                            : 'Artist’s Impression'
+                          : lang === 'sk'
+                            ? 'Vedecká ilustrácia'
+                            : 'Scientific Illustration'}
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center justify-between font-label-sm text-label-sm">
                     <span className="text-primary uppercase">
@@ -976,7 +1006,14 @@ export function AstronomicalAtlasView({
                           src={item.image}
                           alt={item.name[lang]}
                           fallbackTitle={item.name[lang]}
-                          className="w-full h-full object-cover"
+                          isNeutralPlaceholder={item.imageAttribution?.status === 'neutral_placeholder'}
+                          className={
+                            item.image.startsWith('/src/assets/images/illustrations/')
+                              ? 'w-full h-full object-contain bg-[#070b15]'
+                              : item.category === 'suhvezdia' && item.image
+                                ? 'w-full h-full object-contain bg-surface-container-lowest'
+                                : 'w-full h-full object-cover'
+                          }
                         />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -988,6 +1025,19 @@ export function AstronomicalAtlasView({
                         </span>
                         <span className="font-label-sm text-label-sm text-on-surface-variant block truncate">
                           {item.objectType[lang]}
+                          {(item.imageAttribution?.status === 'scientific_visualization' ||
+                            item.imageAttribution?.status === 'artistic_representation') && (
+                            <>
+                              {' · '}
+                              {item.imageAttribution.status === 'artistic_representation'
+                                ? lang === 'sk'
+                                  ? 'Umelecká predstava'
+                                  : 'Artist’s Impression'
+                                : lang === 'sk'
+                                  ? 'Vedecká ilustrácia'
+                                  : 'Scientific Illustration'}
+                            </>
+                          )}
                         </span>
                       </div>
                     </button>

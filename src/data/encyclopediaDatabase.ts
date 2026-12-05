@@ -184,6 +184,7 @@ import {
   EXACT_OBJECT_IMAGES,
   FEATURED_TOP_100_IDS as RAW_FEATURED_TOP_100_IDS,
 } from './encyclopediaCuratedImages';
+import { VERIFIED_ENCYCLOPEDIA_MEDIA } from './encyclopediaVerifiedMedia';
 
 export const ARTICLE_ID_ALIASES: Record<string, string> = {
   m13: 'm13-hercules',
@@ -243,8 +244,24 @@ const DEDUPED_ARTICLES: EncyclopediaArticle[] = RAW_ENCYCLOPEDIA_ARTICLES.filter
 
 const validArticleIds = new Set(DEDUPED_ARTICLES.map((a) => a.id));
 
+const NEUTRAL_PLACEHOLDER_ATTRIBUTION = {
+  status: 'neutral_placeholder' as const,
+  sourceName: 'Observatórium Orion – Arnutovce',
+  sourcePageUrl: '',
+  author: 'Neutrálny zástupný prvok / Neutral Placeholder',
+  license: 'Bez externého obrázka',
+  originalDescription:
+    'No verified object-specific photograph or scientific visualization from a trusted archive is currently assigned to this entry.',
+};
+
+const NEUTRAL_PLACEHOLDER_CAPTION = {
+  sk: 'Neutrálny zástupný symbol — overený autentický záber z dôveryhodného zdroja pre túto položku zatiaľ nie je priradený.',
+  en: 'Neutral placeholder — no verified institutional photograph or visualization is currently assigned to this entry.',
+};
+
 export const ENCYCLOPEDIA_ARTICLES: EncyclopediaArticle[] = DEDUPED_ARTICLES.map(
   (article) => {
+    const verified = VERIFIED_ENCYCLOPEDIA_MEDIA[article.id];
     const curated = CANONICAL_CURATED_IMAGES[article.id];
     const normalizedRelatedIds = Array.from(
       new Set(
@@ -254,16 +271,46 @@ export const ENCYCLOPEDIA_ARTICLES: EncyclopediaArticle[] = DEDUPED_ARTICLES.map
       )
     );
 
-    if (curated) {
+    if (verified) {
+      const caption =
+        curated?.caption ??
+        verified.caption ??
+        (article.category === 'suhvezdia'
+          ? {
+              sk: `Oficiálna hviezdna mapa a hranice súhvezdia ${article.name.sk} (${verified.attribution.sourceName}).`,
+              en: `Official star chart and boundaries of ${article.name.en} (${verified.attribution.sourceName}).`,
+            }
+          : {
+              sk: `${article.name.sk} – ${
+                verified.attribution.status === 'artistic_representation'
+                  ? 'umelecká predstava (nejde o skutočnú fotografiu)'
+                  : verified.attribution.status === 'scientific_visualization'
+                    ? 'overená vedecká ilustrácia'
+                    : 'overený archívny záber'
+              } (${verified.attribution.sourceName}).`,
+              en: `${article.name.en} – ${
+                verified.attribution.status === 'artistic_representation'
+                  ? 'artist’s impression (not a real photograph)'
+                  : verified.attribution.status === 'scientific_visualization'
+                    ? 'verified scientific illustration'
+                    : 'verified archival image'
+              } (${verified.attribution.sourceName}).`,
+            });
+
       return {
         ...article,
-        image: curated.image,
-        imageCaption: curated.caption,
+        image: verified.image,
+        imageCaption: caption,
+        imageAttribution: verified.attribution,
         relatedIds: normalizedRelatedIds,
       };
     }
+
     return {
       ...article,
+      image: '',
+      imageCaption: NEUTRAL_PLACEHOLDER_CAPTION,
+      imageAttribution: NEUTRAL_PLACEHOLDER_ATTRIBUTION,
       relatedIds: normalizedRelatedIds,
     };
   }

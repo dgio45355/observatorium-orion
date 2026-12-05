@@ -1,6 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONSTELLATIONS_88 } from './constellations88';
+import { SCIENTIFIC_ILLUSTRATIONS_MEDIA } from './encyclopediaScientificIllustrations';
 import {
   ARTICLE_ID_ALIASES,
   ENCYCLOPEDIA_ARTICLES,
@@ -9,9 +12,11 @@ import {
   resolveEncyclopediaArticleId,
 } from './encyclopediaDatabase';
 
-test('encyclopedia database contains exact 1,006 unique articles', () => {
+test('encyclopedia database contains exact 1,006 unique articles with verified attribution or neutral placeholder', () => {
   assert.equal(ENCYCLOPEDIA_ARTICLES.length, 1006);
   const ids = new Set<string>();
+  const seenUrls = new Map<string, string>();
+
   for (const article of ENCYCLOPEDIA_ARTICLES) {
     assert.ok(article.id, 'Article must have an ID');
     assert.ok(!ids.has(article.id), `Duplicate ID found: ${article.id}`);
@@ -21,9 +26,117 @@ test('encyclopedia database contains exact 1,006 unique articles', () => {
     assert.ok(article.name.en, `Article ${article.id} missing en name`);
     assert.ok(article.summary.sk, `Article ${article.id} missing sk summary`);
     assert.ok(article.summary.en, `Article ${article.id} missing en summary`);
-    assert.ok(article.image, `Article ${article.id} missing image`);
     assert.ok(article.category, `Article ${article.id} missing category`);
     assert.ok(article.parameters.length > 0, `Article ${article.id} missing parameters`);
+
+    const attr = article.imageAttribution;
+    assert.ok(attr, `Article ${article.id} missing imageAttribution`);
+    assert.ok(
+      ['verified', 'scientific_visualization', 'artistic_representation', 'neutral_placeholder'].includes(
+        attr.status
+      ),
+      `Article ${article.id} has invalid attribution status: ${attr.status}`
+    );
+
+    // Zero AI-generated or local unverified regenerated images
+    assert.ok(
+      !article.image.includes('lh3.googleusercontent.com'),
+      `Article ${article.id} still uses AI URL`
+    );
+    assert.ok(
+      !article.image.includes('regenerated_image'),
+      `Article ${article.id} still uses unverified local regenerated image`
+    );
+
+    if (attr.status === 'neutral_placeholder') {
+      assert.equal(article.image, '', `Neutral placeholder ${article.id} must have empty image string`);
+    } else {
+      const isLocalIllustration =
+        attr.status === 'scientific_visualization' &&
+        article.image.startsWith('/src/assets/images/illustrations/') &&
+        article.image.endsWith('.svg');
+
+      if (isLocalIllustration) {
+        const diskPath = path.resolve(process.cwd(), article.image.slice(1));
+        assert.ok(fs.existsSync(diskPath), `Local scientific illustration missing on disk: ${diskPath}`);
+      } else {
+        assert.ok(article.image.startsWith('https://'), `Verified article ${article.id} image must use HTTPS`);
+      }
+
+      assert.ok(attr.sourceName.trim().length > 0, `Article ${article.id} missing sourceName`);
+      assert.ok(
+        attr.sourcePageUrl.startsWith('https://'),
+        `Article ${article.id} missing valid sourcePageUrl`
+      );
+      assert.ok(attr.author.trim().length > 0, `Article ${article.id} missing author`);
+      assert.ok(attr.license.trim().length > 0, `Article ${article.id} missing license`);
+      assert.ok(
+        attr.originalDescription.trim().length > 0,
+        `Article ${article.id} missing originalDescription`
+      );
+      assert.ok(
+        !seenUrls.has(article.image),
+        `Duplicate image URL between ${seenUrls.get(article.image)} and ${article.id}: ${article.image}`
+      );
+      seenUrls.set(article.image, article.id);
+    }
+  }
+});
+
+test('all 35 un-photographed theoretical topics have labeled illustrations with epistemic distinction and existing official photos remain untouched', () => {
+  const articleMap = new Map(ENCYCLOPEDIA_ARTICLES.map((a) => [a.id, a]));
+  const expectedIds = Object.keys(SCIENTIFIC_ILLUSTRATIONS_MEDIA);
+  assert.equal(expectedIds.length, 35);
+
+  for (const id of expectedIds) {
+    const article = articleMap.get(id);
+    assert.ok(article, `Missing illustrated article in database: ${id}`);
+    assert.ok(
+      article.imageAttribution?.status === 'scientific_visualization' ||
+        article.imageAttribution?.status === 'artistic_representation',
+      `Illustrated topic ${id} must never be marked as verified photo`
+    );
+    const epistemic = article.imageAttribution?.epistemicDistinction;
+    assert.ok(epistemic, `Illustrated topic ${id} missing epistemicDistinction`);
+    assert.ok(epistemic.confirmed.sk.trim().length > 0 && epistemic.confirmed.en.trim().length > 0);
+    assert.ok(epistemic.hypothesis.sk.trim().length > 0 && epistemic.hypothesis.en.trim().length > 0);
+    assert.ok(
+      epistemic.visualizationNote.sk.trim().length > 0 &&
+        epistemic.visualizationNote.en.trim().length > 0
+    );
+  }
+
+  // Ensure existing official photographs and existing verified charts remain untouched
+  const preservedPhotoIds = [
+    'bh-m87-star',
+    'bh-3c273',
+    'cosmo-cosmic-web',
+    'phys-doppler-redshift',
+    'phys-gravitational-lensing',
+    'sun',
+    'earth',
+    'mars',
+    'm31-andromeda',
+  ];
+  for (const id of preservedPhotoIds) {
+    const art = articleMap.get(id);
+    assert.ok(art, `Preserved article ${id} missing`);
+    assert.equal(art.imageAttribution?.status, 'verified', `Preserved photo ${id} status changed`);
+  }
+
+  const preservedVizIds = [
+    'sgr-a-star',
+    'cosmo-cmb',
+    'phys-hr-diagram',
+  ];
+  for (const id of preservedVizIds) {
+    const art = articleMap.get(id);
+    assert.ok(art, `Preserved visualization ${id} missing`);
+    assert.equal(
+      art.imageAttribution?.status,
+      'scientific_visualization',
+      `Preserved visualization ${id} status changed`
+    );
   }
 });
 

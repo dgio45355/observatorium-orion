@@ -1,14 +1,20 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { IMAGES, PROGRAMS_LIST } from '../data/observatoryData';
-import { ProgramId } from '../types/navigation';
+import {
+  buildReservationRulesEmailSummary,
+  VISITOR_CONFIRMATION_STATEMENTS,
+} from '../data/visitorRulesData';
+import { NavigateFn, ProgramId } from '../types/navigation';
 import { SmartImage } from '../components/SmartImage';
 import { OPTIC_EASE, Reveal } from '../components/MotionPrimitives';
 import {
   EmailDispatchResult,
   formatIsoDateSk,
   getUpcomingFridaySaturdayDates,
+  getUpcomingSaturdayDates,
   isFridayOrSaturday,
+  isSaturday,
   isValidEmailAddress,
   OBSERVATORY_TARGET_EMAIL,
   sendFormToObservatoryEmail,
@@ -17,25 +23,30 @@ import {
 
 interface KontaktPageProps {
   initialProgram?: ProgramId;
+  onNavigate?: NavigateFn;
 }
 
 type InquiryType = 'Všeobecná otázka' | ProgramId;
 
-export function KontaktPage({ initialProgram }: KontaktPageProps) {
+export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
   const [inquiryType, setInquiryType] = useState<InquiryType>(initialProgram || 'Keď sa zotmie');
   const [preferredDate, setPreferredDate] = useState('');
   const [visitors, setVisitors] = useState('2');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [rulesAccepted, setRulesAccepted] = useState(false);
+  const [includesChild, setIncludesChild] = useState(false);
+  const [parentRulesAccepted, setParentRulesAccepted] = useState(false);
   const [sending, setSending] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [dispatchResult, setDispatchResult] = useState<
-    (EmailDispatchResult & { chosenProgramLabel: string }) | null
+    (EmailDispatchResult & { chosenProgramLabel: string; rulesSummary?: string }) | null
   >(null);
 
   const todayIso = useMemo(() => toLocalIsoDate(new Date()), []);
   const upcomingWeekendDates = useMemo(() => getUpcomingFridaySaturdayDates(4), []);
+  const upcomingSaturdayDates = useMemo(() => getUpcomingSaturdayDates(4), []);
 
   useEffect(() => {
     if (initialProgram) {
@@ -44,13 +55,17 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
   }, [initialProgram]);
 
   const isObservationRequest = inquiryType !== 'Všeobecná otázka';
+  const isSolarProgram = inquiryType === 'Naša najbližšia hviezda';
+  const upcomingDateOptions = isSolarProgram ? upcomingSaturdayDates : upcomingWeekendDates;
+  const isAllowedDate = isSolarProgram ? isSaturday : isFridayOrSaturday;
+
   const selectedProgramObj = useMemo(
     () => PROGRAMS_LIST.find((p) => p.id === inquiryType) || null,
     [inquiryType]
   );
 
   const dateInvalidDay = Boolean(
-    isObservationRequest && preferredDate && !isFridayOrSaturday(preferredDate)
+    isObservationRequest && preferredDate && !isAllowedDate(preferredDate)
   );
 
   const handleDateChange = (value: string) => {
@@ -65,13 +80,29 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
 
     if (dateInvalidDay) {
       setValidationError(
-        'Pozorujeme iba v piatok a v sobotu. Vyberte prosím piatkový alebo sobotný termín.'
+        isSolarProgram
+          ? 'Pozorovanie Slnka prebieha iba v sobotu. Vyberte prosím sobotný termín.'
+          : 'Pozorujeme iba v piatok a v sobotu. Vyberte prosím piatkový alebo sobotný termín.'
       );
       return;
     }
 
     if (!name.trim() || !isValidEmailAddress(email) || !message.trim()) {
       setValidationError('Vyplňte prosím meno, platnú e-mailovú adresu a text správy.');
+      return;
+    }
+
+    if (isObservationRequest && !rulesAccepted) {
+      setValidationError(
+        'Pred odoslaním rezervácie potvrďte oboznámenie sa s pravidlami pre návštevníkov.'
+      );
+      return;
+    }
+
+    if (isObservationRequest && includesChild && !parentRulesAccepted) {
+      setValidationError(
+        'Pri účasti dieťaťa je potrebné aj potvrdenie rodiča alebo zákonného zástupcu.'
+      );
       return;
     }
 
@@ -85,6 +116,18 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
       : `Správa z webu – ${name.trim()}`;
 
     const formattedDate = preferredDate ? formatIsoDateSk(preferredDate) : 'Neuvedený';
+    const fullRulesUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}#pravidla`
+        : '#pravidla';
+
+    const emailRulesSummary = isObservationRequest
+      ? buildReservationRulesEmailSummary({
+          dateLabel: formattedDate,
+          timeLabel: selectedProgramObj?.defaultSlot || 'Podľa programu',
+          fullRulesUrl,
+        })
+      : undefined;
 
     const extraFields: Record<string, string> = {
       'Požadovaný program': programLabel,
@@ -92,21 +135,30 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
     };
 
     if (isObservationRequest) {
-      extraFields['Preferovaný termín (iba piatok a sobota)'] = formattedDate;
+      extraFields[
+        isSolarProgram
+          ? 'Preferovaný termín (iba sobota)'
+          : 'Preferovaný termín (iba piatok a sobota)'
+      ] = formattedDate;
       if (visitors) extraFields['Počet osôb'] = visitors;
+      extraFields['Pravidlá pre návštevníkov potvrdené'] = 'Áno';
+      if (includesChild) {
+        extraFields['Potvrdenie rodiča / zákonného zástupcu'] = 'Áno';
+      }
     }
 
     const composedMessageLines = [
       `Požadovaný program: ${programLabel}`,
       ...(isObservationRequest
         ? [
-            `Preferovaný termín (piatok/sobota): ${formattedDate}`,
+            `Preferovaný termín (${isSolarProgram ? 'sobota' : 'piatok/sobota'}): ${formattedDate}`,
             `Počet osôb: ${visitors}`,
           ]
         : []),
       '',
       'Správa od návštevníka:',
       message.trim(),
+      ...(emailRulesSummary ? ['', '---', emailRulesSummary] : []),
     ];
 
     const result = await sendFormToObservatoryEmail({
@@ -122,6 +174,7 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
     setDispatchResult({
       ...result,
       chosenProgramLabel: selectedProgramObj ? selectedProgramObj.title : 'Všeobecná otázka',
+      rulesSummary: emailRulesSummary,
     });
 
     if (result.status === 'sent' || result.status === 'needs_activation') {
@@ -129,6 +182,9 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
       setEmail('');
       setMessage('');
       setPreferredDate('');
+      setRulesAccepted(false);
+      setIncludesChild(false);
+      setParentRulesAccepted(false);
     }
   };
 
@@ -148,7 +204,7 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
               </h1>
               <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
                 Malý dvor na Spiši, jeden ďalekohľad a obloha, ktorá nikdy neprestane prekvapovať.
-                Pozorujeme iba v piatok a v sobotu za jasného počasia.
+                Večerné a VIP programy prebiehajú v piatok a v sobotu, denné pozorovanie Slnka iba v sobotu za jasného počasia.
               </p>
             </div>
 
@@ -219,11 +275,11 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                         Pozorovacie dni
                       </span>
                       <span className="font-title-md text-title-md text-on-surface">
-                        Iba piatok a sobota
+                        Piatok a sobota (Slnko iba v sobotu)
                       </span>
                       <span className="font-body-md text-body-md text-on-surface-variant">
-                        Všetky denné aj večerné programy prebiehajú výhradne v piatok a v sobotu za
-                        jasného počasia.
+                        Večerné a VIP programy prebiehajú v piatok a v sobotu; denné pozorovanie
+                        Slnka prebieha výhradne v sobotu za jasného počasia.
                       </span>
                     </div>
                   </div>
@@ -255,10 +311,10 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                   <span className="font-label-sm text-label-sm text-primary uppercase">
                     02 / Logistika
                   </span>
-                  <span className="material-symbols-outlined text-primary">directions_car</span>
+                  <span className="material-symbols-outlined text-primary">nights_stay</span>
                 </div>
                 <h2 className="font-headline-md text-headline-md text-on-surface">
-                  Parkovanie a príchod
+                  Príchod na pozorovanie
                 </h2>
                 <p className="font-body-md text-body-md text-on-surface-variant">
                   Observatórium sa nachádza na súkromnom dvore v tichej časti obce Arnutovce. Aby
@@ -271,16 +327,7 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                       check_circle
                     </span>
                     <span className="font-body-md text-body-md text-on-surface">
-                      Bezplatné parkovanie priamo pred domom č. 7 alebo na priľahlom obecnom
-                      priestranstve.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-space-sm">
-                    <span className="material-symbols-outlined text-celestial-gold text-title-md mt-0.5">
-                      check_circle
-                    </span>
-                    <span className="font-body-md text-body-md text-on-surface">
-                      Pri príchode po zotmení stlmte diaľkové svetlá a použite červené svetlo, ak ho
+                      Pri príchode po zotmení stlmte ostré svetlá a použite červené svetlo, ak ho
                       máte.
                     </span>
                   </li>
@@ -289,10 +336,53 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                       check_circle
                     </span>
                     <span className="font-body-md text-body-md text-on-surface">
-                      Príďte prosím 10 minút pred začiatkom dohodnutého pozorovania.
+                      Príďte prosím 5 až 10 minút pred začiatkom dohodnutého pozorovania.
                     </span>
                   </li>
                 </ul>
+
+                <div className="rounded-lg bg-tertiary/10 border border-tertiary/35 p-4 flex flex-col gap-2">
+                  <span className="font-label-sm text-label-sm text-tertiary uppercase">
+                    Dôležité obmedzenia areálu (pred rezerváciou)
+                  </span>
+                  <ul className="text-sm text-on-surface-variant flex flex-col gap-1 list-disc pl-4">
+                    <li>
+                      <strong className="text-on-surface">Toaleta:</strong> V areáli observatória
+                      sa nenachádza toaleta.
+                    </li>
+                    <li>
+                      <strong className="text-on-surface">Parkovanie:</strong> Pri observatóriu
+                      nie je parkovisko.
+                    </li>
+                    <li>
+                      <strong className="text-on-surface">Wi-Fi:</strong> Observatórium neposkytuje
+                      návštevníkom Wi-Fi pripojenie.
+                    </li>
+                    <li>
+                      <strong className="text-on-surface">Cena:</strong> Základný poplatok je 1 €
+                      za osobu (v hotovosti na mieste).
+                    </li>
+                    <li>
+                      <strong className="text-on-surface">Vek a zákazy:</strong> Večerné od 6 r.
+                      (6–12 r. so sprievodom rodiča a ďalšej dospelej osoby), Slnko od 8 r. pod
+                      dohľadom organizátora; úplný zákaz ohňa a alkoholu.
+                    </li>
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onNavigate) {
+                        onNavigate('pravidla');
+                      } else {
+                        window.location.hash = 'pravidla';
+                      }
+                    }}
+                    className="self-start inline-flex items-center gap-1.5 text-xs font-title-md text-primary hover:underline pt-1 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">fact_check</span>
+                    <span>Zobraziť kompletné pravidlá pre návštevníkov</span>
+                  </button>
+                </div>
               </div>
 
               <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl p-space-lg shadow-md flex flex-col gap-space-md">
@@ -365,7 +455,11 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                         Aký program chcete?
                       </span>
                       <span className="font-label-sm text-label-sm text-primary uppercase">
-                        Iba piatok a sobota
+                        {isSolarProgram
+                          ? 'Iba sobota · 13:00 – 15:00'
+                          : inquiryType === 'Všeobecná otázka'
+                          ? 'Pi – So · Slnko iba v sobotu'
+                          : 'Iba piatok a sobota'}
                       </span>
                     </div>
 
@@ -470,9 +564,11 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                           htmlFor="contact-date"
                           className="font-label-md text-label-md text-on-surface-variant uppercase"
                         >
-                          Preferovaný termín (iba piatok a sobota)
+                          {isSolarProgram
+                            ? 'Preferovaný termín (iba sobota)'
+                            : 'Preferovaný termín (iba piatok a sobota)'}
                         </label>
-                        {preferredDate && isFridayOrSaturday(preferredDate) && (
+                        {preferredDate && isAllowedDate(preferredDate) && (
                           <span className="font-label-sm text-xs text-primary">
                             {formatIsoDateSk(preferredDate)}
                           </span>
@@ -480,7 +576,7 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                       </div>
 
                       <div className="flex flex-wrap gap-2">
-                        {upcomingWeekendDates.map((opt) => {
+                        {upcomingDateOptions.map((opt) => {
                           const active = preferredDate === opt.iso;
                           return (
                             <button
@@ -516,8 +612,9 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                           />
                           {dateInvalidDay && (
                             <span className="text-xs text-error">
-                              Pozorujeme iba v piatok a v sobotu. Vyberte prosím piatok alebo
-                              sobotu.
+                              {isSolarProgram
+                                ? 'Pozorovanie Slnka prebieha iba v sobotu. Vyberte prosím sobotu.'
+                                : 'Pozorujeme iba v piatok a v sobotu. Vyberte prosím piatok alebo sobotu.'}
                             </span>
                           )}
                         </div>
@@ -602,6 +699,105 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                     />
                   </div>
 
+                  {isObservationRequest && (
+                    <div className="rounded-lg bg-surface-container-low/90 border border-primary/30 p-3.5 flex flex-col gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-label-sm text-xs text-primary uppercase">
+                          Praktické podmienky a pravidlá návštevy
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (onNavigate) {
+                              onNavigate('pravidla');
+                            } else {
+                              window.location.hash = 'pravidla';
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-title-md text-primary hover:underline cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[15px]">open_in_new</span>
+                          <span>Úplné pravidlá pre návštevníkov</span>
+                        </button>
+                      </div>
+
+                      <p className="text-xs text-on-surface-variant leading-relaxed">
+                        Základná cena je <strong className="text-on-surface">1 € / osoba</strong>{' '}
+                        (v hotovosti na mieste; osobitné alebo súkromné programy môžu mať samostatnú
+                        cenu oznámenú vopred). V areáli nie je toaleta, parkovisko ani Wi-Fi. Platí
+                        zákaz ohňa a alkoholu; príchod 5–10 minút vopred.
+                      </p>
+
+                      <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                        <input
+                          id="contact-rules-accepted"
+                          type="checkbox"
+                          checked={rulesAccepted}
+                          onChange={(e) => {
+                            setRulesAccepted(e.target.checked);
+                            setValidationError(null);
+                          }}
+                          className="mt-0.5 w-4 h-4 accent-primary rounded cursor-pointer shrink-0"
+                        />
+                        <span className="text-xs text-on-surface leading-relaxed">
+                          {VISITOR_CONFIRMATION_STATEMENTS.visitor}{' '}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (onNavigate) {
+                                onNavigate('pravidla');
+                              } else {
+                                window.location.hash = 'pravidla';
+                              }
+                            }}
+                            className="text-primary underline hover:text-primary-fixed cursor-pointer"
+                          >
+                            Prečítať pravidlá
+                          </button>
+                        </span>
+                      </label>
+
+                      <label className="flex items-start gap-2.5 cursor-pointer select-none pt-1 border-t border-outline-variant/20">
+                        <input
+                          id="contact-includes-child"
+                          type="checkbox"
+                          checked={includesChild}
+                          onChange={(e) => {
+                            setIncludesChild(e.target.checked);
+                            if (!e.target.checked) setParentRulesAccepted(false);
+                            setValidationError(null);
+                          }}
+                          className="mt-0.5 w-4 h-4 accent-primary rounded cursor-pointer shrink-0"
+                        />
+                        <span className="text-xs text-on-surface-variant leading-relaxed">
+                          Rezervácia zahŕňa aj dieťa (večerné od 6 r., Slnko iba v sobotu od 8 r.)
+                        </span>
+                      </label>
+
+                      {includesChild && (
+                        <label className="flex items-start gap-2.5 cursor-pointer select-none pl-3 border-l-2 border-primary/50">
+                          <input
+                            id="contact-parent-rules-accepted"
+                            type="checkbox"
+                            checked={parentRulesAccepted}
+                            onChange={(e) => {
+                              setParentRulesAccepted(e.target.checked);
+                              setValidationError(null);
+                            }}
+                            className="mt-0.5 w-4 h-4 accent-primary rounded cursor-pointer shrink-0"
+                          />
+                          <span className="text-xs text-on-surface leading-relaxed">
+                            {VISITOR_CONFIRMATION_STATEMENTS.parentOrGuardian}
+                          </span>
+                        </label>
+                      )}
+
+                      <p className="text-[11px] text-on-surface-variant/85">
+                        {VISITOR_CONFIRMATION_STATEMENTS.legalDistinctionNote}
+                      </p>
+                    </div>
+                  )}
+
                   <div className="pt-space-xs flex flex-col gap-space-sm">
                     <motion.button
                       type="submit"
@@ -664,6 +860,16 @@ export function KontaktPage({ initialProgram }: KontaktPageProps) {
                               <span>{dispatchResult.feedback}</span>
                             </div>
                           </div>
+                          {dispatchResult.rulesSummary && (
+                            <details className="rounded-lg bg-surface-container-lowest/85 border border-outline-variant/25 p-3 text-xs text-on-surface-variant">
+                              <summary className="cursor-pointer font-title-md text-on-surface">
+                                Stručné pravidlá priložené k rezervácii
+                              </summary>
+                              <pre className="whitespace-pre-wrap font-mono text-[11px] mt-2 leading-relaxed">
+                                {dispatchResult.rulesSummary}
+                              </pre>
+                            </details>
+                          )}
                           <a
                             href={dispatchResult.mailtoUrl}
                             className="inline-flex items-center gap-1.5 text-sm font-title-md text-primary hover:underline self-start"

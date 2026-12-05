@@ -46,6 +46,16 @@ export function isFridayOrSaturday(isoDate: string): boolean {
   return day === 5 || day === 6;
 }
 
+export function isSaturday(isoDate: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d, 12, 0, 0);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
+    return false;
+  }
+  return dt.getDay() === 6;
+}
+
 export function formatIsoDateSk(isoDate: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
   const [y, m, d] = isoDate.split('-').map(Number);
@@ -76,6 +86,31 @@ export function getUpcomingFridaySaturdayDates(
         dayName,
         shortLabel: `${shortPrefix} ${dd}.${mm}.`,
         fullLabel: `${dayName} ${dd}.${mm}.${yyyy}`,
+      });
+    }
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  return results;
+}
+
+export function getUpcomingSaturdayDates(
+  count = 4,
+  fromDate: Date = new Date()
+): WeekendDateOption[] {
+  const results: WeekendDateOption[] = [];
+  const cursor = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 12, 0, 0);
+
+  while (results.length < count) {
+    if (cursor.getDay() === 6) {
+      const dd = String(cursor.getDate()).padStart(2, '0');
+      const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+      const yyyy = cursor.getFullYear();
+      results.push({
+        iso: `${yyyy}-${mm}-${dd}`,
+        dayName: 'Sobota',
+        shortLabel: `So ${dd}.${mm}.`,
+        fullLabel: `Sobota ${dd}.${mm}.${yyyy}`,
       });
     }
     cursor.setDate(cursor.getDate() + 1);

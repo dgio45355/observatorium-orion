@@ -1,5 +1,4 @@
 import { EncyclopediaArticle } from '../types/encyclopedia';
-import { IMAGES } from './observatoryData';
 
 export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
   {
@@ -8,7 +7,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Sírius (α Canis Majoris)', en: 'Sirius (α Canis Majoris)' },
     scientificDesignation: 'HD 48915 · HIP 32349 · α CMa',
     objectType: { sk: 'Dvojhviezda (A1V + DA2)', en: 'Binary Star (A1V + DA2)' },
-    image: IMAGES.encStars,
+    image: '',
     imageCaption: {
       sk: 'Najjasnejšia hviezda nočnej oblohy v súhvezdí Veľkého psa.',
       en: 'The brightest star in Earth’s night sky located in Canis Major.',
@@ -87,7 +86,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Betelgeuze (α Orionis)', en: 'Betelgeuse (α Orionis)' },
     scientificDesignation: 'HD 39801 · HIP 27989 · α Ori',
     objectType: { sk: 'Červený nadobor (M1–M2 Ia-ab)', en: 'Red Supergiant (M1–M2 Ia-ab)' },
-    image: IMAGES.encStars,
+    image: '',
     imageCaption: {
       sk: 'Oranžovo-červený nadobor tvoriaci ľavé rameno súhvezdia Orión.',
       en: 'The orange-red supergiant marking the shoulder of Orion.',
@@ -165,7 +164,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Polárka (α Ursae Minoris)', en: 'Polaris (α Ursae Minoris)' },
     scientificDesignation: 'HD 8890 · HIP 11767 · α UMi',
     objectType: { sk: 'Trojhviezda · Cefeida (F7Ib)', en: 'Triple Star · Cepheid Variable' },
-    image: IMAGES.encStars,
+    image: '',
     imageCaption: {
       sk: 'Severka na konci oja Malého voza — kľúčový orientačný bod pre paralaktickú montáž EQ3.',
       en: 'The North Star anchoring the tip of the Little Dipper and equatorial mount alignment.',
@@ -241,7 +240,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Súhvezdie Orión', en: 'Constellation Orion' },
     scientificDesignation: 'IAU: Ori · Orion (Lovec)',
     objectType: { sk: 'Rovníkové súhvezdie (88 IAU)', en: 'Equatorial Constellation' },
-    image: IMAGES.heroOrionM42,
+    image: '',
     imageCaption: {
       sk: 'Najvýraznejšie súhvezdie zimnej oblohy s pásom troch hviezd a hmlovinou M42.',
       en: 'The signature constellation of winter skies featuring Orion’s Belt and M42.',
@@ -315,7 +314,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Veľká hmlovina v Orióne (M42)', en: 'Great Orion Nebula (M42)' },
     scientificDesignation: 'M42 · NGC 1976 · LBN 974',
     objectType: { sk: 'Emisná a reflexná hmlovina', en: 'Diffuse Emission Nebula' },
-    image: IMAGES.orionHubble,
+    image: '',
     imageCaption: {
       sk: 'M42 — najjasnejšia difúzna hmlovina na oblohe, oblasť aktívneho zrodu hviezd.',
       en: 'M42 — the brightest diffuse emission nebula in the sky and active star-forming nursery.',
@@ -391,7 +390,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Galaxia v Andromede (M31)', en: 'Andromeda Galaxy (M31)' },
     scientificDesignation: 'M31 · NGC 224 · PGC 2557',
     objectType: { sk: 'Špirálová galaxia (SA(s)b)', en: 'Spiral Galaxy (SA(s)b)' },
-    image: IMAGES.milkyWaySpis,
+    image: '',
     imageCaption: {
       sk: 'Najbližšia veľká špirálová galaxia k Mliečnej dráhe vo vzdialenosti 2,54 milióna svetelných rokov.',
       en: 'The nearest major spiral galaxy to the Milky Way at 2.54 million light-years.',
@@ -468,7 +467,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Mliečna dráha', en: 'Milky Way' },
     scientificDesignation: 'Naša domovská galaxia · SBbc (Špirálová s priečkou)',
     objectType: { sk: 'Špirálová galaxia s priečkou', en: 'Barred Spiral Galaxy' },
-    image: IMAGES.aboutMilkyWay,
+    image: '',
     imageCaption: {
       sk: 'Naša domovská galaxia rozprestierajúca sa nad vidieckou oblohou Spiša.',
       en: 'Our home galaxy arching above the rural Spiš night sky.',
@@ -542,7 +541,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Plejády (M45)', en: 'Pleiades (M45)' },
     scientificDesignation: 'M45 · Melotte 22 · Sedem sestier',
     objectType: { sk: 'Otvorená hviezdokopa', en: 'Open Star Cluster' },
-    image: IMAGES.pleiadesWiki,
+    image: '',
     imageCaption: {
       sk: 'Mladé modrobiele hviezdy Plejád obklopené jemným reflexným závojom prachu.',
       en: 'Young blue-white stars of the Pleiades veiled in reflection nebulosity.',
@@ -616,7 +615,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Veľká guľová hviezdokopa v Herkulovi (M13)', en: 'Great Hercules Globular Cluster (M13)' },
     scientificDesignation: 'M13 · NGC 6205',
     objectType: { sk: 'Guľová hviezdokopa', en: 'Globular Star Cluster' },
-    image: IMAGES.encStars,
+    image: '',
     imageCaption: {
       sk: 'Vyše 300 000 prastarých hviezd sústredených do žiarivej gule na okraji galaxie.',
       en: 'Over 300,000 ancient stars packed into a luminous sphere orbiting our galaxy.',
@@ -691,7 +690,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Sagittarius A* (Sgr A*)', en: 'Sagittarius A* (Sgr A*)' },
     scientificDesignation: 'Sgr A* · Supermasívna čierna diera',
     objectType: { sk: 'Supermasívna čierna diera', en: 'Supermassive Black Hole' },
-    image: IMAGES.encNebulae,
+    image: '',
     imageCaption: {
       sk: 'Supermasívna čierna diera v samom srdci Mliečnej dráhy (hmotnosť 4,3 milióna Sĺnk).',
       en: 'The 4.3-million-solar-mass supermassive black hole at the center of the Milky Way.',
@@ -767,7 +766,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Veľký tresk a vývoj vesmíru', en: 'Big Bang & Cosmic Evolution' },
     scientificDesignation: 'Štandardný kozmologický model ΛCDM',
     objectType: { sk: 'Kozmologický model', en: 'Cosmological Framework' },
-    image: IMAGES.encMissions,
+    image: '',
     imageCaption: {
       sk: 'Od horúceho hustého počiatku spred 13,8 miliardy rokov po sieť dnešných galaxií.',
       en: 'From a hot dense early state 13.8 billion years ago to today’s cosmic web.',
@@ -840,7 +839,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Perzeidy a zatmenia Mesiaca', en: 'Perseids & Lunar Eclipses' },
     scientificDesignation: 'Meteorický roj PER · 109P/Swift-Tuttle & Zatmenie Mesiaca',
     objectType: { sk: 'Pravidelné astronomické javy', en: 'Celestial Phenomena' },
-    image: IMAGES.encPhenomena,
+    image: '',
     imageCaption: {
       sk: 'Úplné zatmenie Mesiaca s typickým medeno-červeným odtieňom v zemskom tieni.',
       en: 'Total lunar eclipse displaying the copper-red glow inside Earth’s umbra.',
@@ -913,7 +912,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: '4 Vesta a Halleyho kométa', en: '4 Vesta & Halley’s Comet' },
     scientificDesignation: '4 Vesta · 1P/Halley',
     objectType: { sk: 'Asteroid a periodická kométa', en: 'Asteroid & Periodic Comet' },
-    image: IMAGES.encComets,
+    image: '',
     imageCaption: {
       sk: 'Malé telesá slnečnej sústavy: skalnatá protoplanéta 4 Vesta a slávna ľadová kométa 1P/Halley.',
       en: 'Small Solar System bodies: rocky protoplanet 4 Vesta and iconic periodic comet 1P/Halley.',
@@ -988,7 +987,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Vesmírny ďalekohľad Jamesa Webba (JWST)', en: 'James Webb Space Telescope (JWST)' },
     scientificDesignation: 'JWST · NASA / ESA / CSA · Lagrangeov bod L2',
     objectType: { sk: 'Infračervené vesmírne observatórium', en: 'Infrared Space Observatory' },
-    image: IMAGES.encMissions,
+    image: '',
     imageCaption: {
       sk: '18 pozlátených berýliových segmentov hlavného zrkadla s priemerom 6,5 metra.',
       en: '18 gold-coated hexagonal beryllium mirror segments spanning 6.5 meters.',
@@ -1060,7 +1059,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Newtonov reflektor a Bresser Spica 130/650', en: 'Newtonian Reflectors & Bresser Spica 130/650' },
     scientificDesignation: 'Optická sústava Newton f/5 · Paralaktická montáž EQ3',
     objectType: { sk: 'Astronomický prístroj', en: 'Astronomical Instrument' },
-    image: IMAGES.techStudio,
+    image: '',
     imageCaption: {
       sk: 'Hlavný prístroj nášho observatória v Arnutovciach — parabolický Newtonov reflektor 130/650 mm.',
       en: 'The workhorse instrument of Observatórium Orion — a 130/650 mm parabolic Newtonian reflector.',
@@ -1132,7 +1131,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     name: { sk: 'Gravitácia a všeobecná relativita', en: 'Gravity & General Relativity' },
     scientificDesignation: 'Fyzikálny zákon · Einsteinove rovnice poľa (1915)',
     objectType: { sk: 'Zákon astrofyziky', en: 'Astrophysical Principle' },
-    image: IMAGES.encHistory,
+    image: '',
     imageCaption: {
       sk: 'Gravitácia nie je len neviditeľná sila, ale zakrivenie štvorrozmerného priestoročasu hmotou a energiou.',
       en: 'Gravity is the curvature of four-dimensional spacetime produced by mass and energy.',

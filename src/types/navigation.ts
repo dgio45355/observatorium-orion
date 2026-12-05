@@ -8,6 +8,7 @@ export type MainPageId =
   | 'technika'
   | 'galeria'
   | 'encyklopedia'
+  | 'pravidla'
   | 'rezervacie'
   | 'kontakt';
 
@@ -38,6 +39,7 @@ export type ObservingSubSection =
 
 export type CommunitySubSection =
   | 'prehlad'
+  | 'siet-pozorovatelov'
   | 'vyzvy'
   | 'objekt-mesiaca'
   | 'otazka-tyzdna'

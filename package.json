@@ -9,10 +9,11 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "npx tsx --test src/data/encyclopediaDatabase.test.ts src/utils/emailForms.test.ts src/utils/astronomy.test.ts src/utils/weather.test.ts src/utils/observingScore.test.ts src/utils/skyIntelligence.test.ts src/utils/stage3.test.ts src/utils/stage4.test.ts"
+    "test": "npx tsx --test src/data/encyclopediaDatabase.test.ts src/data/visitorRulesData.test.ts src/utils/emailForms.test.ts src/utils/astronomy.test.ts src/utils/weather.test.ts src/utils/observingScore.test.ts src/utils/skyIntelligence.test.ts src/utils/stage3.test.ts src/utils/stage4.test.ts src/utils/stage5.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "motion": "^12.23.24",
