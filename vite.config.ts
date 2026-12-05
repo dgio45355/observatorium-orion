@@ -9,7 +9,9 @@ const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
-    base: process.env.VITE_BASE_PATH || '/',
+    // Relative asset paths work on both the custom domain root and the
+    // GitHub Pages project path (/observatorium-orion/).
+    base: process.env.VITE_BASE_PATH || './',
     plugins: [
       react(),
       tailwindcss(),
