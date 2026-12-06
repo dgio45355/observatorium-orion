@@ -1,0 +1,438 @@
+import { motion } from 'motion/react';
+import { IMAGES } from '../data/observatoryData';
+import { NavigateFn } from '../types/navigation';
+import { SmartImage } from '../components/SmartImage';
+import { OPTIC_EASE, Reveal } from '../components/MotionPrimitives';
+
+interface ONasPageProps {
+  onNavigate: NavigateFn;
+}
+
+export function ONasPage({ onNavigate }: ONasPageProps) {
+  return (
+    <div className="flex flex-col w-full">
+      {/* 1. Editorial Hero Section */}
+      <section className="relative w-full overflow-hidden py-space-xl lg:py-28">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-surface-container-lowest/80 pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-margin relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
+            <div className="lg:col-span-7 flex flex-col gap-space-md">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 telemetry-label">
+                <span className="text-primary">O projekte · Arnutovce</span>
+                <span className="text-on-surface-variant" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-on-surface-variant telemetry-value">
+                  48°57′N 20°30′E
+                </span>
+              </div>
+              <h1 className="font-display-lg text-display-lg text-on-surface astro-heading-shadow">
+                Veľké meno. <span className="text-primary italic">Úprimne malá výbava.</span>
+              </h1>
+              <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl astro-prose">
+                <strong className="text-on-surface font-semibold">
+                  Observatórium Orion je fiktívne observatórium
+                </strong>{' '}
+                a amatérsky projekt, nie vedecká inštitúcia. Nemáme kupolu ani tím vedcov. Celú
+                našu techniku tvorí jediný Bresser Spica 130/650 EQ3. Nadšenie sa však do
+                technických parametrov nezmestí.
+              </p>
+              <div className="flex flex-wrap items-center gap-space-md pt-space-sm">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('kontakt')}
+                  className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-md cursor-pointer"
+                >
+                  Kontaktovať pozorovateľňu
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('technika')}
+                  className="bg-surface-container text-on-surface hover:bg-surface-container-high font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
+                >
+                  Pozrieť našu techniku
+                </button>
+              </div>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.12, ease: OPTIC_EASE }}
+              className="lg:col-span-5 relative"
+            >
+              <div className="relative rounded-xl overflow-hidden shadow-xl bg-surface-container border border-outline-variant/20">
+                <SmartImage
+                  src={IMAGES.aboutTelescope}
+                  alt="Ďalekohľad Bresser Spica 130/650 EQ3 na dvore v Arnutovciach"
+                  fallbackTitle="Bresser Spica 130/650 EQ3"
+                  className="w-full h-96 object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between gap-space-md">
+                  <div className="flex flex-col gap-1">
+                    <span className="telemetry-label text-primary">
+                      Naše jediné vybavenie
+                    </span>
+                    <span className="font-title-lg text-title-lg text-starlight-white">
+                      Bresser Spica 130/650 EQ3
+                    </span>
+                  </div>
+                  <span className="material-symbols-outlined text-primary">telescope</span>
+                </div>
+              </div>
+
+              {/* Overlapping stat card */}
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.36, delay: 0.24, ease: OPTIC_EASE }}
+                className="hidden sm:flex -mt-12 -ml-6 relative z-20 bg-surface-container-high/95 backdrop-blur-xl p-5 rounded-xl shadow-xl border border-outline-variant/25 max-w-xs items-center gap-space-md"
+              >
+                <div className="w-12 h-12 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined">nights_stay</span>
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-headline-sm text-headline-sm text-on-surface">
+                    1 ďalekohľad
+                  </span>
+                  <span className="font-body-md text-body-md text-on-surface-variant truncate">
+                    ToupSky · Artcraft · EQ3
+                  </span>
+                </div>
+              </motion.div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Vznik projektu & M42 */}
+      <section className="w-full bg-surface-container-low py-space-xl border-y border-outline-variant/15">
+        <Reveal className="max-w-7xl mx-auto px-margin">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+            <div className="lg:col-span-5 relative flex flex-col gap-4">
+              <div className="rounded-xl overflow-hidden shadow-xl bg-surface-container border border-outline-variant/20">
+                <SmartImage
+                  src={IMAGES.aboutMilkyWay}
+                  alt="Nočná obloha nad Arnutovcami na okraji Hornádskej kotliny"
+                  fallbackTitle="Nočná obloha nad Arnutovcami"
+                  className="w-full h-[420px] object-cover"
+                />
+              </div>
+              <div className="flex items-center justify-between text-on-surface-variant telemetry-label">
+                <span>Arnutovce · Hornádska kotlina</span>
+                <span className="telemetry-value text-electric">Bortle Class 4</span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-surface-container p-4 rounded-xl border border-outline-variant/20">
+                <div className="flex flex-col gap-1">
+                  <span className="telemetry-label text-on-surface-variant">Priemer</span>
+                  <span className="text-lg font-semibold text-primary telemetry-value">
+                    130 mm
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="telemetry-label text-on-surface-variant">Ohnisko</span>
+                  <span className="text-lg font-semibold text-on-surface telemetry-value">
+                    650 mm
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="telemetry-label text-on-surface-variant">Okulár</span>
+                  <span className="text-lg font-semibold text-electric telemetry-value">
+                    20 mm
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="telemetry-label text-on-surface-variant">Obraz</span>
+                  <span className="text-sm font-semibold text-on-surface telemetry-value pt-0.5">
+                    ToupSky
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 flex flex-col gap-6">
+              <div className="flex flex-col gap-3">
+                <span className="telemetry-label text-primary">
+                  01 · Vznik projektu · M42 v Orióne
+                </span>
+                <h2 className="font-headline-lg text-headline-lg text-on-surface astro-heading-shadow">
+                  Keď jeden pohľad cez 20 mm okulár rozhodol o všetkom
+                </h2>
+              </div>
+
+              <div className="flex flex-col gap-5 text-on-surface-variant font-body-lg text-body-lg astro-prose">
+                <p>
+                  Keď som cez jeho 20 mm okulár prvýkrát naživo uvidel jadro Veľkej hmloviny v Orióne
+                  (M42), bolo o názve rozhodnuté. Spojil som svoje najobľúbenejšie zimné súhvezdie s
+                  vedeckým zvukom – a tak z kombinácie recesie, radosti z astronómie a chuti podeliť
+                  sa o nočnú oblohu s ostatnými vzniklo Observatórium Orion v Arnutovciach.
+                </p>
+                <p>
+                  Úprimne na rovinu: Observatórium Orion je fiktívny astronomický projekt. Na našom
+                  dvore zatiaľ nestojí žiadna obrovská biela budova s otočnou kupolou. Naším hlavným
+                  prístrojom je prenosný ďalekohľad{' '}
+                  <strong className="text-on-surface font-semibold">
+                    Bresser Spica 130/650 EQ3
+                  </strong>
+                  . Pri práci s obrazom používame kameru{' '}
+                  <strong className="text-on-surface font-semibold">ToupSky</strong> a softvér{' '}
+                  <strong className="text-on-surface font-semibold">Artcraft</strong>. Ľudia sa
+                  najprv pobavia, keď namiesto kupoly uvidia statív na dvore, no vo chvíli, keď sa
+                  pozrú do okuláru, na chýbajúcu kupolu okamžite zabudnú.
+                </p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* 3. Vesmírna detektívka pod mrazivou spišskou oblohou */}
+      <Reveal className="w-full py-space-xl">
+        <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-lg">
+          <div className="flex flex-col gap-3 max-w-3xl">
+            <span className="telemetry-label text-electric">
+              02 · Noc pod oblohou · Zimné pozorovania
+            </span>
+            <h2 className="font-headline-lg text-headline-lg text-on-surface astro-heading-shadow">
+              Vesmírna detektívka pod mrazivou spišskou oblohou
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+            <div className="lg:col-span-8 bg-surface-container rounded-xl p-6 sm:p-8 border border-outline-variant/20 flex flex-col gap-6 font-body-lg text-body-lg text-on-surface-variant astro-prose">
+              <p>
+                Najradšej máme mrazivé zimné noci, keď je vzduch krištáľovo čistý a priamo nad
+                hlavou žiari súhvezdie Orión. Samotná príprava je pre nás meditatívnym rituálom – kým
+                sa zrkadlo ďalekohľadu prispôsobí mrazu, oči si zvyknú na tmu a myseľ vypne od
+                každodenného stresu. S termoskou horúceho mätového čaju, červenou čelovkou,
+                vytlačenými hviezdnymi mapami a podporou rodiny, ktorá sa občas zasmeje, keď v -10 °C
+                vynášame techniku von, sa začína naša „vesmírna detektívka“.
+              </p>
+              <p>
+                Práve v ručnej paralaktickej montáži EQ3 vidíme čaro poctivej astronómie – bez
+                elektroniky, ktorá všetko nájde sama, musíte oblohu naozaj poznať. Keď sa nám v
+                okulári podarí uloviť vzdialenú hmlovinu alebo planéty na okraji slnečnej sústavy
+                ako Urán či Neptún, prináša to neopísateľný pocit malého objaviteľa. Občas zažijeme
+                aj klasický astronomický „zákon schválnosti“, keď po hodine chystania presne v
+                momente zaostrenia priplávajú mraky, no o to vzácnejšie sú noci strávené v tichu
+                dedinskej noci, s jemnou ambientnou hudbou alebo v rozhovore s ďalšími nadšencami.
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 flex flex-col gap-4">
+              <div className="bg-surface-container-low rounded-xl p-6 border border-outline-variant/20 flex flex-col gap-2">
+                <span className="telemetry-label text-primary">Rituál prípravy</span>
+                <span className="text-2xl font-semibold text-on-surface telemetry-value">
+                  -10 °C
+                </span>
+                <p className="text-sm text-on-surface-variant astro-prose">
+                  Termoska horúceho mätového čaju, červená čelovka, tlačené mapy a pokojná adaptácia
+                  zrkadla aj zraku na tmu.
+                </p>
+              </div>
+
+              <div className="bg-surface-container-low rounded-xl p-6 border border-outline-variant/20 flex flex-col gap-2">
+                <span className="telemetry-label text-electric">Ručná paralaktická montáž</span>
+                <span className="text-xl font-semibold text-on-surface telemetry-value">
+                  EQ3 bez elektroniky
+                </span>
+                <p className="text-sm text-on-surface-variant astro-prose">
+                  Hľadanie hmlovín a vzdialených planét ako Urán či Neptún vlastnými rukami podľa
+                  skutočnej znalosti oblohy.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+
+      {/* 4. Prečo práve Arnutovce a dokumentárny film Posledná hviezda */}
+      <section className="w-full bg-surface-container-low py-space-xl border-y border-outline-variant/15">
+        <Reveal className="max-w-7xl mx-auto px-margin flex flex-col gap-space-lg">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
+            <div className="lg:col-span-7 flex flex-col gap-6">
+              <div className="flex flex-col gap-3">
+                <span className="telemetry-label text-primary">
+                  03 · Lokalita a ochrana nočnej tmy
+                </span>
+                <h2 className="font-headline-lg text-headline-lg text-on-surface astro-heading-shadow">
+                  Prečo práve Arnutovce a dokumentárny film Posledná hviezda
+                </h2>
+              </div>
+
+              <div className="flex flex-col gap-5 text-on-surface-variant font-body-lg text-body-lg astro-prose">
+                <p>
+                  Som tu doma v Arnutovciach, na okraji Hornádskej kotliny. Hoci v okolí cítiť
+                  svetelný smog z okolitých miest, pohľad na južnú oblohu smerom k lesom
+                  Slovenského raja ponúka prekvapivo dobrú tmu. Pozorovanie hviezd nás tu učí pokore
+                  a tomu, aké dôležité je aspoň na chvíľu odložiť mobilné obrazovky a zdvihnúť zrak
+                  hore.
+                </p>
+                <p>
+                  Práve ochrana nočnej tmy je pre nás kľúčovou témou. Momentálne pracujeme na
+                  natáčaní krátkeho dokumentárneho filmu s názvom{' '}
+                  <strong className="text-primary font-semibold">„Posledná hviezda“</strong>,
+                  ktorý sa venuje problematike svetelného znečistenia a tomu, ako postupne
+                  prichádzame o prirodzenú hviezdnu oblohu.
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="bg-surface-container rounded-xl p-7 border border-primary/30 shadow-lg flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-outline-variant/20">
+                  <span className="telemetry-label text-primary">Dokumentárny projekt</span>
+                  <span className="material-symbols-outlined text-primary">movie</span>
+                </div>
+                <h3 className="font-headline-md text-headline-md text-on-surface astro-heading-shadow">
+                  Posledná hviezda
+                </h3>
+                <p className="font-body-md text-body-md text-on-surface-variant astro-prose">
+                  Krátky autorský dokument z Arnutoviec o hodnote prirodzenej tmy, vplyve
+                  svetelného smogu na nočnú krajinu a o tom, prečo stojí za to chrániť výhľad na
+                  hviezdne nebo.
+                </p>
+                <div className="pt-2 flex flex-wrap gap-4 border-t border-outline-variant/15 telemetry-label text-on-surface-variant">
+                  <span>Arnutovce · Južný obzor</span>
+                  <span className="text-electric">Svetelné znečistenie</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* 5. Naša vízia do budúcnosti */}
+      <Reveal className="w-full py-space-xl">
+        <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-lg">
+          <div className="flex flex-col gap-3 max-w-3xl">
+            <span className="telemetry-label text-electric">
+              04 · Budúcnosť observatória · Rady pre začiatočníkov
+            </span>
+            <h2 className="font-headline-lg text-headline-lg text-on-surface astro-heading-shadow">
+              Naša vízia do budúcnosti
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+            <div className="lg:col-span-7 bg-surface-container rounded-xl p-6 sm:p-8 border border-outline-variant/20 flex flex-col gap-5 font-body-lg text-body-lg text-on-surface-variant astro-prose">
+              <p>
+                Náš dvor v Arnutovciach je otvorený pre každého, kto má chuť objavovať – vrátane
+                bezbariérového prístupu, aby si pohľad na vesmír mohol vychutnať naozaj každý.
+                Začiatočníkom vždy dávame dve hlavné rady: nečakajte v okulári farebné fotografie
+                ako z Hubblovho teleskopu (vesmír uvidíte čiernobielo, no o to skutočnejšie) a
+                oblečte sa dvakrát teplejšie, než si myslíte, že bude treba.
+              </p>
+              <p>
+                Hoci dnes stojíme len na dvore so statívom, nevzdávame sa veľkých snov. V blízkej
+                budúcnosti plánujeme postaviť aspoň malú drevenú búdku s odsuvnou strechou, ktorá
+                nám uľahčí prípravu techniky. A kto vie – možno raz pod Tatrami vyrastie aj naše
+                prvé skutočné observatórium.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5 grid grid-cols-1 gap-4">
+              <div className="bg-surface-container-high p-6 rounded-xl border border-outline-variant/20 flex flex-col gap-2">
+                <span className="telemetry-label text-primary">01 · Prvá rada pre hostí</span>
+                <h3 className="font-title-lg text-title-lg text-on-surface">
+                  Skutočnosť namiesto ilustrácií z Hubbla
+                </h3>
+                <p className="font-body-md text-body-md text-on-surface-variant astro-prose">
+                  V okulári uvidíte objekty čiernobielo a jemne – no svetlo k vám dorazilo priamo z
+                  vesmíru na vlastné oči.
+                </p>
+              </div>
+
+              <div className="bg-surface-container-high p-6 rounded-xl border border-outline-variant/20 flex flex-col gap-2">
+                <span className="telemetry-label text-primary">02 · Druhá rada pre hostí</span>
+                <h3 className="font-title-lg text-title-lg text-on-surface">
+                  Dvojnásobné zimné vrstvenie
+                </h3>
+                <p className="font-body-md text-body-md text-on-surface-variant astro-prose">
+                  Pri státí na jednom mieste na dvore v Arnutovciach klesá pocitová teplota rýchlo –
+                  oblečte sa dvakrát teplejšie.
+                </p>
+              </div>
+
+              <div className="bg-surface-container-low p-6 rounded-xl border border-electric/25 flex flex-col gap-2">
+                <span className="telemetry-label text-electric">Najbližší krok · Dvor</span>
+                <h3 className="font-title-lg text-title-lg text-on-surface">
+                  Malá drevená búdka s odsuvnou strechou
+                </h3>
+                <p className="font-body-md text-body-md text-on-surface-variant astro-prose">
+                  Rýchlejšia príprava montáže EQ3 a krok bližšie k prvému skutočnému observatóriu
+                  pod Tatrami.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+
+      {/* 6. CTA Section */}
+      <Reveal className="w-full pb-space-xl">
+        <div className="max-w-7xl mx-auto px-margin">
+          <div className="relative rounded-xl overflow-hidden bg-surface-container-high shadow-xl p-8 lg:p-14 border border-outline-variant/20">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
+              className="absolute right-6 top-6 opacity-20 text-primary pointer-events-none hidden md:block"
+            >
+              <svg
+                fill="none"
+                height="160"
+                viewBox="0 0 160 160"
+                width="160"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="80"
+                  cy="80"
+                  r="70"
+                  stroke="currentColor"
+                  strokeDasharray="4 4"
+                  strokeWidth="1"
+                />
+                <circle cx="80" cy="80" r="42" stroke="currentColor" strokeWidth="1" />
+                <circle cx="80" cy="38" fill="currentColor" r="3" />
+                <circle cx="115" cy="95" fill="currentColor" r="2.5" />
+                <circle cx="52" cy="108" fill="currentColor" r="2" />
+              </svg>
+            </motion.div>
+
+            <div className="relative z-10 max-w-2xl flex flex-col gap-space-md">
+              <span className="telemetry-label text-primary">
+                Bezbariérový dvor · Arnutovce
+              </span>
+              <h2 className="font-headline-lg text-headline-lg text-on-surface astro-heading-shadow">
+                Príďte sa pozrieť na vlastné oči.
+              </h2>
+              <p className="font-body-lg text-body-lg text-on-surface-variant astro-prose">
+                Vyberte si denné pozorovanie Slnka, večerný program pre najviac šesť návštevníkov
+                alebo súkromné pozorovanie pre dvoch priamo v Arnutovciach.
+              </p>
+              <div className="flex flex-wrap items-center gap-space-md pt-space-sm">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('kontakt')}
+                  className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-md cursor-pointer"
+                >
+                  Kontaktovať nás
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('program')}
+                  className="bg-surface-container text-on-surface hover:bg-surface-bright font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
+                >
+                  Pozrieť program
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+    </div>
+  );
+}
