@@ -7,10 +7,12 @@ import {
   ENCYCLOPEDIA_CATEGORIES,
   resolveEncyclopediaArticleId,
 } from '../data/encyclopediaDatabase';
-import { WeatherState } from '../data/observatoryData';
+import { WeatherState, IMAGES } from '../data/observatoryData';
 import { EncyclopediaArticle, EncyclopediaCategoryId, Lang } from '../types/encyclopedia';
 import { NavigateFn } from '../types/navigation';
 import { normalizeTextForSearch } from '../utils/orionAiKnowledge';
+import { OrionParallaxHero } from '../components/OrionParallaxHero';
+import { OrionParallaxSection } from '../components/OrionParallaxSection';
 
 const AstronomicalAtlasView = lazy(() =>
   import('../components/encyclopedia/AstronomicalAtlasView').then((m) => ({
@@ -332,169 +334,106 @@ export function EncyklopediaPage({
 
   return (
     <div className="flex flex-col w-full">
-      {/* Hero Section */}
-      <section className="relative w-full overflow-hidden pt-12 pb-space-xl bg-surface-container-lowest">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute bottom-0 left-1/4 w-80 h-80 rounded-full bg-tertiary/5 blur-3xl" />
-          <svg
-            className="absolute inset-0 w-full h-full opacity-30"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
+      {/* Hero Section with Parallax Scrolling & Background Zoom */}
+      <OrionParallaxHero
+        title={t.title}
+        subtitle={t.kicker}
+        description={t.subtitle}
+        bgImage={IMAGES.jwstDeepField}
+        bgAlt="Hlboké vesmírne pole zachytené teleskopom Jamesa Webba"
+        photoCaption="Webb’s First Deep Field · NASA, ESA, CSA, STScI"
+        heightClass="min-h-[500px] sm:min-h-[560px]"
+        badgeText={t.kickerMeta}
+        badgeIcon="menu_book"
+      >
+        <div className="flex flex-col items-center gap-4">
+          {/* SK | EN Language Switch */}
+          <div
+            role="group"
+            aria-label="Language switch"
+            className="inline-flex rounded-lg bg-[#0f1733]/90 p-1 border border-[#334155] backdrop-blur-md"
           >
-            <circle className="text-starlight-white" cx="12%" cy="28%" fill="currentColor" r="1" />
-            <circle className="text-primary" cx="24%" cy="15%" fill="currentColor" r="1.5" />
-            <circle className="text-starlight-white" cx="48%" cy="22%" fill="currentColor" r="1" />
-            <circle className="text-starlight-white" cx="72%" cy="18%" fill="currentColor" r="1.5" />
-            <circle className="text-primary" cx="88%" cy="35%" fill="currentColor" r="1" />
-            <circle className="text-starlight-white" cx="63%" cy="42%" fill="currentColor" r="1" />
-          </svg>
+            <button
+              type="button"
+              onClick={() => setLang('sk')}
+              className={`px-3 py-1 rounded-md font-label-sm text-label-sm uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                lang === 'sk'
+                  ? 'bg-primary text-on-primary font-bold'
+                  : 'text-[#cbd5e1] hover:text-[#f8fafc]'
+              }`}
+            >
+              SK
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`px-3 py-1 rounded-md font-label-sm text-label-sm uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                lang === 'en'
+                  ? 'bg-primary text-on-primary font-bold'
+                  : 'text-[#cbd5e1] hover:text-[#f8fafc]'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-space-sm">
+            <button
+              type="button"
+              onClick={() => onNavigate('aktualne-na-oblohe')}
+              className="inline-flex items-center gap-space-sm bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-lg cursor-pointer"
+            >
+              <span className="material-symbols-outlined">visibility</span>
+              <span>{t.ctaSkyTonight}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openAtlasAtConstellation(undefined)}
+              className="inline-flex items-center gap-space-sm bg-[#0f1733]/90 backdrop-blur-md text-[#f8fafc] hover:bg-[#1b274d] font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer border border-[#38bdf8]/40"
+            >
+              <span className="material-symbols-outlined text-[#f5cd58]">explore</span>
+              <span>{t.ctaOpenAtlas}</span>
+            </button>
+          </div>
         </div>
+      </OrionParallaxHero>
 
-        <div className="relative max-w-7xl mx-auto px-margin">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-end">
-            <div className="lg:col-span-7 flex flex-col gap-space-md">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-label-sm text-label-sm uppercase">
-                  <span className="text-primary">{t.kicker}</span>
-                  <span className="text-outline">/</span>
-                  <span className="text-on-surface-variant tabular-nums">{t.kickerMeta}</span>
-                </div>
+      {/* Weather & Conditions Status Card */}
+      <section className="max-w-7xl w-full mx-auto px-margin -mt-8 relative z-20 mb-6">
+        <div className="bg-surface-container/92 backdrop-blur-xl rounded-xl p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-6 border border-outline-variant/20">
+          <div className="flex flex-col gap-1.5">
+            <span className="font-label-sm text-label-sm text-primary uppercase">
+              {t.weatherHeader}
+            </span>
+            <span className="font-title-md text-title-md text-on-surface">
+              {weather.isFallback
+                ? (lang === 'sk' ? 'Údaje nedostupné (offline)' : 'Data unavailable (offline)')
+                : weather.isStale
+                ? (lang === 'sk' ? `Zastarané · ${weather.lastUpdated ?? '—'}` : `Stale · ${weather.lastUpdated ?? '—'}`)
+                : `${weather.isGood ? t.weatherClear : t.weatherCurrent}${weather.lastUpdated ? ` · ${weather.lastUpdated}` : ''}`}
+            </span>
+          </div>
 
-                {/* SK | EN Language Switch */}
-                <div
-                  role="group"
-                  aria-label="Language switch"
-                  className="inline-flex rounded-lg bg-surface-container p-1 border border-outline-variant/25"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setLang('sk')}
-                    className={`px-3 py-1 rounded-md font-label-sm text-label-sm uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      lang === 'sk'
-                        ? 'bg-primary text-on-primary'
-                        : 'text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    SK
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLang('en')}
-                    className={`px-3 py-1 rounded-md font-label-sm text-label-sm uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      lang === 'en'
-                        ? 'bg-primary text-on-primary'
-                        : 'text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    EN
-                  </button>
-                </div>
-              </div>
-
-              <h1 className="font-display-lg text-display-lg text-on-surface">{t.title}</h1>
-              <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
-                {t.subtitle}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-space-md pt-space-sm">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('aktualne-na-oblohe')}
-                  className="inline-flex items-center gap-space-sm bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-lg cursor-pointer"
-                >
-                  <span className="material-symbols-outlined">visibility</span>
-                  <span>{t.ctaSkyTonight}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openAtlasAtConstellation(undefined)}
-                  className="inline-flex items-center gap-space-sm bg-surface-container-high/80 text-on-surface hover:bg-surface-container-highest font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-primary">explore</span>
-                  <span>{t.ctaOpenAtlas}</span>
-                </button>
-              </div>
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="flex items-center gap-6 text-xs font-mono">
+              <div>Bortle: <strong className="text-primary">4.2</strong></div>
+              <div>Oblačnosť: <strong className="text-electric">{weather.clouds}</strong></div>
+              <div>Teplota: <strong className="text-on-surface">{weather.temperature}</strong></div>
             </div>
-
-            <div className="lg:col-span-5">
-              <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl p-6 shadow-xl flex flex-col gap-space-md border border-outline-variant/15">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-label-sm text-label-sm text-primary uppercase">
-                    {t.weatherHeader}
-                  </span>
-                  <span
-                    className={`font-label-sm text-label-sm uppercase ${
-                      weather.isFallback
-                        ? 'text-error'
-                        : weather.isStale
-                        ? 'text-tertiary'
-                        : weather.isGood
-                        ? 'text-primary'
-                        : 'text-on-surface-variant'
-                    }`}
-                  >
-                    {weather.isFallback
-                      ? lang === 'sk'
-                        ? 'Údaje nedostupné (offline)'
-                        : 'Data unavailable (offline)'
-                      : weather.isStale
-                      ? lang === 'sk'
-                        ? `Zastarané · ${weather.lastUpdated ?? '—'}`
-                        : `Stale · ${weather.lastUpdated ?? '—'}`
-                      : `${weather.isGood ? t.weatherClear : t.weatherCurrent}${weather.lastUpdated ? ` · ${weather.lastUpdated}` : ''}`}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-space-sm py-space-sm bg-surface-container-low/70 rounded-lg px-4">
-                  <div className="flex flex-col">
-                    <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                      Bortle
-                    </span>
-                    <span className="font-headline-sm text-headline-sm text-on-surface tabular-nums">
-                      4.2
-                    </span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                      {t.weatherClouds}
-                    </span>
-                    <span className="font-headline-sm text-headline-sm text-on-surface tabular-nums">
-                      {weather.clouds}
-                    </span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                      {t.weatherTemp}
-                    </span>
-                    <span className="font-headline-sm text-headline-sm text-on-surface tabular-nums">
-                      {weather.temperature}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between text-on-surface-variant gap-2">
-                  <span className="font-body-md text-body-md">
-                    {t.weatherBest}{' '}
-                    <strong className="text-on-surface font-semibold">{t.weatherTargets}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('aktualne-na-oblohe')}
-                    className="text-primary hover:text-primary-fixed font-label-md text-label-md inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-                  >
-                    <span>{t.weatherDetail}</span>
-                    <span className="material-symbols-outlined text-base">arrow_forward</span>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('aktualne-na-oblohe')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright text-primary font-title-md text-xs cursor-pointer transition-colors"
+            >
+              <span>{t.weatherDetail}</span>
+              <span className="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
           </div>
         </div>
       </section>
 
       {/* Hub Mode Tabs & Smart Search */}
-      <section className="max-w-7xl w-full mx-auto px-margin -mt-8 relative z-10">
+      <section className="max-w-7xl w-full mx-auto px-margin relative z-10">
         <div className="bg-surface-container/95 backdrop-blur-xl rounded-xl p-4 sm:p-6 shadow-xl flex flex-col gap-space-md border border-outline-variant/20">
           {/* 3 Workspace Mode Buttons */}
           <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-outline-variant/15">
@@ -944,46 +883,55 @@ export function EncyklopediaPage({
         </motion.div>
       </AnimatePresence>
 
-      {/* Bottom Editorial Callout */}
-      <section className="max-w-7xl w-full mx-auto px-margin pb-space-xl">
-        <div className="bg-surface-container-low rounded-xl p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-space-lg shadow-lg border border-outline-variant/15">
-          <div className="flex flex-col gap-space-xs max-w-2xl">
-            <span className="font-label-sm text-label-sm text-primary uppercase">
-              {t.calloutKicker}
-            </span>
-            <h2 className="font-headline-md text-headline-md text-on-surface">
-              {t.calloutTitle}
-            </h2>
-            <p className="font-body-md text-body-md text-on-surface-variant">{t.calloutDesc}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('aktualne-na-oblohe')}
-              className="inline-flex items-center gap-2 bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3.5 rounded-lg transition-colors cursor-pointer"
-            >
-              <span>{t.calloutBtn}</span>
-              <span className="material-symbols-outlined">arrow_forward</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('pozorovanie-astrofotografia')}
-              className="inline-flex items-center gap-2 bg-surface-container-high text-electric border border-electric/30 hover:bg-surface-container-highest font-title-md text-title-md px-5 py-3.5 rounded-lg transition-colors cursor-pointer"
-            >
-              <span>
-                {lang === 'sk' ? 'Pozorovanie a astrofoto' : 'Observing & Astrophotography'}
+      {/* Bottom Editorial Callout with Cosmic Carina Nebula Parallax Backdrop */}
+      <OrionParallaxSection
+        bgImage={IMAGES.jwstCarina}
+        bgAlt="Vesmírne útesy v hmlovine Carina zachytené teleskopom Jamesa Webba"
+        photoCaption="Hmlovina Carina (NGC 3324) · NASA, ESA, CSA (JWST)"
+        speed={0.2}
+        overlayClassName="bg-gradient-to-b from-[#050814]/82 via-[#050814]/65 to-[#050814]/86"
+        className="py-16 border-t border-outline-variant/20"
+      >
+        <div className="max-w-7xl w-full mx-auto px-margin">
+          <div className="bg-surface-container/92 backdrop-blur-xl rounded-xl p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-space-lg shadow-xl border border-outline-variant/25">
+            <div className="flex flex-col gap-space-xs max-w-2xl">
+              <span className="font-label-sm text-label-sm text-primary uppercase">
+                {t.calloutKicker}
               </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('kontakt')}
-              className="inline-flex items-center gap-2 bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-title-md text-title-md px-5 py-3.5 rounded-lg transition-colors cursor-pointer"
-            >
-              <span>{t.bookBtn}</span>
-            </button>
+              <h2 className="font-headline-md text-headline-md text-on-surface">
+                {t.calloutTitle}
+              </h2>
+              <p className="font-body-md text-body-md text-on-surface-variant">{t.calloutDesc}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('aktualne-na-oblohe')}
+                className="inline-flex items-center gap-2 bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3.5 rounded-lg transition-colors cursor-pointer"
+              >
+                <span>{t.calloutBtn}</span>
+                <span className="material-symbols-outlined">arrow_forward</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('pozorovanie-astrofotografia')}
+                className="inline-flex items-center gap-2 bg-surface-container-high text-electric border border-electric/30 hover:bg-surface-container-highest font-title-md text-title-md px-5 py-3.5 rounded-lg transition-colors cursor-pointer"
+              >
+                <span>
+                  {lang === 'sk' ? 'Pozorovanie a astrofoto' : 'Observing & Astrophotography'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('kontakt')}
+                className="inline-flex items-center gap-2 bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-title-md text-title-md px-5 py-3.5 rounded-lg transition-colors cursor-pointer"
+              >
+                <span>{t.bookBtn}</span>
+              </button>
+            </div>
           </div>
         </div>
-      </section>
+      </OrionParallaxSection>
     </div>
   );
 }

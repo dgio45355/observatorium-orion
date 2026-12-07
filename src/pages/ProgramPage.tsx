@@ -4,6 +4,8 @@ import { IMAGES, PROGRAMS_LIST } from '../data/observatoryData';
 import { NavigateFn } from '../types/navigation';
 import { SmartImage } from '../components/SmartImage';
 import { OPTIC_EASE, Reveal } from '../components/MotionPrimitives';
+import { OrionParallaxHero } from '../components/OrionParallaxHero';
+import { OrionParallaxSection } from '../components/OrionParallaxSection';
 
 interface ProgramPageProps {
   onNavigate: NavigateFn;
@@ -49,55 +51,32 @@ export function ProgramPage({ onNavigate }: ProgramPageProps) {
   return (
     <div className="flex flex-col w-full">
       {/* Hero */}
-      <section className="relative w-full py-16 lg:py-24 overflow-hidden">
-        <SmartImage
-          src={IMAGES.programHero}
-          alt="Ďalekohľad na lúke v Arnutovciach za súmraku"
-          fallbackTitle="Program pozorovaní · Arnutovce"
-          className="absolute inset-0 w-full h-full object-cover scale-105"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 to-surface/40" />
-        <div className="absolute inset-0 bg-gradient-to-r from-surface/90 via-surface/50 to-transparent" />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-margin">
-          <div className="max-w-3xl flex flex-col gap-space-md">
-            <div className="flex flex-wrap items-center gap-space-sm">
-              <span className="font-label-sm text-label-sm text-primary uppercase">
-                Program pozorovaní · Arnutovce
-              </span>
-              <span className="text-on-surface-variant" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                Spiš / Slovenský raj
-              </span>
-            </div>
-            <h1 className="font-display-lg text-display-lg text-starlight-white">
-              Zdvihnite zrak. My pripravíme ďalekohľad.
-            </h1>
-            <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
-              Tri spôsoby, ako zažiť oblohu nad Spišom. Od bezpečného denného pohľadu na Slnko cez
-              večerné objavy v malých skupinách až po tichý súkromný večer len pre vás dvoch.
-            </p>
-            <div className="flex flex-wrap items-center gap-space-md pt-space-sm">
-              <button
-                type="button"
-                onClick={scrollToTiers}
-                className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-md cursor-pointer"
-              >
-                Vybrať program
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('kontakt')}
-                className="bg-surface-container/80 backdrop-blur-md text-on-surface hover:bg-surface-container-high font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
-              >
-                Kontaktovať nás
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <OrionParallaxHero
+        align="left"
+        bgImage={IMAGES.starrySkyEso}
+        bgAlt="Skutočná hviezdna obloha nad astronomickým observatóriom (ESO)"
+        photoCaption="Hviezdna obloha nad observatóriom · ESO"
+        badgeText="Spiš / Slovenský raj"
+        subtitle="Program pozorovaní · Arnutovce"
+        title="Zdvihnite zrak. My pripravíme ďalekohľad."
+        description="Tri spôsoby, ako zažiť oblohu nad Spišom. Od bezpečného denného pohľadu na Slnko cez večerné objavy v malých skupinách až po tichý súkromný večer len pre vás dvoch."
+        heightClass="min-h-[430px] sm:min-h-[490px]"
+      >
+        <button
+          type="button"
+          onClick={scrollToTiers}
+          className="bg-[#d4af37] text-[#050814] hover:bg-[#f5cd58] font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-md cursor-pointer"
+        >
+          Vybrať program
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate('kontakt')}
+          className="bg-[#0f1733]/85 backdrop-blur-md text-[#f8fafc] border border-white/20 hover:bg-[#19244a] font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
+        >
+          Kontaktovať nás
+        </button>
+      </OrionParallaxHero>
 
       {/* Program Tiers */}
       <section
@@ -229,23 +208,30 @@ export function ProgramPage({ onNavigate }: ProgramPageProps) {
       </section>
 
       {/* Practical Prep & Interactive Checklist */}
-      <section className="w-full bg-surface-container-low py-space-xl">
+      <OrionParallaxSection
+        bgImage={IMAGES.jwstCarina}
+        bgAlt="Hmlovina Carina z vesmírneho ďalekohľadu Jamesa Webba (NASA, ESA, CSA)"
+        photoCaption="Hmlovina Carina · NASA, ESA, CSA (JWST)"
+        speed={0.18}
+        overlayClassName="bg-gradient-to-b from-[#050814]/84 via-[#050814]/70 to-[#050814]/86"
+        className="w-full py-space-xl border-t border-outline-variant/20"
+      >
         <div className="max-w-7xl mx-auto px-margin grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
           <div className="lg:col-span-5 flex flex-col gap-space-lg">
             <div className="flex flex-col gap-space-sm">
-              <span className="font-label-md text-label-md text-primary uppercase">
+              <span className="font-label-md text-label-md text-[#f5cd58] uppercase">
                 Praktická príprava
               </span>
-              <h2 className="font-headline-lg text-headline-lg text-on-surface">
+              <h2 className="font-headline-lg text-headline-lg text-[#f8fafc] astro-heading-shadow">
                 Čo vás čaká na dvore
               </h2>
-              <p className="font-body-md text-body-md text-on-surface-variant">
+              <p className="font-body-md text-body-md text-[#cbd5e1]">
                 Pozorovanie pod holým nebom má svoje vlastné pravidlá. Nejde o vyhrievanú kupolu,
                 ale o autentický večer na vidieckom dvore v Arnutovciach.
               </p>
             </div>
 
-            <div className="bg-surface-container p-space-lg rounded-xl shadow-md flex flex-col gap-space-md">
+            <div className="bg-surface-container/95 backdrop-blur-md border border-white/10 p-space-lg rounded-xl shadow-md flex flex-col gap-space-md">
               <div className="flex items-center justify-between">
                 <span className="font-label-sm text-label-sm text-primary uppercase">
                   Kvalita oblohy · Arnutovce
@@ -308,7 +294,7 @@ export function ProgramPage({ onNavigate }: ProgramPageProps) {
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-surface-container p-space-lg lg:p-10 rounded-xl shadow-xl flex flex-col gap-space-lg">
+          <div className="lg:col-span-7 bg-surface-container/95 backdrop-blur-md border border-white/10 p-space-lg lg:p-10 rounded-xl shadow-xl flex flex-col gap-space-lg">
             <div className="flex flex-wrap items-center justify-between gap-space-md">
               <div>
                 <h3 className="font-headline-sm text-headline-sm text-on-surface">
@@ -382,7 +368,7 @@ export function ProgramPage({ onNavigate }: ProgramPageProps) {
             </div>
           </div>
         </div>
-      </section>
+      </OrionParallaxSection>
     </div>
   );
 }

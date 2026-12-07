@@ -3,6 +3,7 @@ import { IMAGES } from '../data/observatoryData';
 import { NavigateFn } from '../types/navigation';
 import { SmartImage } from '../components/SmartImage';
 import { OPTIC_EASE, Reveal } from '../components/MotionPrimitives';
+import { OrionParallaxSection } from '../components/OrionParallaxSection';
 
 interface ONasPageProps {
   onNavigate: NavigateFn;
@@ -12,25 +13,32 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
   return (
     <div className="flex flex-col w-full">
       {/* 1. Editorial Hero Section */}
-      <section className="relative w-full overflow-hidden py-space-xl lg:py-28">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-surface-container-lowest/80 pointer-events-none" />
+      <OrionParallaxSection
+        bgImage={IMAGES.starrySkyEso}
+        bgAlt="Reálna hviezdna obloha nad observatóriom (ESO)"
+        photoCaption="Reálna hviezdna obloha · ESO"
+        speed={0.22}
+        zoomRange={[1.03, 1.13]}
+        overlayClassName="bg-gradient-to-r from-[#050814]/88 via-[#050814]/65 to-[#050814]/55"
+        className="py-space-xl lg:py-28"
+      >
         <div className="max-w-7xl mx-auto px-margin relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
             <div className="lg:col-span-7 flex flex-col gap-space-md">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 telemetry-label">
-                <span className="text-primary">O projekte · Arnutovce</span>
-                <span className="text-on-surface-variant" aria-hidden="true">
+                <span className="text-[#f5cd58]">O projekte · Arnutovce</span>
+                <span className="text-[#cbd5e1]" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-on-surface-variant telemetry-value">
+                <span className="text-[#cbd5e1] telemetry-value">
                   48°57′N 20°30′E
                 </span>
               </div>
-              <h1 className="font-display-lg text-display-lg text-on-surface astro-heading-shadow">
-                Veľké meno. <span className="text-primary italic">Úprimne malá výbava.</span>
+              <h1 className="font-display-lg text-display-lg text-[#f8fafc] astro-heading-shadow">
+                Veľké meno. <span className="text-[#f5cd58] italic">Úprimne malá výbava.</span>
               </h1>
-              <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl astro-prose">
-                <strong className="text-on-surface font-semibold">
+              <p className="font-body-lg text-body-lg text-[#cbd5e1] max-w-2xl astro-prose">
+                <strong className="text-[#f8fafc] font-semibold">
                   Observatórium Orion je fiktívne observatórium
                 </strong>{' '}
                 a amatérsky projekt, nie vedecká inštitúcia. Nemáme kupolu ani tím vedcov. Celú
@@ -41,14 +49,14 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('kontakt')}
-                  className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-md cursor-pointer"
+                  className="bg-[#d4af37] text-[#050814] hover:bg-[#f5cd58] font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-md cursor-pointer"
                 >
                   Kontaktovať pozorovateľňu
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('technika')}
-                  className="bg-surface-container text-on-surface hover:bg-surface-container-high font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
+                  className="bg-[#0f1733]/85 text-[#f8fafc] border border-white/20 hover:bg-[#19244a] font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
                 >
                   Pozrieť našu techniku
                 </button>
@@ -61,24 +69,26 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
               transition={{ duration: 0.4, delay: 0.12, ease: OPTIC_EASE }}
               className="lg:col-span-5 relative"
             >
-              <div className="relative rounded-xl overflow-hidden shadow-xl bg-surface-container border border-outline-variant/20">
+              <div className="relative rounded-xl overflow-hidden shadow-xl bg-surface-container border border-white/15">
                 <SmartImage
                   src={IMAGES.aboutTelescope}
                   alt="Ďalekohľad Bresser Spica 130/650 EQ3 na dvore v Arnutovciach"
                   fallbackTitle="Bresser Spica 130/650 EQ3"
                   className="w-full h-96 object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between gap-space-md">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050814]/92 via-transparent to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-6 sm:pb-12 flex items-end justify-between gap-space-md">
                   <div className="flex flex-col gap-1">
-                    <span className="telemetry-label text-primary">
+                    <span className="telemetry-label text-[#f5cd58]">
                       Naše jediné vybavenie
                     </span>
-                    <span className="font-title-lg text-title-lg text-starlight-white">
+                    <span className="font-title-lg text-title-lg text-[#f8fafc]">
                       Bresser Spica 130/650 EQ3
                     </span>
                   </div>
-                  <span className="material-symbols-outlined text-primary">telescope</span>
+                  <span className="material-symbols-outlined text-[#f5cd58]" aria-hidden="true">
+                    center_focus_strong
+                  </span>
                 </div>
               </div>
 
@@ -87,16 +97,16 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.36, delay: 0.24, ease: OPTIC_EASE }}
-                className="hidden sm:flex -mt-12 -ml-6 relative z-20 bg-surface-container-high/95 backdrop-blur-xl p-5 rounded-xl shadow-xl border border-outline-variant/25 max-w-xs items-center gap-space-md"
+                className="hidden sm:flex -mt-8 -ml-6 relative z-20 bg-[#0b132b]/95 backdrop-blur-xl p-5 rounded-xl shadow-xl border border-white/15 max-w-xs items-center gap-space-md"
               >
-                <div className="w-12 h-12 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined">nights_stay</span>
+                <div className="w-12 h-12 rounded-lg bg-[#d4af37]/20 text-[#f5cd58] flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined" aria-hidden="true">nights_stay</span>
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-headline-sm text-headline-sm text-on-surface">
+                  <span className="font-headline-sm text-headline-sm text-[#f8fafc]">
                     1 ďalekohľad
                   </span>
-                  <span className="font-body-md text-body-md text-on-surface-variant truncate">
+                  <span className="font-body-md text-body-md text-[#cbd5e1] truncate">
                     ToupSky · Artcraft · EQ3
                   </span>
                 </div>
@@ -104,14 +114,21 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
             </motion.div>
           </div>
         </div>
-      </section>
+      </OrionParallaxSection>
 
       {/* 2. Vznik projektu & M42 */}
-      <section className="w-full bg-surface-container-low py-space-xl border-y border-outline-variant/15">
+      <OrionParallaxSection
+        bgImage={IMAGES.orionHubble}
+        bgAlt="Veľká hmlovina v Orióne M42 (ESA/Hubble)"
+        photoCaption="M42 · Veľká hmlovina v Orióne · ESA/Hubble"
+        speed={0.18}
+        overlayClassName="bg-gradient-to-b from-[#050814]/84 via-[#050814]/72 to-[#050814]/86"
+        className="w-full py-space-xl border-y border-outline-variant/20"
+      >
         <Reveal className="max-w-7xl mx-auto px-margin">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
             <div className="lg:col-span-5 relative flex flex-col gap-4">
-              <div className="rounded-xl overflow-hidden shadow-xl bg-surface-container border border-outline-variant/20">
+              <div className="rounded-xl overflow-hidden shadow-xl bg-surface-container border border-white/15">
                 <SmartImage
                   src={IMAGES.aboutMilkyWay}
                   alt="Nočná obloha nad Arnutovcami na okraji Hornádskej kotliny"
@@ -119,12 +136,12 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
                   className="w-full h-[420px] object-cover"
                 />
               </div>
-              <div className="flex items-center justify-between text-on-surface-variant telemetry-label">
+              <div className="flex items-center justify-between text-[#cbd5e1] telemetry-label">
                 <span>Arnutovce · Hornádska kotlina</span>
-                <span className="telemetry-value text-electric">Bortle Class 4</span>
+                <span className="telemetry-value text-[#38bdf8]">Bortle Class 4</span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-surface-container p-4 rounded-xl border border-outline-variant/20">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-surface-container/95 backdrop-blur-sm p-4 rounded-xl border border-white/10">
                 <div className="flex flex-col gap-1">
                   <span className="telemetry-label text-on-surface-variant">Priemer</span>
                   <span className="text-lg font-semibold text-primary telemetry-value">
@@ -154,15 +171,15 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
 
             <div className="lg:col-span-7 flex flex-col gap-6">
               <div className="flex flex-col gap-3">
-                <span className="telemetry-label text-primary">
+                <span className="telemetry-label text-[#f5cd58]">
                   01 · Vznik projektu · M42 v Orióne
                 </span>
-                <h2 className="font-headline-lg text-headline-lg text-on-surface astro-heading-shadow">
+                <h2 className="font-headline-lg text-headline-lg text-[#f8fafc] astro-heading-shadow">
                   Keď jeden pohľad cez 20 mm okulár rozhodol o všetkom
                 </h2>
               </div>
 
-              <div className="flex flex-col gap-5 text-on-surface-variant font-body-lg text-body-lg astro-prose">
+              <div className="flex flex-col gap-5 text-[#cbd5e1] font-body-lg text-body-lg astro-prose">
                 <p>
                   Keď som cez jeho 20 mm okulár prvýkrát naživo uvidel jadro Veľkej hmloviny v Orióne
                   (M42), bolo o názve rozhodnuté. Spojil som svoje najobľúbenejšie zimné súhvezdie s
@@ -173,12 +190,12 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
                   Úprimne na rovinu: Observatórium Orion je fiktívny astronomický projekt. Na našom
                   dvore zatiaľ nestojí žiadna obrovská biela budova s otočnou kupolou. Naším hlavným
                   prístrojom je prenosný ďalekohľad{' '}
-                  <strong className="text-on-surface font-semibold">
+                  <strong className="text-[#f8fafc] font-semibold">
                     Bresser Spica 130/650 EQ3
                   </strong>
                   . Pri práci s obrazom používame kameru{' '}
-                  <strong className="text-on-surface font-semibold">ToupSky</strong> a softvér{' '}
-                  <strong className="text-on-surface font-semibold">Artcraft</strong>. Ľudia sa
+                  <strong className="text-[#f8fafc] font-semibold">ToupSky</strong> a softvér{' '}
+                  <strong className="text-[#f8fafc] font-semibold">Artcraft</strong>. Ľudia sa
                   najprv pobavia, keď namiesto kupoly uvidia statív na dvore, no vo chvíli, keď sa
                   pozrú do okuláru, na chýbajúcu kupolu okamžite zabudnú.
                 </p>
@@ -186,7 +203,7 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
             </div>
           </div>
         </Reveal>
-      </section>
+      </OrionParallaxSection>
 
       {/* 3. Vesmírna detektívka pod mrazivou spišskou oblohou */}
       <Reveal className="w-full py-space-xl">
@@ -372,67 +389,76 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
       </Reveal>
 
       {/* 6. CTA Section */}
-      <Reveal className="w-full pb-space-xl">
-        <div className="max-w-7xl mx-auto px-margin">
-          <div className="relative rounded-xl overflow-hidden bg-surface-container-high shadow-xl p-8 lg:p-14 border border-outline-variant/20">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
-              className="absolute right-6 top-6 opacity-20 text-primary pointer-events-none hidden md:block"
-            >
-              <svg
-                fill="none"
-                height="160"
-                viewBox="0 0 160 160"
-                width="160"
-                xmlns="http://www.w3.org/2000/svg"
+      <OrionParallaxSection
+        bgImage={IMAGES.milkyWayEso}
+        bgAlt="Panoráma Mliečnej cesty nad observatóriom ESO"
+        photoCaption="Mliečna cesta · ESO"
+        speed={0.16}
+        overlayClassName="bg-gradient-to-b from-[#050814]/82 via-[#050814]/66 to-[#050814]/86"
+        className="w-full py-space-xl border-t border-outline-variant/15"
+      >
+        <Reveal className="w-full">
+          <div className="max-w-7xl mx-auto px-margin">
+            <div className="relative rounded-xl overflow-hidden bg-[#0a1126]/78 backdrop-blur-md shadow-xl p-8 lg:p-14 border border-white/15">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
+                className="absolute right-6 top-6 opacity-25 text-[#f5cd58] pointer-events-none hidden md:block"
               >
-                <circle
-                  cx="80"
-                  cy="80"
-                  r="70"
-                  stroke="currentColor"
-                  strokeDasharray="4 4"
-                  strokeWidth="1"
-                />
-                <circle cx="80" cy="80" r="42" stroke="currentColor" strokeWidth="1" />
-                <circle cx="80" cy="38" fill="currentColor" r="3" />
-                <circle cx="115" cy="95" fill="currentColor" r="2.5" />
-                <circle cx="52" cy="108" fill="currentColor" r="2" />
-              </svg>
-            </motion.div>
+                <svg
+                  fill="none"
+                  height="160"
+                  viewBox="0 0 160 160"
+                  width="160"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="70"
+                    stroke="currentColor"
+                    strokeDasharray="4 4"
+                    strokeWidth="1"
+                  />
+                  <circle cx="80" cy="80" r="42" stroke="currentColor" strokeWidth="1" />
+                  <circle cx="80" cy="38" fill="currentColor" r="3" />
+                  <circle cx="115" cy="95" fill="currentColor" r="2.5" />
+                  <circle cx="52" cy="108" fill="currentColor" r="2" />
+                </svg>
+              </motion.div>
 
-            <div className="relative z-10 max-w-2xl flex flex-col gap-space-md">
-              <span className="telemetry-label text-primary">
-                Bezbariérový dvor · Arnutovce
-              </span>
-              <h2 className="font-headline-lg text-headline-lg text-on-surface astro-heading-shadow">
-                Príďte sa pozrieť na vlastné oči.
-              </h2>
-              <p className="font-body-lg text-body-lg text-on-surface-variant astro-prose">
-                Vyberte si denné pozorovanie Slnka, večerný program pre najviac šesť návštevníkov
-                alebo súkromné pozorovanie pre dvoch priamo v Arnutovciach.
-              </p>
-              <div className="flex flex-wrap items-center gap-space-md pt-space-sm">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('kontakt')}
-                  className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-md cursor-pointer"
-                >
-                  Kontaktovať nás
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('program')}
-                  className="bg-surface-container text-on-surface hover:bg-surface-bright font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
-                >
-                  Pozrieť program
-                </button>
+              <div className="relative z-10 max-w-2xl flex flex-col gap-space-md">
+                <span className="telemetry-label text-[#f5cd58]">
+                  Bezbariérový dvor · Arnutovce
+                </span>
+                <h2 className="font-headline-lg text-headline-lg text-[#f8fafc] astro-heading-shadow">
+                  Príďte sa pozrieť na vlastné oči.
+                </h2>
+                <p className="font-body-lg text-body-lg text-[#cbd5e1] astro-prose">
+                  Vyberte si denné pozorovanie Slnka, večerný program pre najviac šesť návštevníkov
+                  alebo súkromné pozorovanie pre dvoch priamo v Arnutovciach.
+                </p>
+                <div className="flex flex-wrap items-center gap-space-md pt-space-sm">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('kontakt')}
+                    className="bg-[#d4af37] text-[#050814] hover:bg-[#f5cd58] font-title-md text-title-md px-6 py-3 rounded-lg transition-colors shadow-md cursor-pointer"
+                  >
+                    Kontaktovať nás
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('program')}
+                    className="bg-[#0f1733]/85 text-[#f8fafc] border border-white/20 hover:bg-[#19244a] font-title-md text-title-md px-6 py-3 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Pozrieť program
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      </OrionParallaxSection>
     </div>
   );
 }

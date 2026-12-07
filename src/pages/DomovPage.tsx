@@ -4,6 +4,8 @@ import { CALENDAR_EVENTS, IMAGES, PROGRAMS_LIST, WeatherState } from '../data/ob
 import { NavigateFn } from '../types/navigation';
 import { SmartImage } from '../components/SmartImage';
 import { OPTIC_EASE, Reveal, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
+import { OrionParallaxHero } from '../components/OrionParallaxHero';
+import { OrionParallaxSection } from '../components/OrionParallaxSection';
 import { computeAstronomicalSnapshot } from '../utils/astronomy';
 import {
   isValidEmailAddress,
@@ -63,110 +65,61 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
 
   return (
     <div className="flex flex-col w-full">
-      {/* 1. Full-bleed Atmospheric Hero Section */}
-      <section className="relative w-full -mt-16 min-h-[680px] lg:min-h-[760px] flex items-end overflow-hidden bg-surface-container-lowest border-b border-outline-variant/15">
-        <motion.div
-          initial={{ scale: 1.08, opacity: 0.55 }}
-          animate={{ scale: 1.02, opacity: 0.78 }}
-          transition={{ duration: 1.4, ease: OPTIC_EASE }}
-          className="absolute inset-0"
-        >
-          <SmartImage
-            src={IMAGES.heroOrionM42}
-            alt="M42 Veľká hmlovina v Orióne"
-            fallbackTitle="M42 · Veľká hmlovina v Orióne"
-            className="w-full h-full object-cover object-center"
-          />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-surface/25" />
-        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-surface/55" />
-
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-margin pt-36 pb-24 lg:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-gutter items-end">
-          <div className="lg:col-span-8 flex flex-col gap-space-md">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, ease: OPTIC_EASE }}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-wider uppercase"
-            >
-              <span className="text-primary font-medium">ARNUTOVCE · SPIŠ · SLOVENSKÝ RAJ</span>
-              <span className="text-outline-variant">/</span>
-              <span className="text-electric tabular-nums">48.99° N · 20.53° E · BORTLE 4</span>
-            </motion.div>
-            <motion.h1
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.06, ease: OPTIC_EASE }}
-              className="font-display-lg text-display-lg text-on-surface max-w-3xl"
-            >
-              Orion – keď sa pohľad na oblohu mení na objavovanie.
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, delay: 0.12, ease: OPTIC_EASE }}
-              className="font-body-lg text-body-lg text-on-surface-variant max-w-xl"
-            >
-              Malý dvor na Spiši. Jeden ďalekohľad Bresser Spica 130/650 EQ3. A obloha, ktorá nikdy
-              neprestane prekvapovať.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.18, ease: OPTIC_EASE }}
-              className="flex flex-wrap items-center gap-3 pt-space-sm"
-            >
-              <motion.button
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.16, ease: OPTIC_EASE }}
-                onClick={() => onNavigate('aktualne-na-oblohe')}
-                className="group inline-flex items-center gap-space-sm bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-5 py-3 rounded-lg transition-colors shadow-lg cursor-pointer whitespace-nowrap"
-              >
-                <span>Aktuálne na oblohe</span>
-                <span className="material-symbols-outlined text-[20px] group-hover:translate-x-0.5 transition-transform">
-                  arrow_forward
-                </span>
-              </motion.button>
-              <motion.button
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.16, ease: OPTIC_EASE }}
-                onClick={() => onNavigate('pozorovanie-astrofotografia')}
-                className="inline-flex items-center gap-space-sm bg-surface-container/90 backdrop-blur-md border border-electric/35 text-on-surface hover:border-electric hover:text-electric font-title-md text-title-md px-5 py-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <span className="material-symbols-outlined text-electric text-[19px]">
-                  explore
-                </span>
-                <span>Pozorovanie a astrofoto</span>
-              </motion.button>
-              <motion.button
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.16, ease: OPTIC_EASE }}
-                onClick={() => onNavigate('encyklopedia')}
-                className="inline-flex items-center gap-space-sm bg-surface-container/85 backdrop-blur-md border border-outline-variant/25 text-on-surface hover:bg-surface-container-high hover:border-primary/40 font-title-md text-title-md px-5 py-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <span>Vesmírna encyklopédia</span>
-              </motion.button>
-            </motion.div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.45, delay: 0.25 }}
-            className="lg:col-span-4 flex lg:justify-end items-end"
+      {/* 1. Full-bleed Atmospheric Hero Section with Parallax & Background Zoom */}
+      <OrionParallaxHero
+        title="Orion – keď sa pohľad na oblohu mení na objavovanie."
+        subtitle="ARNUTOVCE · SPIŠ · SLOVENSKÝ RAJ"
+        description="Malý dvor na Spiši. Jeden ďalekohľad Bresser Spica 130/650 EQ3. A obloha, ktorá nikdy neprestane prekvapovať."
+        bgImage={IMAGES.heroOrionM42}
+        bgAlt="Veľká hmlovina v Orióne M42 zachytená Hubblovým vesmírnym teleskopom"
+        photoCaption="M42 · Veľká hmlovina v Orióne · ESA/Hubble & NASA"
+        heightClass="min-h-[600px] lg:min-h-[680px]"
+        align="left"
+        badgeText="48.99° N · 20.53° E · BORTLE 4"
+        badgeIcon="explore"
+      >
+        <div className="flex flex-wrap items-center gap-3 pt-space-sm">
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.16, ease: OPTIC_EASE }}
+            onClick={() => onNavigate('aktualne-na-oblohe')}
+            className="group inline-flex items-center gap-space-sm bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-5 py-3 rounded-lg transition-colors shadow-lg cursor-pointer whitespace-nowrap"
           >
-            <p className="font-mono text-[11px] tracking-wider text-on-surface-variant/85 uppercase text-left lg:text-right max-w-xs leading-relaxed">
-              M42 · VEĽKÁ HMLOVINA V ORIÓNE / ILUSTRAČNÁ SNÍMKA, NIE Z ARNUTOVIEC
-            </p>
-          </motion.div>
+            <span>Aktuálne na oblohe</span>
+            <span className="material-symbols-outlined text-[20px] group-hover:translate-x-0.5 transition-transform">
+              arrow_forward
+            </span>
+          </motion.button>
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.16, ease: OPTIC_EASE }}
+            onClick={() => onNavigate('pozorovanie-astrofotografia')}
+            className="inline-flex items-center gap-space-sm bg-[#0f1733]/90 backdrop-blur-md border border-[#38bdf8]/45 text-[#f8fafc] hover:border-[#38bdf8] hover:text-[#38bdf8] font-title-md text-title-md px-5 py-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <span className="material-symbols-outlined text-[#38bdf8] text-[19px]">
+              visibility
+            </span>
+            <span>Pozorovanie a astrofotografia</span>
+          </motion.button>
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.16, ease: OPTIC_EASE }}
+            onClick={() => onNavigate('encyklopedia')}
+            className="inline-flex items-center gap-space-sm bg-[#0f1733]/85 backdrop-blur-md border border-[#d4af37]/40 text-[#f8fafc] hover:border-[#f5cd58] hover:text-[#f5cd58] font-title-md text-title-md px-5 py-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <span className="material-symbols-outlined text-[#f5cd58] text-[19px]">
+              menu_book
+            </span>
+            <span>Vesmírna encyklopédia</span>
+          </motion.button>
         </div>
-      </section>
+      </OrionParallaxHero>
 
       {/* 2. Live Weather & Observing Conditions Dashboard Card */}
       <Reveal y={16} delay={0.05} className="relative z-20 w-full max-w-7xl mx-auto px-margin -mt-10">
@@ -775,14 +728,21 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
         </div>
       </Reveal>
 
-      {/* 4. Program Cards: Zdvihnite zrak. My pripravíme ďalekohľad. */}
-      <section className="w-full bg-surface-container-low/80 border-y border-outline-variant/25 py-20">
+      {/* 4. Program Cards with Pillars of Creation Parallax Backdrop */}
+      <OrionParallaxSection
+        bgImage={IMAGES.jwstPillars}
+        bgAlt="Stĺpy stvorenia v Orlej hmlovine M16 zachytené teleskopom Jamesa Webba"
+        photoCaption="M16 · Stĺpy stvorenia · NASA, ESA, CSA, STScI (JWST)"
+        speed={0.24}
+        overlayClassName="bg-gradient-to-b from-[#050814]/80 via-[#050814]/62 to-[#050814]/84"
+        className="border-y border-outline-variant/25 py-20"
+      >
         <div className="max-w-7xl mx-auto px-margin">
           <Reveal className="flex flex-col gap-space-xs pb-12 max-w-2xl">
-            <span className="font-mono text-xs tracking-wider text-electric uppercase">
+            <span className="font-mono text-xs tracking-wider text-[#38bdf8] uppercase">
               POZOROVACIE PROGRAMY
             </span>
-            <h2 className="font-headline-lg text-headline-lg text-on-surface">
+            <h2 className="font-headline-lg text-headline-lg text-[#f8fafc] astro-heading-shadow">
               Zdvihnite zrak. My pripravíme ďalekohľad.
             </h2>
           </Reveal>
@@ -793,7 +753,7 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
                 <motion.div
                   whileHover={{ y: -3 }}
                   transition={{ duration: 0.18, ease: OPTIC_EASE }}
-                  className="h-full bg-surface-container border border-outline-variant/15 hover:border-primary/40 rounded-xl p-8 flex flex-col justify-between gap-space-lg shadow-sm hover:bg-surface-container-high transition-colors"
+                  className="h-full bg-surface-container/92 backdrop-blur-md border border-outline-variant/25 hover:border-primary/50 rounded-xl p-8 flex flex-col justify-between gap-space-lg shadow-lg hover:bg-surface-container-high transition-colors"
                 >
                   <div className="flex flex-col gap-space-md">
                     <span className="font-mono text-xs tracking-wider text-primary uppercase">
@@ -821,7 +781,7 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
             ))}
           </StaggerGrid>
         </div>
-      </section>
+      </OrionParallaxSection>
 
       {/* 5. Story Section: Veľké meno. Úprimne malá výbava. */}
       <Reveal className="w-full max-w-7xl mx-auto px-margin py-24">
@@ -868,86 +828,95 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
         </div>
       </Reveal>
 
-      {/* 6. Newsletter Signup: Dobré správy z nočnej oblohy. */}
-      <Reveal className="w-full max-w-7xl mx-auto px-margin pb-24">
-        <div className="bg-surface-container border border-outline-variant/20 rounded-xl p-8 lg:p-12 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
-          <div className="lg:col-span-6 flex flex-col gap-space-sm">
-            <span className="font-mono text-xs tracking-wider text-electric uppercase">
-              NEWSLETTER · SPIŠSKÁ OBLOHA
-            </span>
-            <h2 className="font-headline-md text-headline-md text-on-surface">
-              Dobré správy z nočnej oblohy.
-            </h2>
-            <p className="font-body-md text-body-md text-on-surface-variant">
-              Astronomický newsletter: úkazy, nové termíny a malé objavy zo Spiša.
-            </p>
-          </div>
-
-          <form onSubmit={handleNewsletterSubmit} noValidate className="lg:col-span-6 flex flex-col gap-space-md">
-            <div className="flex flex-col sm:flex-row gap-space-sm">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Váš e-mail"
-                required
-                className="flex-1 bg-surface-container-lowest border border-outline-variant/25 text-on-surface placeholder:text-on-surface-variant/60 px-4 py-3 rounded-lg font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50"
-              />
-              <motion.button
-                type="submit"
-                disabled={submittingNewsletter}
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.15, ease: OPTIC_EASE }}
-                className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container disabled:opacity-60 font-title-md text-title-md px-6 py-3 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {submittingNewsletter ? 'Odosielam...' : 'Odoberať'}
-              </motion.button>
+      {/* 6. Newsletter Signup with Andromeda Galaxy Parallax Backdrop */}
+      <OrionParallaxSection
+        bgImage={IMAGES.andromedaHubble}
+        bgAlt="Galaxia Andromeda M31 zachytená Hubblovým vesmírnym teleskopom"
+        photoCaption="M31 · Galaxia Andromeda · ESA/Hubble & NASA"
+        speed={0.2}
+        overlayClassName="bg-gradient-to-b from-[#050814]/82 via-[#050814]/68 to-[#050814]/86"
+        className="py-20 border-t border-outline-variant/20"
+      >
+        <Reveal className="w-full max-w-7xl mx-auto px-margin">
+          <div className="bg-surface-container/92 backdrop-blur-xl border border-outline-variant/25 rounded-xl p-8 lg:p-12 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
+            <div className="lg:col-span-6 flex flex-col gap-space-sm">
+              <span className="font-mono text-xs tracking-wider text-electric uppercase">
+                NEWSLETTER · SPIŠSKÁ OBLOHA
+              </span>
+              <h2 className="font-headline-md text-headline-md text-on-surface">
+                Dobré správy z nočnej oblohy.
+              </h2>
+              <p className="font-body-md text-body-md text-on-surface-variant">
+                Astronomický newsletter: úkazy, nové termíny a malé objavy zo Spiša.
+              </p>
             </div>
 
-            <label className="flex items-start gap-space-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-                required
-                className="mt-1 w-4 h-4 accent-primary rounded cursor-pointer"
-              />
-              <span className="font-body-md text-body-md text-on-surface-variant">
-                Súhlasím so zasielaním astronomického newslettera. Odber môžem zrušiť e-mailom.
-              </span>
-            </label>
-
-            <AnimatePresence>
-              {newsletterFeedback && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.2, ease: OPTIC_EASE }}
-                  className="flex flex-col gap-1"
+            <form onSubmit={handleNewsletterSubmit} noValidate className="lg:col-span-6 flex flex-col gap-space-md">
+              <div className="flex flex-col sm:flex-row gap-space-sm">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Váš e-mail"
+                  required
+                  className="flex-1 bg-surface-container-lowest border border-outline-variant/25 text-on-surface placeholder:text-on-surface-variant/60 px-4 py-3 rounded-lg font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                />
+                <motion.button
+                  type="submit"
+                  disabled={submittingNewsletter}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ duration: 0.15, ease: OPTIC_EASE }}
+                  className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container disabled:opacity-60 font-title-md text-title-md px-6 py-3 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <p
-                    className={`font-label-md text-label-md ${
-                      newsletterFeedback.isError ? 'text-error' : 'text-primary'
-                    }`}
+                  {submittingNewsletter ? 'Odosielam...' : 'Odoberať'}
+                </motion.button>
+              </div>
+
+              <label className="flex items-start gap-space-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                  required
+                  className="mt-1 w-4 h-4 accent-primary rounded cursor-pointer"
+                />
+                <span className="font-body-md text-body-md text-on-surface-variant">
+                  Súhlasím so zasielaním astronomického newslettera. Odber môžem zrušiť e-mailom.
+                </span>
+              </label>
+
+              <AnimatePresence>
+                {newsletterFeedback && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2, ease: OPTIC_EASE }}
+                    className="flex flex-col gap-1"
                   >
-                    {newsletterFeedback.message}
-                  </p>
-                  {newsletterFeedback.mailtoUrl && (
-                    <a
-                      href={newsletterFeedback.mailtoUrl}
-                      className="text-xs text-primary hover:underline self-start"
+                    <p
+                      className={`font-label-md text-label-md ${
+                        newsletterFeedback.isError ? 'text-error' : 'text-primary'
+                      }`}
                     >
-                      Odoslať aj priamo e-mailom
-                    </a>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </form>
-        </div>
-      </Reveal>
+                      {newsletterFeedback.message}
+                    </p>
+                    {newsletterFeedback.mailtoUrl && (
+                      <a
+                        href={newsletterFeedback.mailtoUrl}
+                        className="text-xs text-primary hover:underline self-start"
+                      >
+                        Odoslať aj priamo e-mailom
+                      </a>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </form>
+          </div>
+        </Reveal>
+      </OrionParallaxSection>
     </div>
   );
 }

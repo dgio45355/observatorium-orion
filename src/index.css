@@ -85,6 +85,24 @@
     color: #f1f5f9;
     scroll-behavior: smooth;
     color-scheme: dark;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+
+  html.light {
+    color-scheme: light;
+    background-color: #f8fafc;
+    color: #0f172a;
+    --color-surface: #f8fafc;
+    --color-on-surface: #0f172a;
+    --color-surface-container: #f1f5f9;
+    --color-surface-container-low: #e2e8f0;
+    --color-surface-container-high: #cbd5e1;
+    --color-surface-container-highest: #94a3b8;
+    --color-surface-container-lowest: #ffffff;
+    --color-on-surface-variant: #475569;
+    --color-outline-variant: #cbd5e1;
+    --color-background: #f8fafc;
+    --color-on-background: #0f172a;
   }
 
   body {
@@ -92,6 +110,14 @@
     background-image:
       radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.055), transparent 60%),
       radial-gradient(ellipse 60% 40% at 85% 15%, rgba(212, 175, 55, 0.055), transparent 55%);
+  }
+
+  html.light body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 85% 15%, rgba(212, 175, 55, 0.08), transparent 55%);
   }
 
   *:focus-visible {

@@ -4,6 +4,8 @@ import { IMAGES } from '../data/observatoryData';
 import { NavigateFn } from '../types/navigation';
 import { SmartImage } from '../components/SmartImage';
 import { OPTIC_EASE, Reveal, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
+import { OrionParallaxHero } from '../components/OrionParallaxHero';
+import { OrionParallaxSection } from '../components/OrionParallaxSection';
 
 interface TechnikaPageProps {
   onNavigate: NavigateFn;
@@ -43,54 +45,40 @@ export function TechnikaPage({ onNavigate }: TechnikaPageProps) {
   return (
     <div className="flex flex-col w-full">
       {/* Hero */}
-      <section className="relative py-16 lg:py-24 overflow-hidden">
-        <SmartImage
-          src={IMAGES.techHero}
-          alt="Newtonov reflektor na paralaktickej montáži EQ3 pod hviezdnou oblohou v Arnutovciach"
-          fallbackTitle="Technika a optika · Arnutovce"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-surface/75 via-surface/85 to-surface" />
-
-        <div className="relative max-w-7xl mx-auto px-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter items-end">
-          <div className="lg:col-span-8 flex flex-col gap-space-md">
-            <span className="font-label-sm text-label-sm text-primary uppercase">
-              Technika a optika · Arnutovce
-            </span>
-            <h1 className="font-display-lg text-display-lg text-on-surface">
-              Jeden ďalekohľad, nekonečno otázok.
-            </h1>
-            <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
-              Nemáme otočnú kupolu ani miliónové granty. Celú našu výbavu tvorí poctivý amatérsky
-              reflektor na dvore pod spišskou oblohou. Pozrite sa, čím sa pozeráme do vesmíru.
-            </p>
-          </div>
-
+      <OrionParallaxHero
+        align="left"
+        bgImage={IMAGES.techHero}
+        bgAlt="Skutočný astronomický teleskop pod hviezdnou oblohou na observatóriu La Silla (ESO)"
+        photoCaption="Observatórium La Silla · ESO"
+        subtitle="Technika a optika · Arnutovce"
+        title="Jeden ďalekohľad, nekonečno otázok."
+        description="Nemáme otočnú kupolu ani miliónové granty. Celú našu výbavu tvorí poctivý amatérsky reflektor na dvore pod spišskou oblohou. Pozrite sa, čím sa pozeráme do vesmíru."
+        heightClass="min-h-[430px] sm:min-h-[490px]"
+        rightSlot={
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.36, delay: 0.12, ease: OPTIC_EASE }}
-            className="lg:col-span-4"
           >
-            <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl p-6 shadow-xl flex items-center justify-between gap-space-md">
+            <div className="bg-[#0b132b]/92 backdrop-blur-xl rounded-xl p-6 shadow-xl border border-white/15 flex items-center justify-between gap-space-md">
               <div className="flex flex-col">
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                <span className="font-label-sm text-label-sm text-[#cbd5e1] uppercase">
                   Hlavný prístroj
                 </span>
-                <span className="font-title-lg text-title-lg text-on-surface">
+                <span className="font-title-lg text-title-lg text-[#f8fafc]">
                   Bresser Spica 130/650
                 </span>
-                <span className="font-body-md text-body-md text-primary">
+                <span className="font-body-md text-body-md text-[#f5cd58]">
                   f/5 · EQ3 paralaktika
                 </span>
               </div>
-              <span className="material-symbols-outlined text-primary text-4xl">
+              <span className="material-symbols-outlined text-[#f5cd58] text-4xl" aria-hidden="true">
                 center_focus_strong
               </span>
             </div>
           </motion.div>
-        </div>
-      </section>
+        }
+      />
 
       {/* Main Reflector */}
       <Reveal className="max-w-7xl mx-auto px-margin py-space-xl w-full">
@@ -376,102 +364,110 @@ export function TechnikaPage({ onNavigate }: TechnikaPageProps) {
       </Reveal>
 
       {/* Accessories & Filters */}
-      <section className="max-w-7xl mx-auto px-margin pb-space-xl w-full flex flex-col gap-space-lg">
-        <div className="flex flex-col gap-space-xs">
-          <span className="font-label-sm text-label-sm text-primary uppercase">
-            Príslušenstvo a filtre
-          </span>
-          <h2 className="font-headline-lg text-headline-lg text-on-surface">
-            Malé detaily, ktoré tvoria obraz
-          </h2>
+      <OrionParallaxSection
+        bgImage={IMAGES.telescopeAlmaEso}
+        bgAlt="Astronomické teleskopy pod nočnou oblohou južného kríža (ESO)"
+        photoCaption="Teleskopy pod nočnou oblohou · ESO"
+        speed={0.2}
+        className="py-space-xl mb-space-xl border-y border-outline-variant/20"
+      >
+        <div className="max-w-7xl mx-auto px-margin w-full flex flex-col gap-space-lg">
+          <div className="flex flex-col gap-space-xs">
+            <span className="font-label-sm text-label-sm text-[#f5cd58] uppercase">
+              Príslušenstvo a filtre
+            </span>
+            <h2 className="font-headline-lg text-headline-lg text-[#f8fafc] astro-heading-shadow">
+              Malé detaily, ktoré tvoria obraz
+            </h2>
+          </div>
+
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+            <StaggerItem>
+              <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="h-full bg-surface-container/95 backdrop-blur-md rounded-xl overflow-hidden shadow-md border border-white/10 flex flex-col">
+              <SmartImage
+                src={IMAGES.techEyepieces}
+                alt="Sada okulárov 20 mm, 10 mm a 4 mm"
+                fallbackTitle="Okuláre (20 mm, 10 mm, 4 mm)"
+                className="w-full h-48 object-cover"
+              />
+              <div className="p-6 flex flex-col gap-space-sm flex-1">
+                <span className="font-label-sm text-label-sm text-primary uppercase">Optika</span>
+                <h3 className="font-headline-sm text-headline-sm text-on-surface">
+                  Okuláre (20 mm, 10 mm, 4 mm)
+                </h3>
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                  Sada okulárov nám umožňuje plynule prechádzať od širokouhlého pohľadu na
+                  hviezdokopy (32,5×) cez detailnejší Mesiac (65×) až po planéty (162,5×).
+                </p>
+              </div>
+            </motion.div>
+            </StaggerItem>
+
+            <StaggerItem>
+              <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="h-full bg-surface-container/95 backdrop-blur-md rounded-xl overflow-hidden shadow-md border border-white/10 flex flex-col">
+              <SmartImage
+                src={IMAGES.techEyepieces}
+                alt="3× Barlow šošovka pre Bresser Spica 130/650"
+                fallbackTitle="3× Barlow šošovka"
+                className="w-full h-48 object-cover"
+              />
+              <div className="p-6 flex flex-col gap-space-sm flex-1">
+                <span className="font-label-sm text-label-sm text-primary uppercase">Optický násobič</span>
+                <h3 className="font-headline-sm text-headline-sm text-on-surface">
+                  3× Barlow šošovka
+                </h3>
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                  Strojnásobuje ohniskovú vzdialenosť sústavy na 1 950 mm. V kombinácii s 20 mm okulárom
+                  dáva 97,5× a s 10 mm okulárom 195× pre detailné pozorovanie planét a kráterov.
+                </p>
+              </div>
+            </motion.div>
+            </StaggerItem>
+
+            <StaggerItem>
+              <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="h-full bg-surface-container/95 backdrop-blur-md rounded-xl overflow-hidden shadow-md border border-white/10 flex flex-col">
+              <SmartImage
+                src={IMAGES.techSolarFilter}
+                alt="Certifikovaný slnečný filter na prednom otvore tubusu"
+                fallbackTitle="Slnečný filter"
+                className="w-full h-48 object-cover"
+              />
+              <div className="p-6 flex flex-col gap-space-sm flex-1">
+                <span className="font-label-sm text-label-sm text-primary uppercase">
+                  Denné pozorovanie
+                </span>
+                <h3 className="font-headline-sm text-headline-sm text-on-surface">
+                  Slnečný filter pre pozorovanie Slnka
+                </h3>
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                  Špeciálna certifikovaná fólia na prednom otvore tubusu zachytí 99,999 % slnečného
+                  žiarenia. Umožňuje bezpečne pozorovať slnečné škvrny.
+                </p>
+              </div>
+            </motion.div>
+            </StaggerItem>
+
+            <StaggerItem>
+              <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="h-full bg-surface-container/95 backdrop-blur-md rounded-xl overflow-hidden shadow-md border border-white/10 flex flex-col">
+              <SmartImage
+                src={IMAGES.techLedFinder}
+                alt="LED hľadáčik s jemným červeným bodom"
+                fallbackTitle="LED hľadáčik"
+                className="w-full h-48 object-cover"
+              />
+              <div className="p-6 flex flex-col gap-space-sm flex-1">
+                <span className="font-label-sm text-label-sm text-primary uppercase">Navigácia</span>
+                <h3 className="font-headline-sm text-headline-sm text-on-surface">LED hľadáčik</h3>
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                  Zameriavač s jemným červeným bodom, ktorý neoslepuje oko v tme. Pomáha rýchlo a
+                  presne namieriť ďalekohľad na vybraný objekt na oblohe.
+                </p>
+              </div>
+            </motion.div>
+            </StaggerItem>
+          </StaggerGrid>
         </div>
-
-        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
-          <StaggerItem>
-            <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="h-full bg-surface-container rounded-xl overflow-hidden shadow-md flex flex-col">
-            <SmartImage
-              src={IMAGES.techEyepieces}
-              alt="Sada okulárov 20 mm, 10 mm a 4 mm"
-              fallbackTitle="Okuláre (20 mm, 10 mm, 4 mm)"
-              className="w-full h-48 object-cover"
-            />
-            <div className="p-6 flex flex-col gap-space-sm flex-1">
-              <span className="font-label-sm text-label-sm text-primary uppercase">Optika</span>
-              <h3 className="font-headline-sm text-headline-sm text-on-surface">
-                Okuláre (20 mm, 10 mm, 4 mm)
-              </h3>
-              <p className="font-body-md text-body-md text-on-surface-variant">
-                Sada okulárov nám umožňuje plynule prechádzať od širokouhlého pohľadu na
-                hviezdokopy (32,5×) cez detailnejší Mesiac (65×) až po planéty (162,5×).
-              </p>
-            </div>
-          </motion.div>
-          </StaggerItem>
-
-          <StaggerItem>
-            <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="h-full bg-surface-container rounded-xl overflow-hidden shadow-md flex flex-col">
-            <SmartImage
-              src={IMAGES.techEyepieces}
-              alt="3× Barlow šošovka pre Bresser Spica 130/650"
-              fallbackTitle="3× Barlow šošovka"
-              className="w-full h-48 object-cover"
-            />
-            <div className="p-6 flex flex-col gap-space-sm flex-1">
-              <span className="font-label-sm text-label-sm text-primary uppercase">Optický násobič</span>
-              <h3 className="font-headline-sm text-headline-sm text-on-surface">
-                3× Barlow šošovka
-              </h3>
-              <p className="font-body-md text-body-md text-on-surface-variant">
-                Strojnásobuje ohniskovú vzdialenosť sústavy na 1 950 mm. V kombinácii s 20 mm okulárom
-                dáva 97,5× a s 10 mm okulárom 195× pre detailné pozorovanie planét a kráterov.
-              </p>
-            </div>
-          </motion.div>
-          </StaggerItem>
-
-          <StaggerItem>
-            <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="h-full bg-surface-container rounded-xl overflow-hidden shadow-md flex flex-col">
-            <SmartImage
-              src={IMAGES.techSolarFilter}
-              alt="Certifikovaný slnečný filter na prednom otvore tubusu"
-              fallbackTitle="Slnečný filter"
-              className="w-full h-48 object-cover"
-            />
-            <div className="p-6 flex flex-col gap-space-sm flex-1">
-              <span className="font-label-sm text-label-sm text-primary uppercase">
-                Denné pozorovanie
-              </span>
-              <h3 className="font-headline-sm text-headline-sm text-on-surface">
-                Slnečný filter pre pozorovanie Slnka
-              </h3>
-              <p className="font-body-md text-body-md text-on-surface-variant">
-                Špeciálna certifikovaná fólia na prednom otvore tubusu zachytí 99,999 % slnečného
-                žiarenia. Umožňuje bezpečne pozorovať slnečné škvrny.
-              </p>
-            </div>
-          </motion.div>
-          </StaggerItem>
-
-          <StaggerItem>
-            <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="h-full bg-surface-container rounded-xl overflow-hidden shadow-md flex flex-col">
-            <SmartImage
-              src={IMAGES.techLedFinder}
-              alt="LED hľadáčik s jemným červeným bodom"
-              fallbackTitle="LED hľadáčik"
-              className="w-full h-48 object-cover"
-            />
-            <div className="p-6 flex flex-col gap-space-sm flex-1">
-              <span className="font-label-sm text-label-sm text-primary uppercase">Navigácia</span>
-              <h3 className="font-headline-sm text-headline-sm text-on-surface">LED hľadáčik</h3>
-              <p className="font-body-md text-body-md text-on-surface-variant">
-                Zameriavač s jemným červeným bodom, ktorý neoslepuje oko v tme. Pomáha rýchlo a
-                presne namieriť ďalekohľad na vybraný objekt na oblohe.
-              </p>
-            </div>
-          </motion.div>
-          </StaggerItem>
-        </StaggerGrid>
-      </section>
+      </OrionParallaxSection>
 
       {/* Honest Expectations */}
       <section className="max-w-7xl mx-auto px-margin pb-space-xl w-full">

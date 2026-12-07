@@ -149,6 +149,29 @@ export function App() {
   const [lessonId, setLessonId] = useState<number | undefined>(initialRoute.lessonId);
   const [profileUsername, setProfileUsername] = useState<string | undefined>(initialRoute.username);
   const [weather, setWeather] = useState<WeatherState>(DEFAULT_WEATHER);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
+    } else {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  useEffect(() => {
+    const handleToggleEvent = () => {
+      toggleTheme();
+    };
+    window.addEventListener('orion-toggle-theme', handleToggleEvent);
+    return () => window.removeEventListener('orion-toggle-theme', handleToggleEvent);
+  }, [toggleTheme]);
 
   useEffect(() => {
     const label = PAGE_TITLES[currentPage] || 'Observatórium Orion';
@@ -264,10 +287,22 @@ export function App() {
   return (
     <AuthProvider>
       <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body-md relative">
+      <motion.div
+        key={theme}
+        initial={{ opacity: 0.75 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.35, ease: OPTIC_EASE }}
+        className="min-h-screen flex flex-col bg-surface text-on-surface font-body-md relative transition-colors duration-300"
+      >
         <StarfieldBackdrop />
 
-        <Header currentPage={currentPage} onNavigate={handleNavigate} weather={weather} />
+        <Header
+          currentPage={currentPage}
+          onNavigate={handleNavigate}
+          weather={weather}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
 
         <main className="relative z-10 w-full pt-16 bg-transparent flex-1">
           <div
@@ -410,7 +445,7 @@ export function App() {
         <Footer onNavigate={handleNavigate} />
         <FloatingOrionChat weather={weather} onNavigate={handleNavigate} />
         <CookieConsentBanner />
-      </div>
+      </motion.div>
       </MotionConfig>
     </AuthProvider>
   );

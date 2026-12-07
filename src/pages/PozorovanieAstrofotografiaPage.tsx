@@ -15,7 +15,9 @@ import {
   ObservingConditionsSection,
   ObservingSitesMapSection,
 } from '../components/observing/ObservingMapsAndConditions';
-import { WeatherState } from '../data/observatoryData';
+import { WeatherState, IMAGES } from '../data/observatoryData';
+import { OrionParallaxHero } from '../components/OrionParallaxHero';
+import { OrionParallaxSection } from '../components/OrionParallaxSection';
 import { OBSERVING_SITES } from '../data/observingData';
 import { NavigateFn, ObservingSubSection } from '../types/navigation';
 import { ObservingSite } from '../types/observing';
@@ -138,50 +140,47 @@ export function PozorovanieAstrofotografiaPage({
 
   return (
     <div className="flex flex-col w-full bg-surface">
-      {/* Compact Header */}
-      <section className="w-full pt-10 pb-8 bg-surface-container-lowest border-b border-outline-variant/20">
-        <div className="max-w-7xl mx-auto px-margin flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="flex flex-col gap-2.5 max-w-2xl">
-            <span className="telemetry-label text-electric">
-              Observatórium Orion · Arnutovce ({OBSERVING_SITES.length} lokality)
-            </span>
-            <h1 className="font-headline-lg text-headline-lg text-on-surface astro-heading-shadow">
-              {focusedSection === 'prehlad' || showAllAtOnce
-                ? 'Pozorovanie a astrofotografia'
-                : `${activeNav.number} · ${activeNav.label}`}
-            </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant astro-prose">
-              Vyberte si nástroj zo záložiek nižšie – vždy vidíte len jednu prehľadnú časť bez
-              dlhého hľadania.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {focusedSection !== 'prehlad' && !showAllAtOnce && (
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={() => jumpToSection('prehlad')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface telemetry-label cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-base">grid_view</span>
-                <span>Späť na prehľad</span>
-              </motion.button>
-            )}
+      {/* Compact Header with Parallax & Background Zoom */}
+      <OrionParallaxHero
+        title={
+          focusedSection === 'prehlad' || showAllAtOnce
+            ? 'Pozorovanie a astrofotografia'
+            : `${activeNav.number} · ${activeNav.label}`
+        }
+        subtitle="OBSERVATÓRIUM ORION · ARNUTOVCE"
+        description="Vyberte si nástroj zo záložiek nižšie – vždy vidíte len jednu prehľadnú časť bez dlhého hľadania."
+        bgImage={IMAGES.milkyWayVista}
+        bgAlt="Centrálna časť Mliečnej cesty zachytená teleskopom VISTA (ESO)"
+        photoCaption="Jadro Mliečnej cesty · ESO / VISTA"
+        heightClass="min-h-[420px] sm:min-h-[480px]"
+        badgeText={`${OBSERVING_SITES.length} pozorovacie lokality`}
+        badgeIcon="visibility"
+      >
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-space-sm">
+          {focusedSection !== 'prehlad' && !showAllAtOnce && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.97 }}
-              onClick={() => setShowAllAtOnce((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container border border-outline-variant/25 text-on-surface-variant hover:text-electric telemetry-label cursor-pointer"
+              onClick={() => jumpToSection('prehlad')}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0f1733]/90 hover:bg-[#1b274d] text-[#f8fafc] font-title-md text-xs cursor-pointer border border-[#334155] backdrop-blur-md"
             >
-              <span className="material-symbols-outlined text-sm">
-                {showAllAtOnce ? 'tab' : 'view_agenda'}
-              </span>
-              <span>{showAllAtOnce ? 'Prepnúť na záložky' : 'Zobraziť všetko naraz'}</span>
+              <span className="material-symbols-outlined text-base">grid_view</span>
+              <span>Späť na prehľad</span>
             </motion.button>
-          </div>
+          )}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            onClick={() => setShowAllAtOnce((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-title-md text-xs cursor-pointer shadow-lg"
+          >
+            <span className="material-symbols-outlined text-sm">
+              {showAllAtOnce ? 'tab' : 'view_agenda'}
+            </span>
+            <span>{showAllAtOnce ? 'Prepnúť na záložky' : 'Zobraziť všetko naraz'}</span>
+          </motion.button>
         </div>
-      </section>
+      </OrionParallaxHero>
 
       {/* Clean Sticky Tab Bar */}
       <nav
@@ -325,6 +324,46 @@ export function PozorovanieAstrofotografiaPage({
           </motion.div>
         </AnimatePresence>
       </div>
+
+      {/* Night Sky & Milky Way Parallax Observing Callout */}
+      <OrionParallaxSection
+        bgImage={IMAGES.milkyWayEso}
+        bgAlt="Mliečna cesta na tmavej nočnej oblohe (ESO)"
+        photoCaption="Mliečna cesta · Európske južné observatórium (ESO)"
+        speed={0.22}
+        overlayClassName="bg-gradient-to-b from-[#050814]/80 via-[#050814]/60 to-[#050814]/84"
+        className="py-14 border-t border-outline-variant/20"
+      >
+        <div className="max-w-7xl mx-auto px-margin flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="flex flex-col gap-2 max-w-2xl">
+            <span className="font-mono text-xs tracking-wider text-[#f5cd58] uppercase">
+              SPIŠSKÁ TMAVÁ OBLOHA · BORTLE 4
+            </span>
+            <h2 className="font-headline-md text-headline-md text-[#f8fafc] astro-heading-shadow">
+              Pripravení vyraziť pod skutočnú nočnú oblohu?
+            </h2>
+            <p className="font-body-md text-body-md text-[#cbd5e1]">
+              Skontrolujte živú mapu oblohy, oblačnosť nad Arnutovcami a dohodnite si spoločné večerné pozorovanie pri ďalekohľade.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('aktualne-na-oblohe')}
+              className="px-5 py-3 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-title-md text-sm transition-colors cursor-pointer shadow-lg"
+            >
+              Obloha dnes večer
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('kontakt')}
+              className="px-5 py-3 rounded-lg bg-[#0f1733]/90 border border-[#38bdf8]/40 text-[#f8fafc] hover:border-[#38bdf8] font-title-md text-sm transition-colors cursor-pointer"
+            >
+              Kontaktovať pozorovateľňu
+            </button>
+          </div>
+        </div>
+      </OrionParallaxSection>
     </div>
   );
 }

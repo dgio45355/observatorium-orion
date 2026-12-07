@@ -211,7 +211,7 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
           {lang === 'sk' ? 'Prehľadné rozhranie vašich údajov' : 'Your Personal Overview Hub'}
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {/* 1. Moja Orion Academy */}
           <div
             onClick={() => onNavigate('orion-academy')}
@@ -309,6 +309,35 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
             <div className="flex items-center text-xs text-emerald-400 font-medium gap-1">
               <span>Do Encyklopédie</span>
               <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+            </div>
+          </div>
+
+          {/* 5. Vizuálny režim (Tmavý / Svetlý) */}
+          <div
+            onClick={() => window.dispatchEvent(new CustomEvent('orion-toggle-theme'))}
+            className="group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-celestial-gold/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
+          >
+            <div className="flex items-start justify-between">
+              <div className="w-10 h-10 rounded-xl bg-celestial-gold/15 text-celestial-gold flex items-center justify-center">
+                <span className="material-symbols-outlined text-2xl">
+                  {typeof document !== 'undefined' && document.documentElement.classList.contains('light') ? 'dark_mode' : 'light_mode'}
+                </span>
+              </div>
+              <span className="text-xs font-mono text-celestial-gold font-bold">
+                {typeof document !== 'undefined' && document.documentElement.classList.contains('light') ? 'Svetlý režim' : 'Tmavý režim'}
+              </span>
+            </div>
+            <div>
+              <h3 className="font-title-md text-on-surface group-hover:text-celestial-gold transition-colors">
+                Prepnúť vizuálny režim
+              </h3>
+              <p className="text-xs text-on-surface-variant mt-1">
+                Okamžite prepnite medzi tmavou nočnou oblohou a svetlým režimom.
+              </p>
+            </div>
+            <div className="flex items-center text-xs text-celestial-gold font-medium gap-1">
+              <span>Prepnúť režim</span>
+              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">sync</span>
             </div>
           </div>
         </div>

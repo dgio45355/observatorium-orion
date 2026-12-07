@@ -8,6 +8,8 @@ interface HeaderProps {
   currentPage: MainPageId;
   onNavigate: NavigateFn;
   weather?: WeatherState;
+  theme?: 'dark' | 'light';
+  onToggleTheme?: () => void;
 }
 
 const PRIMARY_NAV_ITEMS: { id: MainPageId; label: string }[] = [
@@ -27,7 +29,7 @@ const SECONDARY_NAV_ITEMS: { id: MainPageId; label: string }[] = [
   { id: 'kontakt', label: 'Kontakt a návšteva' },
 ];
 
-export function Header({ currentPage, onNavigate, weather }: HeaderProps) {
+export function Header({ currentPage, onNavigate, weather, theme = 'dark', onToggleTheme }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -64,24 +66,24 @@ export function Header({ currentPage, onNavigate, weather }: HeaderProps) {
 
   return (
     <header className="fixed top-0 w-full z-50 bg-surface-container-lowest/92 backdrop-blur-xl border-b border-outline-variant/40 shadow-[0_4px_24px_rgba(2,6,18,0.55)]">
-      <div className="h-16 max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div className="h-16 max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
         {/* Brand Logo */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.98 }}
           onClick={() => handleNav('domov')}
-          className="flex items-center gap-2.5 text-left group shrink-0 cursor-pointer rounded-lg py-1"
+          className="flex items-center gap-2 sm:gap-2.5 text-left group shrink-0 cursor-pointer rounded-lg py-1"
         >
           <img
             src={IMAGES.brandLogo}
             alt="Logo Observatórium Orion Arnutovce"
-            className="w-10 h-10 rounded-lg object-cover border border-celestial-gold/55 shadow-[0_0_12px_rgba(212,175,55,0.2)] shrink-0 group-hover:scale-105 transition-transform duration-200"
+            className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg object-cover border border-celestial-gold/55 shadow-[0_0_12px_rgba(212,175,55,0.2)] shrink-0 group-hover:scale-105 transition-transform duration-200"
           />
           <div className="flex flex-col leading-none">
-            <span className="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors whitespace-nowrap tracking-tight">
+            <span className="font-headline-sm text-[13px] sm:text-[15px] text-on-surface group-hover:text-primary transition-colors whitespace-nowrap tracking-tight">
               Observatórium Orion
             </span>
-            <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-celestial-gold whitespace-nowrap mt-0.5">
+            <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.14em] text-celestial-gold whitespace-nowrap mt-0.5">
               Arnutovce
             </span>
           </div>
@@ -208,6 +210,21 @@ export function Header({ currentPage, onNavigate, weather }: HeaderProps) {
                       </span>
                       <span>Pravidlá návštevy</span>
                     </button>
+                    {onToggleTheme && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDropdownOpen(false);
+                          onToggleTheme();
+                        }}
+                        className="w-full text-left px-3 py-2 text-xs text-on-surface hover:text-primary transition-colors rounded-lg cursor-pointer flex items-center gap-2 border-t border-outline-variant/20 mt-1 pt-1"
+                      >
+                        <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                          {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+                        </span>
+                        <span>{theme === 'dark' ? 'Svetlý režim' : 'Tmavý režim'}</span>
+                      </button>
+                    )}
                   </div>
                 </motion.div>
               )}
@@ -216,7 +233,7 @@ export function Header({ currentPage, onNavigate, weather }: HeaderProps) {
         </nav>
 
         {/* Actions: Subtle Sky Status + Orion AI / Contact CTA + Mobile Menu */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {weather && (
             <motion.button
               type="button"
@@ -260,7 +277,7 @@ export function Header({ currentPage, onNavigate, weather }: HeaderProps) {
             whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.15, ease: OPTIC_EASE }}
             onClick={() => handleNav('kontakt')}
-            className={`font-title-md text-[13px] px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`font-title-md text-xs sm:text-[13px] px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               currentPage === 'kontakt'
                 ? 'bg-primary-container text-on-primary-container'
                 : 'bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container'
@@ -268,6 +285,21 @@ export function Header({ currentPage, onNavigate, weather }: HeaderProps) {
           >
             Kontaktovať
           </motion.button>
+
+          {onToggleTheme && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={onToggleTheme}
+              title={theme === 'dark' ? 'Prepnúť na svetlý režim' : 'Prepnúť na tmavý režim'}
+              aria-label={theme === 'dark' ? 'Prepnúť na svetlý režim' : 'Prepnúť na tmavý režim'}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors cursor-pointer border border-outline-variant/45 shrink-0"
+            >
+              <span className="material-symbols-outlined text-[18px] sm:text-[20px]" aria-hidden="true">
+                {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+              </span>
+            </motion.button>
+          )}
 
           <button
             type="button"

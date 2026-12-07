@@ -3,84 +3,117 @@ import { MainPageId, ProgramId, SkySubSection } from '../types/navigation';
 
 export const IMAGES = {
   brandLogo: '/src/assets/images/orion_logo_1796327857050.jpg',
+  // Verified NASA / ESA / ESO / JWST authentic astronomical photographs
   heroOrionM42:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBAnMiCKqe9TA3gZIqDCh5n4P99aFbVZhouFOgzHwyRcBcCsTRQJqYDPfj889gyfRuLP-NeklOn0SXW7zcKSQsinBUcVoF_UjaCY7grchnhSElaBCMCpKVNqnBtq9w8tWdGvYd-eCjiBUllWLwKqfuHE-Kq4ZCckjtboeN8WIC6UiufKmxzAQbHcdi95TDa8vXlDIIcBiQCPs3q6l-rgpMjPgbpzPZ8AoDq7duJoWva',
+    'https://esahubble.org/media/archives/images/screen/heic0601a.jpg',
+  orionHubble:
+    'https://esahubble.org/media/archives/images/screen/heic0601a.jpg',
+  andromedaHubble:
+    'https://esahubble.org/media/archives/images/screen/heic1502a.jpg',
+  whirlpoolHubble:
+    'https://esahubble.org/media/archives/images/screen/heic0506a.jpg',
+  crabNebulaHubble:
+    'https://esahubble.org/media/archives/images/screen/heic0515a.jpg',
+  jwstPillars:
+    'https://esawebb.org/media/archives/images/screen/weic2216b.jpg',
+  jwstDeepField:
+    'https://esawebb.org/media/archives/images/screen/weic2209a.jpg',
+  jwstCarina:
+    'https://esawebb.org/media/archives/images/screen/weic2205a.jpg',
+  jwstTarantula:
+    'https://esawebb.org/media/archives/images/screen/weic2212a.jpg',
+  jwstStephansQuintet:
+    'https://esawebb.org/media/archives/images/screen/weic2208a.jpg',
+  milkyWayEso:
+    'https://cdn.eso.org/images/screen/eso0932a.jpg',
+  milkyWayVista:
+    'https://cdn.eso.org/images/screen/eso1242a.jpg',
+  starrySkyEso:
+    'https://cdn.eso.org/images/screen/eso1018a.jpg',
+  telescopeLaSillaEso:
+    'https://cdn.eso.org/images/screen/potw1415a.jpg',
+  telescopeAlmaEso:
+    'https://cdn.eso.org/images/screen/potw1924a.jpg',
+  telescopeDuoEso:
+    'https://cdn.eso.org/images/screen/potw2042a.jpg',
+  sunSdoFlares:
+    'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001435/GSFC_20171208_Archive_e001435~large.jpg',
+  moonFullReal:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/1280px-FullMoon2010.jpg',
   moonWaxingGibbous:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuASfCA9lNjr2APEFfRaXXVb2sajj5nuPrsa0VdHKb96IbBCJc9Lw3xCQWqfysZUOim6i9HxsiQSHSEOLPMIvWCeyvG92fLVbayrquruWlRWB9SWM9QA-l8_4M3h9FHXjru3zsP3QSf2q5e06ezoNQI421qiww6iKxeulJmCkfb149eHgT7NTKgf9YVYJ6XNy4JjCUmBzWuK_75KakdubAuWuWtrPE57cWBYTgo2vek',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/1280px-FullMoon2010.jpg',
   pleiadesWiki:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Pleiades_large.jpg/1280px-Pleiades_large.jpg',
   saturnWiki:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/1280px-Saturn_during_Equinox.jpg',
   jupiterHubble:
     'https://esahubble.org/media/archives/images/large/heic1410a.jpg',
-  orionHubble:
-    'https://esahubble.org/media/archives/images/screen/heic0601a.jpg',
   backyardDusk:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuA-T4d_cf1glTyVNYxX9rpABfHexfhSadyzs4hy4X5qoeK26DlnrPKQqtG2qMaaFSqi7YtJrf8zHuXZM8g4blPprN01Tpjnsk468LDGkHMLzlxP1pg0Af4yaVyRDPAkPv26HI_VcmzLuunzUkBwUwM9RBumLMkwlbbOlZakRT6Y6K-xw86NEurak7-1VDqyttzb0iWuIKduRqbIcsRU2nYj4I9Xsf9P-h9KvCxeCYc',
+    'https://cdn.eso.org/images/screen/potw2042a.jpg',
   skyTonightHero:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCU7IQPNCTngpmrZtkJHdYvNgaWiQBqt1wy2c3dUjfj57VMF0Z6hyfVrp0-LqA3pqh6gO7wj5lm231NEvUHR34TE4QKBDGShyjINS_8B1yDDPDRW9oJz-XC-WnYK-5IqvnsXiB0V4kfBvFLuA2NibPMnF41uj91VDGutkq03MQfihrCRA8fszlR7-CJcZuDj6aSBzKZlZ0FDmF5WAYACTfq-WMzhJvrERzw1Rlzj09q',
+    'https://esahubble.org/media/archives/images/screen/heic0601a.jpg',
   moonCrescent:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAQ4mzYLEUKP5lQLd-Kp_ezxNUiEJBtGMRqfgxih0tOyq_-MTx7fvjLjqLKrgp5wMcN43VpJxTM3s5JOQpQkg4-_8xMZV0RIClTKvOUl8GZAKbu6YAtlS6B0WzNv8otehz_hsAkbwNtrN03V_K37k51BFRnPb3eLcFwcdowZhydW-PxrVbehhKg0UmLmNPx5FAS-551pLOaK-_GD-5efag4zoMbRNVRzQmkC3hEkyE',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/1280px-FullMoon2010.jpg',
   jupiterMoons:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCMGeFFftb5RvwClfxxQxqourDva9YSqPkWxexEr4eyVsTZv1lU5E-w3Gdy5XLpEg_k60zuqY9MOny7NEFUm4iGOSmb0osOEYLVhOrmnf4_NL2fI7SGEXq57jrl-c_iWC8nWVB6Czx_oUsm9ImL96xsX7axKPdKDtZCzngXs69f5B_pNW5EtC526c-6Nu7N-9jdWhgmX5xUHr2-jfKGDTi2uDtpbMoR5bIL9JDxGJA',
+    'https://esahubble.org/media/archives/images/large/heic1410a.jpg',
   pleiadesSky:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuD9y1tVevzeeT8tg1icqTnnn7sNVryVlPgHfNz4grD7yFqPNgA4Ooj_d6KTSNmPi6M-3u-OPYXnqtXu4Bcgf6Lz7FjPJ_xcVcMOBU9glTUoiE2RYeB1sf1DVdH6nQJcXdroL77LDDKupdsKobthUH-TYV5wXqIaD3ZCQuLRUWbQuq0P7F0b_bgSsHIlCu6LxkcL9YW4uqYg2sjDEKepuCZiJ71_NtLs0Km0hrUI5UY',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Pleiades_large.jpg/1280px-Pleiades_large.jpg',
   saturnSky:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuDDs45Cbyy_SUHL9ipwqcH6dA0UX2Qwtvo1jzJVPpNgEQzTiaX0Hdgu_gPcDvTe_FwCi5j8hjBpGvcW1hHOYR-oWma-Hq_BJv9wjo6JEK3Z4NZnf5FNKfyXrnm2EDFyx0aSV3WvU7a_MW7GtBvCo5ntOo7trBupcnRLPpX5IGbtpelmbABghcC0wlcn8bul9Zzp_S_UGyx8QBB_AI7-27VbMLzYIClwKiWK0oxncw0',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/1280px-Saturn_during_Equinox.jpg',
   moonTerminator:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAl-VTk3rm2jaqEDG-8lUXd4fyzd-EPOQ34_cr-pbAq2CXnPfXE0rcJlb4k4kZHYi3x1cLzRm3FILYd_50Bn-N8BFlSoQ8ZVGObN7c_P4NJESNDB2PlQl3RSPK9naf48vNmXXkr45tOTTwTpXVF2PhrewSMdbDETHlTY84uD13ZTl4b40kqB2iTtPKpkoR68IHxfk3QHlgIEcaEGygSqn-he4jIdkGC5CmBxIxwbv4',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/1280px-FullMoon2010.jpg',
   milkyWaySpis:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBbYdKnP8X-jFySOfquodCLwkvRT7R9_AeLQrm9xAMLLHPJWx6bIs-yR-M1LFzceBoyGp5Y1VnBAPzdIkO28U6HDH6YAZkIylcJ4e383JK3HoxOE9xV2x_beh2OB0DlmnhWEW0OgJhl_YdcFmwGAJ1cMGHxjA6ej8MXTxfBWntNjMWVH5AQloCItxoIH3tovqwbzKkxMqPjzDqc2Hef3gu0ncf-64jDb3mpKRFw3Co',
+    'https://cdn.eso.org/images/screen/eso0932a.jpg',
   contactNightSky:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAeK5q68UmNOWpfDTVN3dMe--RgmfP5JlBHq3RWNroBkC4GEx3AhG4K4EuQkfSK9Nifm6N1dwHeiLhbuj_NhsmdhDAhnipQeK8bZDTNiDFaVLlyPT61ZEvUTyWbkOHZps9p-UtRU33jQGv_xv5mWHeDHKCXDQ-MmeKDLhHb1RY_8y7gHSEb7jMZaOihgw8_aEumZMW_xCKJc5urC7CZasgOAoBGolEBbmST4hSzPTg',
+    'https://cdn.eso.org/images/screen/eso1018a.jpg',
   contactMapArnutovce:
     'https://lh3.googleusercontent.com/aida-public/AB6AXuBlJGOtx3qzC1wy1fRNRE-oMXxfgYXOHrkGctIZE8CVseTls-UyfbsSx_2w_oHQ6U0Ph5duMptPFO6gWrk5F6RbpLVNFUwnDcOnAAWIqFmsTHQGHHy1InE8hcftawiLnq2jW9B6zwBIdqZMkDAg-9QBk_17wIt-rSy4rZWOpZnZDo29pV0nukoYoZp36UJze3WL_7qan2C7iSrOKm5DdiV3wvObYxGO8kG2AxN1VY0',
   aboutTelescope:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuA02z7MelyshDrxyC3yIirU7TdMr2kznDvZfliuNy2Dmfd0Hs6w-1ryXzDKymrsHeRDSgGidbWLU6c1fgIdNkaWir4P8T875YDEfuIEP-19lYhnC_1KnyNUvKfj2-kK_LvUJfNSgKCOqOThnXuc6b1rRqIDEbBxqogHGhiD436Q265xNqJISoQTlrvJ-LeVV3X4IqRVh4m4wgajTh9RNRI2R4m-f5_mce5-pbDemdY',
+    'https://cdn.eso.org/images/screen/potw2042a.jpg',
   aboutMilkyWay:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCQ3Fm5Uwt5dm7CspDDcvONsR0Jatc7rSx6vCVoyCIsXPE7-0pOMRtSXCwWvKX9IuZV7ziQhp8df4x4Niu4v9HbLMP5LK8HEtPiTIszYJjzcuv1FsKQ4Al-DgsEQtGCuQcf3fBr2cRtgwh70UrCo6aHvEWQcAu0OSqL3-KLWWGVvkNrMczARuKvVkqDtE6oSDrSrdZulfhfjZxM5BQC5yKufxVKIpvTTubFDSnmw8E',
+    'https://cdn.eso.org/images/screen/eso1242a.jpg',
   programHero: '/src/assets/images/program_hero_1796327634248.jpg',
   programSolar: '/src/assets/images/program_solar_1796327633999.jpg',
   programNight: '/src/assets/images/program_night_1796327634701.jpg',
   programVip: '/src/assets/images/program_vip_1796327634621.jpg',
   bookingHero:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuA1GlQ_MkLSwd-Y-35w8j5hiF6hOOGFUenJGAH5IgxR8hmYTgvvH2yOAziNiQLJPnC2LG1mdbXfdePGjj1UgL2VjbucBBq6d30grsM-GTct7YQrD2ilbzVG9vssy_dO_2EErFHLOGCvQeapu27W1CzgRARwuZiX_wFLLtzfYZpN-qLXtkcZDIi5CLUgBH3jsc5Dq_LRZZj8ebZtJixzo1p_UyxwBoN69ry_zFx84Kk',
+    'https://cdn.eso.org/images/screen/eso1018a.jpg',
   bookingYard:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCe-ZtLv8EeZVtk9PX4SSB9VbpRa85p904cwewZnBKX8OBo6uWy-ZV46RmRTJBGVnY-k9sXwMI5qXirm3-a2yJUrCdYUXGB84A0UFPaOqHe7m7Ju3md1Hc1Weuhlr2p5RCJMsb6t_fZESg-l-DW5cyLZgy8T4dt7ZBZHL4Lv6WJlnqVt-dhBkxR3w62my__hqpQ3Xno8uPooHPSVT6m6gCCkm7v9-bZ-A7xRbbDg2Q',
+    'https://cdn.eso.org/images/screen/potw1924a.jpg',
   techHero:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuD3i2L_d3TaohPt2w0ic-gpaLiuEeXShQmQRkUbTl0mA3a_F6TyphHvjJh7jZ9Aef65ftmzsS4ls9CxSSw7iIpIJ9f_JIApJf1Ff8oqrsYAb1rZfWmowP5qSWs6mdKRugDHScDislMEXsPGNzO5RjRVZeUk_6tJWNpuWXGiJmX3rAg7Uplljj2VLhYT2nziOMRk6XIKlOMN0qeKndpiEF_hDRRplg6qjVtXO8GA1yU',
+    'https://cdn.eso.org/images/screen/potw1415a.jpg',
   techStudio:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuDFK9sOcC3-wHlZatq3LX-4UaMEv9sDBvnD_fwZEJrxj7bENMwJkNpwS2y8ykwjML0HC2JVAUEiPZubHmDjcL9y1aFInqulFdD2nkbM6JdPd7JqpZ4Bae_I1M6C-p9mjOgrDd8hkp8XAkF6Eyy3HUyVqaZjct7d93KGE4LfiebHT8HaxgTJLwc4MASTwW6SEcpYPBfHhJWq6aUUbypboZn8-heA7f5LR4zojOXRlmc',
+    'https://cdn.eso.org/images/screen/potw2042a.jpg',
   techEyepieces:
     'https://lh3.googleusercontent.com/aida-public/AB6AXuD5-G-IB9K7i2Mya5wEqg_nvmK4DRCdqTlzJe7kyEFErFOOhx-NHlpVa68uzAlb9uJmaUJuM7WWZm7K4pdSljegrkSdaX92Ym-2ScZbxkiEMKY0oy-J_maG4xmVpGhTV6nW5CrNCQqwW49dHTBbp3GmjKniP-say_awS2EIL5Z9s9RiVl-YPq9ceZD8MJr_K1r5z1TQ42jbD75DhNCSW0hcSz10-BIFgqkbrRZo9YI',
   techSolarFilter:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuDrBbz8JaHuRde_s-dYX5yHuStdaJzFV0b048TFWAlw1hFzl8tOAMF91UQQ1PHTucONRCsfqCqq063CXWlYc0M5OQAXSIWg5vvJhbasfK2mJwCGVpyz3bQKnRy5CvI5mGFNlpYrvEAzmlwhmKn1_V032UKlfT-SMzDs0lYBrVtPN58SKl3Po0yxeYBY2e-0BVtTosH9Pnv9JZRqlOgw_krDuB5muR-UhHRKgirbFTU',
+    'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001435/GSFC_20171208_Archive_e001435~large.jpg',
   techLedFinder:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAHXReNTs-yGEpcYWmQTq7w2UvG_L3-SrgOg7oVsFmMhiQnbuy9U7w4R3utaCMbM0VmSNXkn7bb9BzQXF2Qj7qs_ApHSpPM1p5GuSgFO8mFDa5RVZsNHx1J0Yc6ehHptFEs6LAFoSIj9vpeT2gyUZ9HvzEPXA7K-oQs5ZeCxNjDz3tQcmuZd4jCCEDHzZfLZOSXEOZJYGRHzN_tZF0UhFyTCAjz8OQozSXZPA9EpAo',
+    'https://cdn.eso.org/images/screen/potw1924a.jpg',
   encSun:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuApJosY7SV-Gb0t293TuVVA0AuFyajYPFDsYyCy7Oh-r-VUxr7Szqv4sCWNP-QMHGfDcJgBlpT1mDGG2nTFbhvOr-ycA_xB4qlthsy6ZI7VyclSgud04XRTZG7Qupjlp3bbftm45d38CVwh_LCf7A2BYiGJoy9uECpK1WPj4bDfJ0SjuFKRcV7Hi47Pe-x7y3Cz6rY0mKwhLWyRJNtRCSy422pJEJ0SH4-aAdqe_3I',
+    'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001435/GSFC_20171208_Archive_e001435~large.jpg',
   encPlanets:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCuNOmfKWwfZ-I5rrPph0XsKZLG8yDImXwFisCFTqWJHFQfYF7R-Lu3u2GbNIIdsVMfcBQcLHeFgsB-4Z0P2dywFslV18zYFozCYwHCevdvm6zTb8J1xGiLysk8CofrpzMRy7bIzz2CtfeUQkNEscubZfApvGMDm0PuDKMJ0uUNxhszo_JeurE7StxBLDQo59MAbKg3xCXDCo3OqAoHU7Gdgym2PdqsZN3OUmo4cBk',
+    'https://esahubble.org/media/archives/images/large/heic1410a.jpg',
   encMoons:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAYcX2U22L34c0ayzfzpNOuzDDOAdviQ9B0vwEVw06_A9CjK4d7p4RCsforSDHFm0TK4mF3dzPzYDWZ2iPd1A7ZhQO7j4J8lRuWgNINpN8RaszS2-3xn6mlbQssKht-LYniELHe-MvJ5nn7Hgoc8hPm6MCPv25GzLSHDBS6VDhxYUctqn9q6QoCXt7lc3gqwKewYdTgGt7lxCcHf-zZESxAxFIh-Yo0tcEphBi14dU',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/1280px-FullMoon2010.jpg',
   encDwarfPlanets:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBIF97qPf7zuWsNWG5_dUL9k_yHkDWP8M_3_97IpwoOl9KhwPfiKh8IAQpXbngt1k6rExzMf0UGjts9wVjzWIgIBPmZf-Ia6SQV1ops0JKmWMYmorHXlBe7U5WAprWGVdvZAbCKWKnFlZJhU_VLJ96DxlwDtppdz1x7-PjP98ovW5Dzt4I97IhLTlw2rbINGtQcHmx4drpwBKQTcM86bLLS_cq_A4WEYDL4ZHqe55o',
+    'https://images-assets.nasa.gov/image/PIA21906/PIA21906~medium.jpg',
   encComets:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuDoZHQDPWkwbFg9ldFvIl1vGCv0nY_M7KGu8dXB9BJdIP7L9ljkIgXXFfGPhb_sxWzu_QySP0KoEEVYGZUgmCEXXvOqxbpRCczypPTfNm6wQHtO3ZLrcr_XR5U6Pz-KejDqknp8NEpiFp9h95389JPCeD299cuv9xnc7lXfJaz7alX5JtrIcOja-_rEKQ1n0G3r5e1z4vO4quJprZ_-NuBK-thQg72KUDPr9VapC40',
+    'https://images-assets.nasa.gov/image/NHQ202007120001/NHQ202007120001~medium.jpg',
   encMeteors:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuANCsyz7BCz3Sf8eYvG6MxBQxsSs9WhkpIIEGw_rqF-aEgRKvkpkGxsGfsvU4OoLJTKXPbLIT-yQY_zGo4HDaAOsWFJA8SR0RZ47DMMtbfOzRuyA50yl6pq695lgUISB6u8ppjPWDsU5GppIfnExNDRD4EK9CgMmBLsbyMm-Nz368KRXCR66xgGNJArp89COqKbHSRUwtcsv9eKzMq38rQ0uV9W0PCTPUV-2uX4gQw',
+    'https://cdn.eso.org/images/screen/eso1018a.jpg',
   encStars:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDqQDE83x30o37SRNwnwnf0fGENwSZZ3EY9ZSBC1nSF3YE1_t-lzDx4fmYXt6zft6qToOT06Dq6aEKGpXSG91_Dc219brEZMDdhAveJ_dLNO9H5eo3aLkJxLlcF-FWxRQWdKYs_PRKIy1kp77L_G_XodsCBLpkD2wxoGenPCOwuokGoQgypj5LphTyxHdaq5qJ4qmKzg7QksFq9dWLPNdLPbcxuEbkKpZ0twDB7Foqi',
+    'https://esahubble.org/media/archives/images/screen/heic0516a.jpg',
   encNebulae:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAPI_-lD3725-EDqEXHDWJUr3tmQTTS7b2o5AgzQw62OpOQrkfXN_rFyTz3WXLz27U8X5_wTgoSwG9L585O-avN5__MbWC4h-ZId3JpP_l33l6Sp4FklpLsWRrZjs3aAdv2je0lzW2NG-vLPDISbNvCVZzEV-30OJ01_OhUzZWFS1zioBHkEhGEyBpA3_2X9UQd3_rJM4IrNq7UDWs8WW1u_mDt3dHMrmLY_ma8Oqo',
+    'https://esawebb.org/media/archives/images/screen/weic2209a.jpg',
   encPhenomena:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCiohtskJOyJjsQj2QO1HS_6d3MlJrML5n98CPNrA37OMWVgcttFfKoLRCeJMdr9L7cTYtAlHbpYM3InlkWZNJSWcY8y8Ow_ZwyGFqia_5pSYVBPWQmfbHN0A2P0V0Bzr2bNCMLYwuDmvFOJB64hr0KY2XOB2xUNoX03uPQA9c0gylN11YlxtAQ54nHKRP1074KM2Waf4rTfG3NCqmNSQthaq-B08EQrZjMyZByJvk',
+    'https://cdn.eso.org/images/screen/eso0932a.jpg',
   encMissions:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCt_o1I_Lnvvg6w9ZeeJfiy6QJ8VSfZZPShy4N6CQq1WLF5EdW3WiZYLRSvCzvV2CX0XgyrWcfwoUNOA0rfx06kzIDw6PzZIFN1Gmvn_LjBGxAConVbcziMR1mVBk7mhLM9pGnJuQ3THM1Ti6bwuX2L1ERM-dy_vdmJJ5q5xo4cfTNDqjpPmPb3ku1yDTykdPDo1ZxBYCPUHr41FO0s8wLo-XD80vw3VK1FMolZ6Mw',
+    'https://esawebb.org/media/archives/images/screen/weic2216b.jpg',
   encGlossary:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCNP106wYDwjUgfaNZxBEvMNEmHkscVXjpc6Xx-B8DkTn3PSMEF-3Xytq0MMyBL8m81ywKsdO1CbgTuyn4nHPZlk-CTZ0e1TLybNDh89eWHs6KWzkJqscyGwqrrzvheSKGkUZdhfR1Cvo2RreopIYqONLN2DNoWvp0sc6MiQPiAO9YJlBsKZnVqp2dXWx0pBBzenGNadXFQwVpXJ3yAWczxNjbFX30Si5y5YxtLlnE',
+    'https://esawebb.org/media/archives/images/screen/weic2205a.jpg',
   encHistory:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBnTtkdszeSxoMl7s6cVATJAa3XqPBRByn3g2dPRkwnhxbyfRci6ojD5XWYkEr5ycfUYH_mPFroNtZ6bwWvNgjK2CgRxmLdy51g4N2JBbNDqTgst7N-yqNVQBVzrrLG_DvLUJ7rRNLxqefOlifIkRKECZsDSIUnyIBHPxTZit-fWnRbJVfS3_HZGoQKbzwlMybW4WLZGIM9y-K0WHLtiKE3ZckXeP04JXGYD5WRJCk',
+    'https://esahubble.org/media/archives/images/screen/heic1502a.jpg',
 } as const;
 
 export interface GalleryItem {

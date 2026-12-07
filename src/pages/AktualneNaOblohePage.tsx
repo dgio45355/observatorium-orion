@@ -11,6 +11,8 @@ import {
 import { NavigateFn, SkySubSection } from '../types/navigation';
 import { SmartImage } from '../components/SmartImage';
 import { OPTIC_EASE, Reveal } from '../components/MotionPrimitives';
+import { OrionParallaxHero } from '../components/OrionParallaxHero';
+import { OrionParallaxSection } from '../components/OrionParallaxSection';
 import { OrionSkyMonitor } from '../components/sky/OrionSkyMonitor';
 import { OrionSkyIntelligence } from '../components/sky/OrionSkyIntelligence';
 import { OrionInteractiveSkyMap } from '../components/sky/OrionInteractiveSkyMap';
@@ -127,58 +129,139 @@ export function AktualneNaOblohePage({
 
   return (
     <div className="flex flex-col w-full">
-      {/* Hero Section */}
-      <section className="relative w-full py-14 md:py-20 overflow-hidden">
-        <SmartImage
-          src={IMAGES.skyTonightHero}
-          alt="Hmlovina v Orióne a zimná nočná obloha nad Spišom"
-          fallbackTitle="Aktuálne na oblohe"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-surface/85 via-surface/75 to-surface" />
-        <div className="absolute inset-0 bg-gradient-to-r from-surface/95 via-surface/65 to-transparent" />
+      {/* Hero Section with Parallax Scrolling & Background Zoom */}
+      <OrionParallaxHero
+        title="Aktuálne na oblohe"
+        subtitle="ARNUTOVCE · SPIŠ · 48.99° N, 20.53° E"
+        description={
+          weather.isFallback
+            ? `Aktuálne živé dáta oblačnosti sú momentálne nedostupné, efemeridy pre Arnutovce však pracujú naživo (${moonInfo.phaseNameSk}, ${moonInfo.illuminationPct} % osvetlenia Mesiaca).`
+            : weather.isGood
+            ? `Aktuálne podmienky nad Spišom sú priaznivé (${weather.statusLabel}, oblačnosť ${weather.clouds}, ${weather.temperature}). Ideálny čas pre ďalekohľad Bresser Spica 130/650 EQ3.`
+            : `Aktuálny stav oblohy nad Arnutovcami: ${weather.statusLabel} (oblačnosť ${weather.clouds}, ${weather.temperature}). Prehľad cieľov nižšie vám pomôže naplánovať pozorovanie na najbližšiu jasnú dieru v oblačnosti.`
+        }
+        bgImage={IMAGES.milkyWayEso}
+        bgAlt="Panoráma Mliečnej cesty na nočnej oblohe (ESO)"
+        photoCaption="Mliečna cesta · Európske južné observatórium (ESO)"
+        heightClass="min-h-[480px] sm:min-h-[540px]"
+        badgeText="Živé efemeridy & predpoveď"
+        badgeIcon="night_sight_auto"
+      >
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-space-sm">
+          <button
+            type="button"
+            onClick={scrollToTonight}
+            className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer shadow-lg"
+          >
+            <span>Čo pozorovať dnes večer</span>
+            <span className="material-symbols-outlined text-lg">arrow_downward</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('pozorovanie-astrofotografia')}
+            className="bg-[#0f1733]/90 backdrop-blur-md text-[#38bdf8] border border-[#38bdf8]/40 hover:bg-[#1b274d] font-title-md text-title-md px-6 py-3 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-lg">photo_camera</span>
+            <span>Pozorovanie a astrofotografia</span>
+          </button>
+        </div>
+      </OrionParallaxHero>
 
-        <div className="relative max-w-7xl mx-auto px-margin">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-end">
-            <div className="lg:col-span-7 flex flex-col gap-space-md">
-              <span className="font-label-sm text-label-sm text-primary uppercase tabular-nums">
-                Arnutovce · Spiš · 48.99° N, 20.53° E
+      {/* Quick Night Overview Card & Main Content Grid */}
+
+      {/* Quick Night Overview Card */}
+      <section className="w-full max-w-7xl mx-auto px-margin -mt-8 relative z-20 mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, delay: 0.12, ease: OPTIC_EASE }}
+          className="w-full"
+        >
+          <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl p-6 shadow-xl flex flex-col gap-space-md">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-label-sm text-label-sm text-primary uppercase">
+                Rýchly prehľad dnešnej noci
               </span>
-              <h1 className="font-display-lg text-display-lg text-starlight-white">
-                Aktuálne na oblohe
-              </h1>
-              <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
-                {weather.isFallback
-                  ? `Aktuálne živé dáta oblačnosti sú momentálne nedostupné, efemeridy pre Arnutovce však pracujú naživo (${moonInfo.phaseNameSk}, ${moonInfo.illuminationPct} % osvetlenia Mesiaca).`
-                  : weather.isGood
-                  ? `Aktuálne podmienky nad Spišom sú priaznivé (${weather.statusLabel}, oblačnosť ${weather.clouds}, ${weather.temperature}). Ideálny čas pre ďalekohľad Bresser Spica 130/650 EQ3.`
-                  : `Aktuálny stav oblohy nad Arnutovcami: ${weather.statusLabel} (oblačnosť ${weather.clouds}, ${weather.temperature}). Prehľad cieľov nižšie vám pomôže naplánovať pozorovanie na najbližšiu jasnú dieru v oblačnosti.`}
-              </p>
+              <span className="font-label-sm text-label-sm text-on-surface-variant">
+                Europe/Bratislava
+              </span>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-space-md pt-space-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+              <div className="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1">
+                <span className="material-symbols-outlined text-primary text-xl">
+                  dark_mode
+                </span>
+                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">
+                  Fáza Mesiaca
+                </span>
+                <span className="font-title-md text-title-md text-on-surface">
+                  {moonInfo.shortPhaseSk}
+                </span>
+                <span className="font-label-sm text-label-sm text-primary tabular-nums">
+                  {moonInfo.illuminationPct} % osvetlenia
+                </span>
+              </div>
+
+              <div className="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1">
+                <span className="material-symbols-outlined text-tertiary text-xl">
+                  wb_twilight
+                </span>
+                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">
+                  Západ Slnka
+                </span>
+                <span className="font-title-md text-title-md text-on-surface tabular-nums">
+                  {astroSnapshot.sunEvents.sunsetFormatted}
+                </span>
+                <span className="font-label-sm text-label-sm text-on-surface-variant tabular-nums">
+                  {astroSnapshot.sunEvents.hasAstronomicalNight
+                    ? `Tma od ${astroSnapshot.sunEvents.astronomicalDuskFormatted}`
+                    : 'Letný súmrak'}
+                </span>
+              </div>
+
+              <div className="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1">
+                <span className="material-symbols-outlined text-secondary text-xl">
+                  visibility
+                </span>
+                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">
+                  Oblačnosť oblohy
+                </span>
+                <span className="font-title-md text-title-md text-on-surface tabular-nums">
+                  {weather.isFallback ? 'Nedostupná' : `${weather.clouds} oblakov`}
+                </span>
+                <span className="font-label-sm text-label-sm text-primary tabular-nums">
+                  {weather.isFallback
+                    ? 'Bortle 4 · Spiš'
+                    : weather.isStale
+                    ? `Zastarané (${weather.lastUpdated ?? '—'})`
+                    : weather.temperature}
+                </span>
+              </div>
+            </div>
+
+            <div className="bg-surface-container-low rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-col">
+                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
+                  Okno astronomickej tmy
+                </span>
+                <span className="font-title-md text-title-md text-on-surface tabular-nums">
+                  {astroSnapshot.sunEvents.hasAstronomicalNight
+                    ? `${astroSnapshot.sunEvents.astronomicalDuskFormatted} – ${astroSnapshot.sunEvents.astronomicalDawnFormatted}`
+                    : astroSnapshot.sunEvents.astronomicalNightFormatted}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
                 <button
                   type="button"
-                  onClick={scrollToTonight}
-                  className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
+                  onClick={() => {
+                    const el = document.getElementById('orion-sky-monitor');
+                    el?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-electric hover:text-primary uppercase transition-colors cursor-pointer"
                 >
-                  <span>Čo pozorovať dnes večer</span>
-                  <span className="material-symbols-outlined text-lg">arrow_downward</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('pozorovanie-astrofotografia')}
-                  className="bg-surface-container-high/85 backdrop-blur-md text-electric border border-electric/30 hover:bg-surface-bright font-title-md text-title-md px-6 py-3 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-lg">photo_camera</span>
-                  <span>Pozorovanie a astrofotografia</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectSubSection('podmienky-pocasie')}
-                  className="bg-surface-container-high/85 backdrop-blur-md text-on-surface hover:bg-surface-bright font-title-md text-title-md px-6 py-3 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-primary text-lg">cloud_queue</span>
-                  <span>Podrobná predpoveď</span>
+                  <span>Sky Monitor</span>
+                  <span className="material-symbols-outlined text-base">arrow_downward</span>
                 </button>
                 <button
                   type="button"
@@ -186,124 +269,15 @@ export function AktualneNaOblohePage({
                     const el = document.getElementById('orion-sky-intelligence');
                     el?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="bg-primary/20 text-primary border border-primary/40 hover:bg-primary/30 font-title-md text-title-md px-6 py-3 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-primary hover:text-primary-container uppercase transition-colors cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-lg">auto_awesome</span>
-                  <span>Sky Intelligence</span>
+                  <span>Intelligence</span>
+                  <span className="material-symbols-outlined text-base">auto_awesome</span>
                 </button>
               </div>
             </div>
-
-            {/* Quick Night Overview Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, delay: 0.12, ease: OPTIC_EASE }}
-              className="lg:col-span-5"
-            >
-              <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl p-6 shadow-xl flex flex-col gap-space-md">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-label-sm text-label-sm text-primary uppercase">
-                    Rýchly prehľad dnešnej noci
-                  </span>
-                  <span className="font-label-sm text-label-sm text-on-surface-variant">
-                    Europe/Bratislava
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-space-sm">
-                  <div className="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1">
-                    <span className="material-symbols-outlined text-primary text-xl">
-                      dark_mode
-                    </span>
-                    <span className="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">
-                      Fáza Mesiaca
-                    </span>
-                    <span className="font-title-md text-title-md text-on-surface">
-                      {moonInfo.shortPhaseSk}
-                    </span>
-                    <span className="font-label-sm text-label-sm text-primary tabular-nums">
-                      {moonInfo.illuminationPct} % osvetlenia
-                    </span>
-                  </div>
-
-                  <div className="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1">
-                    <span className="material-symbols-outlined text-tertiary text-xl">
-                      wb_twilight
-                    </span>
-                    <span className="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">
-                      Západ Slnka
-                    </span>
-                    <span className="font-title-md text-title-md text-on-surface tabular-nums">
-                      {astroSnapshot.sunEvents.sunsetFormatted}
-                    </span>
-                    <span className="font-label-sm text-label-sm text-on-surface-variant tabular-nums">
-                      {astroSnapshot.sunEvents.hasAstronomicalNight
-                        ? `Tma od ${astroSnapshot.sunEvents.astronomicalDuskFormatted}`
-                        : 'Letný súmrak'}
-                    </span>
-                  </div>
-
-                  <div className="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1">
-                    <span className="material-symbols-outlined text-secondary text-xl">
-                      visibility
-                    </span>
-                    <span className="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">
-                      Oblačnosť oblohy
-                    </span>
-                    <span className="font-title-md text-title-md text-on-surface tabular-nums">
-                      {weather.isFallback ? 'Nedostupná' : `${weather.clouds} oblakov`}
-                    </span>
-                    <span className="font-label-sm text-label-sm text-primary tabular-nums">
-                      {weather.isFallback
-                        ? 'Bortle 4 · Spiš'
-                        : weather.isStale
-                        ? `Zastarané (${weather.lastUpdated ?? '—'})`
-                        : weather.temperature}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="bg-surface-container-low rounded-lg p-4 flex items-center justify-between gap-4">
-                  <div className="flex flex-col">
-                    <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                      Okno astronomickej tmy
-                    </span>
-                    <span className="font-title-md text-title-md text-on-surface tabular-nums">
-                      {astroSnapshot.sunEvents.hasAstronomicalNight
-                        ? `${astroSnapshot.sunEvents.astronomicalDuskFormatted} – ${astroSnapshot.sunEvents.astronomicalDawnFormatted}`
-                        : astroSnapshot.sunEvents.astronomicalNightFormatted}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const el = document.getElementById('orion-sky-monitor');
-                        el?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="inline-flex items-center gap-1.5 text-xs font-mono text-electric hover:text-primary uppercase transition-colors cursor-pointer"
-                    >
-                      <span>Sky Monitor</span>
-                      <span className="material-symbols-outlined text-base">arrow_downward</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const el = document.getElementById('orion-sky-intelligence');
-                        el?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="inline-flex items-center gap-1.5 text-xs font-mono text-primary hover:text-primary-container uppercase transition-colors cursor-pointer"
-                    >
-                      <span>Intelligence</span>
-                      <span className="material-symbols-outlined text-base">auto_awesome</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Rozcestník */}
@@ -640,21 +614,29 @@ export function AktualneNaOblohePage({
         <OrionAstroCalendar />
       </div>
 
-      {/* Odporúčania pre ďalekohľad */}
-      <Reveal className="w-full py-space-xl">
-        <section id="dnes-vecer">
+      {/* Odporúčania pre ďalekohľad s nočnou oblohou v pozadí */}
+      <OrionParallaxSection
+        id="dnes-vecer"
+        bgImage={IMAGES.starrySkyEso}
+        bgAlt="Nočná hviezdna obloha nad observatóriom (ESO)"
+        photoCaption="Nočná obloha · Európske južné observatórium (ESO)"
+        speed={0.22}
+        overlayClassName="bg-gradient-to-b from-[#050814]/82 via-[#050814]/65 to-[#050814]/86"
+        className="py-space-xl border-t border-outline-variant/20"
+      >
+        <Reveal>
         <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-lg">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
             <div className="flex flex-col gap-space-xs">
-              <span className="font-label-sm text-label-sm text-primary uppercase">
+              <span className="font-label-sm text-label-sm text-[#f5cd58] uppercase">
                 Odporúčania pre ďalekohľad
               </span>
-              <h2 className="font-headline-lg text-headline-lg text-on-surface">
+              <h2 className="font-headline-lg text-headline-lg text-[#f8fafc] astro-heading-shadow">
                 Čo je dnes večer najlepšie viditeľné
               </h2>
-              <p className="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+              <p className="font-body-md text-body-md text-[#cbd5e1] max-w-2xl">
                 Výber objektov optimalizovaný pre náš reflektor{' '}
-                <span className="text-on-surface font-title-md">Bresser Spica 130/650 EQ3</span> s
+                <span className="text-[#f8fafc] font-title-md">Bresser Spica 130/650 EQ3</span> s
                 ohniskovou vzdialenosťou 650 mm.
               </p>
             </div>
@@ -809,8 +791,8 @@ export function AktualneNaOblohePage({
             </div>
           </div>
         </div>
-        </section>
-      </Reveal>
+        </Reveal>
+      </OrionParallaxSection>
     </div>
   );
 }
