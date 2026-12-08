@@ -456,7 +456,7 @@ export function MagazineAdminPanel({
           <form onSubmit={handleAdminLogin} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="admin-key-input" className="text-xs font-mono uppercase tracking-wider text-slate-300">
-                Administrátorský kľúč (<span className="text-celestial-gold">ADMIN_ACCESS_KEY</span>)
+                Administrátorský kľúč
               </label>
               <div className="relative">
                 <input
@@ -464,7 +464,7 @@ export function MagazineAdminPanel({
                   type={showKeyText ? 'text' : 'password'}
                   value={loginKeyInput}
                   onChange={(e) => setLoginKeyInput(e.target.value)}
-                  placeholder="ORION-ADMIN-2026-..."
+                  placeholder="Zadajte prístupový kľúč..."
                   aria-label="Administrátorský kľúč"
                   className="w-full px-4 py-3 rounded-xl bg-surface-container-lowest border border-outline-variant/60 text-sm text-white font-mono pr-12 focus:outline-none focus:border-celestial-gold"
                   autoFocus
@@ -507,15 +507,6 @@ export function MagazineAdminPanel({
               )}
             </button>
           </form>
-
-          <div className="pt-4 border-t border-outline-variant/30 text-[11px] text-slate-400 text-center leading-relaxed">
-            Výchozí kľúč nastavený v systéme:{' '}
-            <code className="text-celestial-gold font-mono bg-black/40 px-1.5 py-0.5 rounded">
-              ORION-ADMIN-2026-7X9K-M4QP
-            </code>
-            <br />
-            Chránené serverovým overovaním s HttpOnly cookies a rate limitingom.
-          </div>
         </div>
       </div>
     );
