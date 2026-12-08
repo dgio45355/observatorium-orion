@@ -282,7 +282,7 @@ export function createApiRouter() {
   });
 
   // Secure Admin Authentication Store & Endpoints
-  let currentAdminKey = process.env.ADMIN_ACCESS_KEY || 'ORION-ADMIN-2026-7X9K-M4QP';
+  let currentAdminKey = process.env.ADMIN_ACCESS_KEY || '';
   const activeAdminSessions = new Map<string, number>(); // token -> expiresAt timestamp
   const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
   const adminAuditLogs: Array<{ id: string; timestamp: string; action: string; details: string; ip: string }> = [];
@@ -335,6 +335,11 @@ export function createApiRouter() {
         error: `Príliš veľa neúspešných pokusov. Prístup je dočasne zablokovaný na ${waitSec} sekúnd.`,
         locked: true,
       });
+      return;
+    }
+
+    if (!currentAdminKey) {
+      res.status(503).json({ error: 'Administrácia nie je nakonfigurovaná. Nastavte ADMIN_ACCESS_KEY na serveri.' });
       return;
     }
 
