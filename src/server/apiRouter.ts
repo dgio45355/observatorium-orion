@@ -267,9 +267,22 @@ export function createApiRouter() {
       const parsed = JSON.parse(cleanJson) as Record<string, unknown>;
       const groundedSources = usedGrounding ? extractSafeGroundingSources(response) : [];
 
+      const responseText =
+        typeof parsed.text === 'string'
+          ? parsed.text
+          : typeof parsed.answer === 'string'
+            ? parsed.answer
+            : typeof parsed.response === 'string'
+              ? parsed.response
+              : rawText;
+
       res.json({
         ...parsed,
+        text: responseText,
+        isAi: true,
+        sources: groundedSources,
         groundedSources,
+        model: 'gemini-4-hydrogen',
         modelUsed: 'gemini-4-hydrogen',
       });
     } catch (err) {
