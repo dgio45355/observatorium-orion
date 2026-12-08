@@ -1,3 +1,4 @@
+import { apiUrl } from '../../utils/apiBase';
 import { FormEvent, useMemo, useState, useEffect } from 'react';
 import { IMAGES } from '../../data/observatoryData';
 import {
@@ -126,7 +127,7 @@ export function MagazineAdminPanel({
     async function verifySession() {
       try {
         const token = sessionStorage.getItem('orion_admin_jwt');
-        const res = await fetch('/api/admin/verify', {
+        const res = await fetch(apiUrl('/api/admin/verify', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -156,7 +157,7 @@ export function MagazineAdminPanel({
   const fetchAuditLogs = async (tokenOverride?: string | null) => {
     try {
       const token = tokenOverride || sessionStorage.getItem('orion_admin_jwt') || '';
-      const res = await fetch('/api/admin/audit-logs', {
+      const res = await fetch(apiUrl('/api/admin/audit-logs', {
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       });
       if (res.ok) {
@@ -180,7 +181,7 @@ export function MagazineAdminPanel({
     setLoginError(null);
 
     try {
-      const res = await fetch('/api/admin/login', {
+      const res = await fetch(apiUrl('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: loginKeyInput.trim() }),
@@ -207,7 +208,7 @@ export function MagazineAdminPanel({
   const handleAdminLogout = async () => {
     try {
       const token = sessionStorage.getItem('orion_admin_jwt') || '';
-      await fetch('/api/admin/logout', {
+      await fetch(apiUrl('/api/admin/logout', {
         method: 'POST',
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       });
@@ -238,7 +239,7 @@ export function MagazineAdminPanel({
     }
 
     try {
-      const res = await fetch('/api/admin/change-key', {
+      const res = await fetch(apiUrl('/api/admin/change-key', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
