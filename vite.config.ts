@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
+import express from 'express';
+import { createApiRouter } from './src/server/apiRouter.ts';
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
@@ -13,6 +15,16 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      // Vite dev server plugin to mount API router directly in Vite dev mode
+      {
+        name: 'orion-api-dev-middleware',
+        configureServer(server) {
+          const app = express();
+          app.use(express.json({ limit: '4mb' }));
+          app.use('/api', createApiRouter());
+          server.middlewares.use(app);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
