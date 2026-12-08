@@ -51,6 +51,11 @@ interface EncyklopediaPageProps {
   initialArticleId?: string;
   initialHubMode?: 'catalog' | 'atlas' | 'science';
   initialCategory?: string;
+  onSyncRoute?: (opts: {
+    encyclopediaArticleId?: string;
+    encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
+    encyclopediaCategory?: string;
+  }) => void;
 }
 
 type HubMode = 'catalog' | 'atlas' | 'science';
@@ -168,6 +173,7 @@ export function EncyklopediaPage({
   initialArticleId,
   initialHubMode,
   initialCategory,
+  onSyncRoute,
 }: EncyklopediaPageProps) {
   const resolvedInitialArticleId = initialArticleId
     ? resolveEncyclopediaArticleId(initialArticleId)
@@ -195,26 +201,32 @@ export function EncyklopediaPage({
     if (initialArticleId) {
       const resolvedId = resolveEncyclopediaArticleId(initialArticleId);
       setSelectedArticleId(resolvedId);
-      setBreadcrumbIds([resolvedId]);
+      setBreadcrumbIds((prev) => (prev.includes(resolvedId) ? prev : [...prev.slice(-4), resolvedId]));
     } else {
       setSelectedArticleId(null);
     }
   }, [initialArticleId]);
 
   useEffect(() => {
+    if (initialArticleId) return;
     if (initialHubMode) {
       setHubMode(initialHubMode);
       setSelectedArticleId(null);
+    } else {
+      setHubMode('catalog');
     }
-  }, [initialHubMode]);
+  }, [initialHubMode, initialArticleId]);
 
   useEffect(() => {
+    if (initialArticleId) return;
     if (initialCategory) {
       setActiveCategory(initialCategory as EncyclopediaCategoryId | 'all');
       setHubMode('catalog');
       setSelectedArticleId(null);
+    } else {
+      setActiveCategory('all');
     }
-  }, [initialCategory]);
+  }, [initialCategory, initialArticleId]);
 
   const t = COPY[lang];
 
@@ -228,6 +240,7 @@ export function EncyklopediaPage({
       }
       return [...prev.slice(-4), id];
     });
+    onSyncRoute?.({ encyclopediaArticleId: id });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -235,7 +248,26 @@ export function EncyklopediaPage({
     setSelectedArticleId(null);
     setAtlasConstellationId(constellationId);
     setHubMode('atlas');
+    onSyncRoute?.({ encyclopediaHubMode: 'atlas' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const selectHubMode = (nextMode: HubMode) => {
+    setHubMode(nextMode);
+    if (nextMode !== 'atlas') setAtlasConstellationId(undefined);
+    onSyncRoute?.({
+      encyclopediaHubMode: nextMode,
+      encyclopediaCategory:
+        nextMode === 'catalog' && activeCategory !== 'all' ? activeCategory : undefined,
+    });
+  };
+
+  const selectCategory = (nextCat: EncyclopediaCategoryId | 'all') => {
+    setActiveCategory(nextCat);
+    onSyncRoute?.({
+      encyclopediaHubMode: 'catalog',
+      encyclopediaCategory: nextCat !== 'all' ? nextCat : undefined,
+    });
   };
 
   const selectedArticle = useMemo(
@@ -309,7 +341,7 @@ export function EncyklopediaPage({
     activeCategory !== 'all' || normalizedQuery.length > 0 || onlyBresser130 || onlyNakedEye;
 
   const resetFilters = () => {
-    setActiveCategory('all');
+    selectCategory('all');
     setSearchQuery('');
     setOnlyBresser130(false);
     setOnlyNakedEye(false);
@@ -323,7 +355,15 @@ export function EncyklopediaPage({
           lang={lang}
           onToggleLang={setLang}
           onSelectArticle={openArticle}
-          onBackToDatabase={() => setSelectedArticleId(null)}
+          onBackToDatabase={() => {
+            setSelectedArticleId(null);
+            onSyncRoute?.({
+              encyclopediaHubMode: hubMode,
+              encyclopediaCategory:
+                hubMode === 'catalog' && activeCategory !== 'all' ? activeCategory : undefined,
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           onOpenAtlas={openAtlasAtConstellation}
           onNavigate={onNavigate}
           breadcrumbs={breadcrumbs}
@@ -449,10 +489,7 @@ export function EncyklopediaPage({
                 <button
                   key={m.id}
                   type="button"
-                  onClick={() => {
-                    setHubMode(m.id);
-                    if (m.id !== 'atlas') setAtlasConstellationId(undefined);
-                  }}
+                  onClick={() => selectHubMode(m.id)}
                   className={`relative inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-title-md text-title-md transition-colors cursor-pointer sm:whitespace-nowrap text-left max-w-full ${
                     active
                       ? 'text-on-primary shadow-md'
@@ -550,7 +587,7 @@ export function EncyklopediaPage({
               </h2>
               <button
                 type="button"
-                onClick={() => setActiveCategory('all')}
+                onClick={() => selectCategory('all')}
                 className={`px-4 py-2 rounded-lg font-label-sm text-label-sm uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   activeCategory === 'all'
                     ? 'bg-primary text-on-primary'
@@ -570,7 +607,7 @@ export function EncyklopediaPage({
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => setActiveCategory(isActive ? 'all' : cat.id)}
+                    onClick={() => selectCategory(isActive ? 'all' : cat.id)}
                     className={`group text-left rounded-xl p-3.5 border transition-all flex flex-col justify-between gap-2 cursor-pointer ${
                       isActive
                         ? 'bg-primary text-on-primary border-primary shadow-lg'

@@ -343,7 +343,7 @@ export const VERIFIED_ENCYCLOPEDIA_MEDIA: Record<string, VerifiedMediaEntry> = {
       "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Comet-2IBorisov-HubbleST-20191016_(cropped).png",
       "author": "NASA, ESA, and D. Jewitt (UCLA)",
       "license": "Public domain",
-      "originalDescription": "About This Image HUBBLE'S VIEW OF INTERSTELLAR COMET 2I/BORISOV https://hubblesite.org/contents/media/images/2019/53/4578-Image NASA's Hubble Space Telescope has given astronomers their best look yet at an interstellar visitor – comet 2I/Borisov – whose speed and trajectory indicate it has come from beyond our solar sy"
+      "originalDescription": "About This Image HUBBLE'S VIEW OF INTERSTELLAR COMET 2I/BORISOV https://esahubble.org/images/heic1919a/ NASA's Hubble Space Telescope has given astronomers their best look yet at an interstellar visitor – comet 2I/Borisov – whose speed and trajectory indicate it has come from beyond our solar sy"
     }
   },
   "comet-encke": {
@@ -374,7 +374,7 @@ export const VERIFIED_ENCYCLOPEDIA_MEDIA: Record<string, VerifiedMediaEntry> = {
       "status": "verified",
       "sourceName": "Wikimedia Commons",
       "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Hyakutake_Color.jpg",
-      "author": "E. Kolmhofer, H. Raab; Johannes-Kepler-Observatory, Linz, Austria ( http://www.sternwarte.at )",
+      "author": "E. Kolmhofer, H. Raab; Johannes-Kepler-Observatory, Linz, Austria ( https://www.sternwarte.at )",
       "license": "CC BY-SA 3.0",
       "originalDescription": "Image of comet C/1996 B2 (Hyakutake), taken on 1996 March 25, with a 225mm f/2.0 Schmidt Camera (focal length 450mm) on Kodak Panther 400 color slide film. Exposure 0:56 to 1:06 UT (10 minutes). The field shown is about 6.5°x4.8°. Note the prominent disconnection event in the comet's ion tail. Stars in the image appear"
     }
@@ -3709,7 +3709,7 @@ export const VERIFIED_ENCYCLOPEDIA_MEDIA: Record<string, VerifiedMediaEntry> = {
       "sourcePageUrl": "https://images.nasa.gov/details/PIA00405",
       "author": "NASA/JPL/USGS",
       "license": "Public Domain / NASA Media Usage Guidelines",
-      "originalDescription": "Earth Moon — NASA Galileo spacecraft took this image of Earth moon on December 7, 1992 on its way to explore the Jupiter system in 1995-97. The distinct bright ray crater at the bottom of the image is the Tycho impact basin. http://photojournal.jpl.nasa.gov/catalog/PIA00405"
+      "originalDescription": "Earth Moon — NASA Galileo spacecraft took this image of Earth moon on December 7, 1992 on its way to explore the Jupiter system in 1995-97. The distinct bright ray crater at the bottom of the image is the Tycho impact basin. https://science.nasa.gov/photojournal/earths-moon/"
     }
   },
   "moon-mimas": {
@@ -4413,7 +4413,7 @@ export const VERIFIED_ENCYCLOPEDIA_MEDIA: Record<string, VerifiedMediaEntry> = {
       "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:NGC_3242_%22Ghost_of_Jupiter%22.png",
       "author": "Judy Schmidt",
       "license": "CC BY 2.0",
-      "originalDescription": "Another planetary nebula. Very similar to <a href=\" https://www.flickr.com/photos/geckzilla/9667741870 \">NGC 6826</a> but it's interesting to compare the subtle differences. Why are they so similar? Why are some parts not similar? Are they <a href=\" http://hubblesite.org/newscenter/archive/releases/2013/37 \" rel=\"nofol"
+      "originalDescription": "Another planetary nebula. Very similar to <a href=\"https://www.flickr.com/photos/geckzilla/9667741870\">NGC 6826</a> but it's interesting to compare the subtle differences. Why are they so similar? Why are some parts not similar? Are they <a href=\"https://science.nasa.gov/missions/hubble/some-planetary-nebulae-have-bizarre-alignment-to-our-galaxy/\" rel=\"nofol"
     }
   },
   "ngc-3344": {
@@ -5095,7 +5095,7 @@ export const VERIFIED_ENCYCLOPEDIA_MEDIA: Record<string, VerifiedMediaEntry> = {
       "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Ngc6818.jpg",
       "author": "The original uploader was Clh288 at English Wikipedia .",
       "license": "Public domain",
-      "originalDescription": "A en:Hubble Space Telescope (HST) image of en:NGC 6818 Credit: HST/ en:NASA / en:ESA . http://www.spacetelescope.org/images/html/opo9811h.html"
+      "originalDescription": "A en:Hubble Space Telescope (HST) image of en:NGC 6818 Credit: HST/ en:NASA / en:ESA . https://esahubble.org/images/opo9811h/"
     }
   },
   "ngc-6822-barnard": {
@@ -5392,7 +5392,7 @@ export const VERIFIED_ENCYCLOPEDIA_MEDIA: Record<string, VerifiedMediaEntry> = {
       "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:NGC_7662_%22Blue_Snowball%22.jpg",
       "author": "Judy Schmidt",
       "license": "CC BY 2.0",
-      "originalDescription": "I'm struggling to find anything to say about this one. It's pretty. Here's a link to its <a href=\" http://en.wikipedia.org/wiki/NGC_7662 \" rel=\"nofollow\">Wikipedia article</a>. Red: hst_08390_11_wfpc2_f658n_pc_sci+hst_11122_18_wfpc2_f658n_pc_sci Green: hst_08390_11_wfpc2_f555w_pc_sci Blue: hst_08390_11_wfpc2_f502n_pc_s"
+      "originalDescription": "I'm struggling to find anything to say about this one. It's pretty. Here's a link to its <a href=\"https://en.wikipedia.org/wiki/NGC_7662\" rel=\"nofollow\">Wikipedia article</a>. Red: hst_08390_11_wfpc2_f658n_pc_sci+hst_11122_18_wfpc2_f658n_pc_sci Green: hst_08390_11_wfpc2_f555w_pc_sci Blue: hst_08390_11_wfpc2_f502n_pc_s"
     }
   },
   "ngc-7686": {
@@ -5854,7 +5854,7 @@ export const VERIFIED_ENCYCLOPEDIA_MEDIA: Record<string, VerifiedMediaEntry> = {
       "sourcePageUrl": "https://images.nasa.gov/details/PIA00207",
       "author": "NASA/JPL",
       "license": "Public Domain / NASA Media Usage Guidelines",
-      "originalDescription": "Venus - Magellan and Arecibo Comparison — This image shows a comparison between NASA Magellan image right and the highest resolution Earth-based Arecibo radar image of Venus. http://photojournal.jpl.nasa.gov/catalog/PIA00207"
+      "originalDescription": "Venus - Magellan and Arecibo Comparison — This image shows a comparison between NASA Magellan image right and the highest resolution Earth-based Arecibo radar image of Venus. https://science.nasa.gov/photojournal/venus-magellan-and-arecibo-comparison/"
     }
   },
   "vesta-halley": {

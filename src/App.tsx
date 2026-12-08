@@ -19,7 +19,9 @@ import {
   ProgramId,
   SkySubSection,
 } from './types/navigation';
-import { parseAppLocation } from './utils/appRouting';
+import { buildAppHash, parseAppLocation } from './utils/appRouting';
+import { buildArticleJsonLd } from './utils/magazineLogic';
+import { MagazineArticle, MagazineCategory, MagazineViewMode } from './types/magazine';
 import { AuthProvider } from './context/AuthContext';
 
 const DomovPage = lazy(() =>
@@ -71,6 +73,9 @@ const ProfilePage = lazy(() =>
 const CommunityProfilesPage = lazy(() =>
   import('./pages/CommunityProfilesPage').then((m) => ({ default: m.CommunityProfilesPage }))
 );
+const MagazinPage = lazy(() =>
+  import('./pages/MagazinPage').then((m) => ({ default: m.MagazinPage }))
+);
 
 function PageLoader() {
   return (
@@ -101,6 +106,7 @@ const VALID_PAGES: MainPageId[] = [
   'technika',
   'galeria',
   'encyklopedia',
+  'magazin',
   'pravidla',
   'kontakt',
   'orion-academy',
@@ -119,6 +125,7 @@ const PAGE_TITLES: Record<MainPageId, string> = {
   technika: 'Technika',
   galeria: 'Galéria',
   encyklopedia: 'Vesmírna encyklopédia',
+  magazin: 'Astronomický magazín',
   pravidla: 'Pravidlá pre návštevníkov',
   rezervacie: 'Kontakt',
   kontakt: 'Kontakt',
@@ -132,22 +139,46 @@ const initialRoute = parseAppLocation();
 
 export function App() {
   const [currentPage, setCurrentPage] = useState<MainPageId>(initialRoute.page);
-  const [skySection, setSkySection] = useState<SkySubSection>('prehlad');
-  const [observingSection, setObservingSection] =
-    useState<ObservingSubSection>('prehlad');
-  const [communitySection, setCommunitySection] =
-    useState<CommunitySubSection>('prehlad');
+  const [skySection, setSkySection] = useState<SkySubSection>(
+    initialRoute.skySection || 'prehlad'
+  );
+  const [observingSection, setObservingSection] = useState<ObservingSubSection>(
+    initialRoute.observingSection || 'prehlad'
+  );
+  const [communitySection, setCommunitySection] = useState<CommunitySubSection>(
+    initialRoute.communitySection || 'prehlad'
+  );
   const [encyclopediaArticleId, setEncyclopediaArticleId] = useState<string | undefined>(
-    undefined
+    initialRoute.encyclopediaArticleId
   );
   const [encyclopediaHubMode, setEncyclopediaHubMode] = useState<
     'catalog' | 'atlas' | 'science' | undefined
-  >(undefined);
-  const [encyclopediaCategory, setEncyclopediaCategory] = useState<string | undefined>(undefined);
-  const [skyTargetArticleId, setSkyTargetArticleId] = useState<string | undefined>(undefined);
-  const [selectedProgram, setSelectedProgram] = useState<ProgramId | undefined>(undefined);
+  >(initialRoute.encyclopediaHubMode);
+  const [encyclopediaCategory, setEncyclopediaCategory] = useState<string | undefined>(
+    initialRoute.encyclopediaCategory
+  );
+  const [skyTargetArticleId, setSkyTargetArticleId] = useState<string | undefined>(
+    initialRoute.skyTargetArticleId
+  );
+  const [selectedProgram, setSelectedProgram] = useState<ProgramId | undefined>(
+    initialRoute.program
+  );
   const [lessonId, setLessonId] = useState<number | undefined>(initialRoute.lessonId);
   const [profileUsername, setProfileUsername] = useState<string | undefined>(initialRoute.username);
+  const [magazineView, setMagazineView] = useState<MagazineViewMode | undefined>(
+    initialRoute.magazineView
+  );
+  const [magazineSlug, setMagazineSlug] = useState<string | undefined>(initialRoute.magazineSlug);
+  const [magazineCategorySlug, setMagazineCategorySlug] = useState<string | undefined>(
+    initialRoute.magazineCategorySlug
+  );
+  const [magazineEventSlug, setMagazineEventSlug] = useState<string | undefined>(
+    initialRoute.magazineEventSlug
+  );
+  const [activeMagArticle, setActiveMagArticle] = useState<MagazineArticle | null>(null);
+  const [activeMagCategory, setActiveMagCategory] = useState<MagazineCategory | undefined>(
+    undefined
+  );
   const [weather, setWeather] = useState<WeatherState>(DEFAULT_WEATHER);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
@@ -174,12 +205,69 @@ export function App() {
   }, [toggleTheme]);
 
   useEffect(() => {
-    const label = PAGE_TITLES[currentPage] || 'Observatórium Orion';
-    document.title =
-      currentPage === 'domov'
-        ? 'Observatórium Orion – Arnutovce | Digitálne planetárium, Akadémia & Encyklopédia'
-        : `${label} · Observatórium Orion – Arnutovce`;
-  }, [currentPage]);
+    const upsertMeta = (attr: 'name' | 'property', key: string, value: string) => {
+      let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', value);
+    };
+
+    const upsertCanonical = (href: string) => {
+      let link = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'canonical';
+        document.head.appendChild(link);
+      }
+      link.href = href;
+    };
+
+    const existingJsonLd = document.getElementById('orion-dynamic-jsonld');
+
+    if (currentPage === 'magazin' && activeMagArticle) {
+      const seoTitle = activeMagArticle.seo.seoTitle || activeMagArticle.title;
+      const seoDesc = activeMagArticle.seo.metaDescription || activeMagArticle.intro;
+      const seoImg = activeMagArticle.seo.ogImage || activeMagArticle.heroImage;
+      const canonical = activeMagArticle.seo.canonicalUrl || window.location.href;
+
+      document.title = seoTitle;
+      upsertMeta('name', 'description', seoDesc);
+      upsertMeta('property', 'og:title', seoTitle);
+      upsertMeta('property', 'og:description', seoDesc);
+      upsertMeta('property', 'og:image', seoImg);
+      upsertMeta('property', 'og:type', 'article');
+      upsertCanonical(canonical);
+
+      const script = existingJsonLd || document.createElement('script');
+      script.id = 'orion-dynamic-jsonld';
+      script.setAttribute('type', 'application/ld+json');
+      script.textContent = buildArticleJsonLd(activeMagArticle, activeMagCategory);
+      if (!existingJsonLd) document.head.appendChild(script);
+    } else {
+      const label =
+        currentPage === 'magazin' && activeMagCategory
+          ? `${activeMagCategory.title} · Astronomický magazín`
+          : PAGE_TITLES[currentPage] || 'Observatórium Orion';
+      const title =
+        currentPage === 'domov'
+          ? 'Observatórium Orion – Arnutovce | Digitálne planetárium, Akadémia & Encyklopédia'
+          : `${label} · Observatórium Orion – Arnutovce`;
+      const defaultDesc =
+        currentPage === 'magazin'
+          ? 'Objavuj vesmír, spoznávaj najnovšie astronomické objavy a sleduj fascinujúce príbehy z kozmu v Astronomickom magazíne Observatória Orion.'
+          : 'Amatérske observatórium, Akadémia Orion, astronomická encyklopédia a virtuálne planetárium v Arnutovciach na Spiši.';
+
+      document.title = title;
+      upsertMeta('name', 'description', defaultDesc);
+      upsertMeta('property', 'og:title', title);
+      upsertMeta('property', 'og:description', defaultDesc);
+      upsertMeta('property', 'og:type', 'website');
+      if (existingJsonLd) existingJsonLd.remove();
+    }
+  }, [currentPage, activeMagArticle, activeMagCategory]);
 
   const fetchLiveWeather = useCallback(async (forceRefresh = false) => {
     let snapshot: WeatherState | undefined;
@@ -207,8 +295,20 @@ export function App() {
     const onLocationChange = () => {
       const route = parseAppLocation();
       setCurrentPage(route.page);
-      if (route.lessonId !== undefined) setLessonId(route.lessonId);
-      if (route.username !== undefined) setProfileUsername(route.username);
+      setSkySection(route.skySection || 'prehlad');
+      setSkyTargetArticleId(route.skyTargetArticleId);
+      setObservingSection(route.observingSection || 'prehlad');
+      setCommunitySection(route.communitySection || 'prehlad');
+      setEncyclopediaArticleId(route.encyclopediaArticleId);
+      setEncyclopediaHubMode(route.encyclopediaHubMode);
+      setEncyclopediaCategory(route.encyclopediaCategory);
+      setSelectedProgram(route.program);
+      setLessonId(route.lessonId);
+      setProfileUsername(route.username);
+      setMagazineView(route.magazineView);
+      setMagazineSlug(route.magazineSlug);
+      setMagazineCategorySlug(route.magazineCategorySlug);
+      setMagazineEventSlug(route.magazineEventSlug);
     };
     window.addEventListener('hashchange', onLocationChange);
     window.addEventListener('popstate', onLocationChange);
@@ -223,12 +323,16 @@ export function App() {
       const page = ((rawPage as string) === 'rezervacie' ? 'kontakt' : rawPage) as MainPageId;
       setCurrentPage(page);
 
-      if (page === 'profil' && options?.username) {
-        window.location.hash = `#profil/${options.username}`;
-      } else if (page === 'lesson-detail' && options?.lessonId) {
-        window.location.hash = `#lekcia/${options.lessonId}`;
-      } else {
-        window.location.hash = page;
+      const nextHash = buildAppHash(page, options);
+      if (window.location.hash !== nextHash) {
+        window.location.hash = nextHash;
+      }
+
+      if (page === 'magazin') {
+        setMagazineView(options?.magazineView || 'home');
+        setMagazineSlug(options?.magazineSlug);
+        setMagazineCategorySlug(options?.magazineCategorySlug);
+        setMagazineEventSlug(options?.magazineEventSlug);
       }
 
       if (page === 'aktualne-na-oblohe') {
@@ -273,12 +377,56 @@ export function App() {
         setProfileUsername(undefined);
       }
 
-      if (options?.program) {
-        setSelectedProgram(options.program);
+      if (page === 'kontakt') {
+        setSelectedProgram(options?.program);
+      } else {
+        setSelectedProgram(undefined);
       }
 
       if (options?.scrollToTop !== false && !options?.skyTargetArticleId) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    []
+  );
+
+  const handleSelectSkySubSection = useCallback((section: SkySubSection) => {
+    setSkySection(section);
+    setSkyTargetArticleId(undefined);
+    const nextHash = buildAppHash('aktualne-na-oblohe', { skySection: section });
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }, []);
+
+  const handleSelectObservingSubSection = useCallback((section: ObservingSubSection) => {
+    setObservingSection(section);
+    const nextHash = buildAppHash('pozorovanie-astrofotografia', { observingSection: section });
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }, []);
+
+  const handleSelectCommunitySubSection = useCallback((section: CommunitySubSection) => {
+    setCommunitySection(section);
+    const nextHash = buildAppHash('komunita', { communitySection: section });
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }, []);
+
+  const handleSyncEncyclopediaRoute = useCallback(
+    (opts: {
+      encyclopediaArticleId?: string;
+      encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
+      encyclopediaCategory?: string;
+    }) => {
+      setEncyclopediaArticleId(opts.encyclopediaArticleId);
+      setEncyclopediaHubMode(opts.encyclopediaHubMode);
+      setEncyclopediaCategory(opts.encyclopediaCategory);
+      const nextHash = buildAppHash('encyklopedia', opts);
+      if (window.location.hash !== nextHash) {
+        window.location.hash = nextHash;
       }
     },
     []
@@ -382,7 +530,7 @@ export function App() {
                   <AktualneNaOblohePage
                     onNavigate={handleNavigate}
                     activeSubSection={skySection}
-                    onSelectSubSection={setSkySection}
+                    onSelectSubSection={handleSelectSkySubSection}
                     targetArticleId={skyTargetArticleId}
                     weather={weather}
                     onRefreshWeather={() => void fetchLiveWeather(true)}
@@ -394,14 +542,14 @@ export function App() {
                     weather={weather}
                     onRefreshWeather={() => void fetchLiveWeather(true)}
                     activeSubSection={observingSection}
-                    onSelectSubSection={setObservingSection}
+                    onSelectSubSection={handleSelectObservingSubSection}
                   />
                 )}
                 {currentPage === 'komunita' && (
                   <KomunitaPage
                     onNavigate={handleNavigate}
                     activeSubSection={communitySection}
-                    onSelectSubSection={setCommunitySection}
+                    onSelectSubSection={handleSelectCommunitySubSection}
                   />
                 )}
                 {currentPage === 'o-nas' && <ONasPage onNavigate={handleNavigate} />}
@@ -415,6 +563,20 @@ export function App() {
                     initialArticleId={encyclopediaArticleId}
                     initialHubMode={encyclopediaHubMode}
                     initialCategory={encyclopediaCategory}
+                    onSyncRoute={handleSyncEncyclopediaRoute}
+                  />
+                )}
+                {currentPage === 'magazin' && (
+                  <MagazinPage
+                    onNavigate={handleNavigate}
+                    initialView={magazineView || 'home'}
+                    initialArticleSlug={magazineSlug}
+                    initialCategorySlug={magazineCategorySlug}
+                    initialEventSlug={magazineEventSlug}
+                    onActiveArticleChange={(art, cat) => {
+                      setActiveMagArticle(art);
+                      setActiveMagCategory(cat);
+                    }}
                   />
                 )}
                 {currentPage === 'pravidla' && <PravidlaPage onNavigate={handleNavigate} />}

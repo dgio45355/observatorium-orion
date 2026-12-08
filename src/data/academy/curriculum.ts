@@ -690,7 +690,7 @@ export function buildLessonDepthLayers(
       ],
       scientificSources: [
         { label: 'NASA Science Portal', url: 'https://science.nasa.gov/universe/' },
-        { label: 'ESA Science & Exploration', url: 'https://www.esa.int/Science_Exploration' },
+        { label: 'ESA Science & Exploration', url: 'https://www.esa.int/directorates/about-us/directorates/science' },
         { label: 'ESO Educational & Science Archive', url: 'https://www.eso.org/public/' },
       ],
       practiceQuestions: allQuestions,

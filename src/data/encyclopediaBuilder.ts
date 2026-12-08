@@ -83,17 +83,17 @@ const DEFAULT_REFERENCES: ScientificReference[] = [
   {
     source: 'SIMBAD',
     title: { sk: 'Astronomická databáza CDS SIMBAD', en: 'CDS SIMBAD Astronomical Database' },
-    url: 'https://simbad.cds.unistra.fr/simbad/',
+    url: 'https://simbad.cds.unistra.fr/',
   },
   {
     source: 'ESA',
     title: { sk: 'Vedecký archív ESA (Hubble / Gaia / JWST)', en: 'ESA Science Archives' },
-    url: 'https://www.esa.int/Science_Exploration/Space_Science',
+    url: 'https://www.esa.int/directorates/about-us/directorates/science',
   },
   {
     source: 'IAU',
     title: { sk: 'Medzinárodná astronomická únia (IAU)', en: 'International Astronomical Union' },
-    url: 'https://www.iau.org/',
+    url: 'https://iau.org/',
   },
 ];
 

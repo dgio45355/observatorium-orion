@@ -117,10 +117,10 @@ export function mapLegacyTeacherMode(mode?: OrionAiMode | TeacherMode): OrionAiM
 
 const TRUSTED_INSTITUTIONS: Record<string, OrionSourceLink> = {
   nasa: { title: 'NASA Science – Universe & Solar System', url: 'https://science.nasa.gov/' },
-  esa: { title: 'ESA – European Space Agency', url: 'https://www.esa.int/Science_Exploration/Space_Science' },
+  esa: { title: 'ESA – European Space Agency', url: 'https://www.esa.int/directorates/about-us/directorates/science' },
   eso: { title: 'ESO – European Southern Observatory', url: 'https://www.eso.org/public/' },
   jpl: { title: 'NASA JPL Horizons / Solar System Dynamics', url: 'https://ssd.jpl.nasa.gov/' },
-  simbad: { title: 'SIMBAD Astronomical Database (CDS)', url: 'https://simbad.cds.unistra.fr/simbad/' },
+  simbad: { title: 'SIMBAD Astronomical Database (CDS)', url: 'https://simbad.cds.unistra.fr/' },
   ned: { title: 'NASA/IPAC Extragalactic Database (NED)', url: 'https://ned.ipac.caltech.edu/' },
   ads: { title: 'NASA ADS Astrophysics Data System', url: 'https://ui.adsabs.harvard.edu/' },
 };

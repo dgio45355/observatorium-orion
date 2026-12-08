@@ -75,7 +75,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'One of the closest naked-eye stars to Earth at 8.6 ly.',
     },
     references: [
-      { source: 'SIMBAD', title: { sk: 'SIMBAD Astronomical Database: * alf CMa', en: 'SIMBAD Astronomical Database: * alf CMa' }, identifier: 'alf CMa', url: 'https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Sirius' },
+      { source: 'SIMBAD', title: { sk: 'SIMBAD Astronomical Database: * alf CMa', en: 'SIMBAD Astronomical Database: * alf CMa' }, identifier: 'alf CMa', url: 'https://simbad.idia.ac.za/simbad/sim-id?Ident=Sirius' },
       { source: 'ESA', title: { sk: 'ESA Hubble Portrait of Sirius A & B', en: 'ESA Hubble Portrait of Sirius A & B' }, url: 'https://esahubble.org/images/heic0516a/' },
     ],
     keywords: 'sírius sirius hviezda biely trpaslík veľký pes dvojhviezda',
@@ -153,7 +153,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'Diameter over 760 times larger than the Sun.',
     },
     references: [
-      { source: 'SIMBAD', title: { sk: 'SIMBAD: * alf Ori', en: 'SIMBAD: * alf Ori' }, identifier: 'alf Ori', url: 'https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Betelgeuse' },
+      { source: 'SIMBAD', title: { sk: 'SIMBAD: * alf Ori', en: 'SIMBAD: * alf Ori' }, identifier: 'alf Ori', url: 'https://simbad.idia.ac.za/simbad/sim-id?Ident=Betelgeuse' },
       { source: 'ESO', title: { sk: 'ESO VLT Great Dimming Study', en: 'ESO VLT Great Dimming Study' }, url: 'https://www.eso.org/public/news/eso2109/' },
     ],
     keywords: 'betelgeuze orion červený nadobor supernova',
@@ -230,7 +230,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'Positioned at +89.26° declination in the celestial atlas.',
     },
     references: [
-      { source: 'SIMBAD', title: { sk: 'SIMBAD: * alf UMi', en: 'SIMBAD: * alf UMi' }, identifier: 'alf UMi', url: 'https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Polaris' },
+      { source: 'SIMBAD', title: { sk: 'SIMBAD: * alf UMi', en: 'SIMBAD: * alf UMi' }, identifier: 'alf UMi', url: 'https://simbad.idia.ac.za/simbad/sim-id?Ident=Polaris' },
     ],
     keywords: 'polárka polaris severka malá medvedica cefeida eq3',
   },
@@ -304,7 +304,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'All 88 IAU constellations including Orion are mapped in the Astronomical Atlas tab.',
     },
     references: [
-      { source: 'IAU', title: { sk: 'IAU Constellations: Orion', en: 'IAU Constellations: Orion' }, url: 'https://www.iau.org/public/themes/constellations/' },
+      { source: 'IAU', title: { sk: 'IAU Constellations: Orion', en: 'IAU Constellations: Orion' }, url: 'https://iau.org/' },
     ],
     keywords: 'orión orion súhvezdie rigel betelgeuze pás m42',
   },
@@ -379,7 +379,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'Featured hero nebula of Observatórium Orion.',
     },
     references: [
-      { source: 'SIMBAD', title: { sk: 'SIMBAD: M 42', en: 'SIMBAD: M 42' }, identifier: 'M 42', url: 'https://simbad.cds.unistra.fr/simbad/sim-id?Ident=M42' },
+      { source: 'SIMBAD', title: { sk: 'SIMBAD: M 42', en: 'SIMBAD: M 42' }, identifier: 'M 42', url: 'https://simbad.idia.ac.za/simbad/sim-id?Ident=M42' },
       { source: 'ESA', title: { sk: 'ESA Hubble Orion Nebula Panorama', en: 'ESA Hubble Orion Nebula Panorama' }, url: 'https://esahubble.org/images/heic0601a/' },
     ],
     keywords: 'm42 hmlovina orion trapéz emisná ngc 1976',
@@ -457,7 +457,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     },
     references: [
       { source: 'NED', title: { sk: 'NASA/IPAC Extragalactic Database: MESSIER 031', en: 'NASA/IPAC Extragalactic Database: MESSIER 031' }, identifier: 'MESSIER 031', url: 'https://ned.ipac.caltech.edu/' },
-      { source: 'SIMBAD', title: { sk: 'SIMBAD: M 31', en: 'SIMBAD: M 31' }, identifier: 'M 31', url: 'https://simbad.cds.unistra.fr/simbad/sim-id?Ident=M31' },
+      { source: 'SIMBAD', title: { sk: 'SIMBAD: M 31', en: 'SIMBAD: M 31' }, identifier: 'M 31', url: 'https://simbad.idia.ac.za/simbad/sim-id?Ident=M31' },
     ],
     keywords: 'm31 andromeda galaxia ngc 224 špirálová miestna skupina',
   },
@@ -531,7 +531,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'Host galaxy for all stars and nebulae in our catalog except M31.',
     },
     references: [
-      { source: 'ESA', title: { sk: 'ESA Gaia Milky Way Map', en: 'ESA Gaia Milky Way Map' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/Gaia' },
+      { source: 'ESA', title: { sk: 'ESA Gaia Milky Way Map', en: 'ESA Gaia Milky Way Map' }, url: 'https://www.esa.int/missions/about-us/directorates/science/gaia' },
     ],
     keywords: 'mliečna dráha galaxia gaia letná obloha strelec',
   },
@@ -605,7 +605,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'Closest bright open cluster in our catalog.',
     },
     references: [
-      { source: 'SIMBAD', title: { sk: 'SIMBAD: M 45', en: 'SIMBAD: M 45' }, identifier: 'M 45', url: 'https://simbad.cds.unistra.fr/simbad/sim-id?Ident=M45' },
+      { source: 'SIMBAD', title: { sk: 'SIMBAD: M 45', en: 'SIMBAD: M 45' }, identifier: 'M 45', url: 'https://simbad.idia.ac.za/simbad/sim-id?Ident=M45' },
     ],
     keywords: 'plejády m45 býk otvorená hviezdokopa sedem sestier',
   },
@@ -680,7 +680,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'Archetypal ancient globular cluster (11.65 Gyr).',
     },
     references: [
-      { source: 'SIMBAD', title: { sk: 'SIMBAD: M 13', en: 'SIMBAD: M 13' }, identifier: 'M 13', url: 'https://simbad.cds.unistra.fr/simbad/sim-id?Ident=M13' },
+      { source: 'SIMBAD', title: { sk: 'SIMBAD: M 13', en: 'SIMBAD: M 13' }, identifier: 'M 13', url: 'https://simbad.idia.ac.za/simbad/sim-id?Ident=M13' },
     ],
     keywords: 'm13 herkules guľová hviezdokopa arecibo',
   },
@@ -756,7 +756,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     },
     references: [
       { source: 'ESO', title: { sk: 'ESO & EHT Image of Sagittarius A*', en: 'ESO & EHT Image of Sagittarius A*' }, url: 'https://www.eso.org/public/news/eso2208-eht-mw/' },
-      { source: 'SIMBAD', title: { sk: 'SIMBAD: Sgr A*', en: 'SIMBAD: Sgr A*' }, identifier: 'Sgr A*', url: 'https://simbad.cds.unistra.fr/simbad/sim-id?Ident=Sgr+A*' },
+      { source: 'SIMBAD', title: { sk: 'SIMBAD: Sgr A*', en: 'SIMBAD: Sgr A*' }, identifier: 'Sgr A*', url: 'https://simbad.idia.ac.za/simbad/sim-id?Ident=Sgr+A*' },
     ],
     keywords: 'čierna diera sagittarius a* eht relativita mliečna dráha strelec',
   },
@@ -828,7 +828,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'Outermost cosmic horizon in our atlas (13.8 billion years).',
     },
     references: [
-      { source: 'ESA', title: { sk: 'ESA Planck Cosmological Results', en: 'ESA Planck Cosmological Results' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/Planck' },
+      { source: 'ESA', title: { sk: 'ESA Planck Cosmological Results', en: 'ESA Planck Cosmological Results' }, url: 'https://sci.esa.int/web/planck' },
       { source: 'NASA', title: { sk: 'NASA WMAP Universe Overview', en: 'NASA WMAP Universe Overview' }, url: 'https://science.nasa.gov/universe/' },
     ],
     keywords: 'veľký tresk kozmológia cmb tmavá energia tmavá hmota hubble planck',
@@ -977,7 +977,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     },
     references: [
       { source: 'NASA', title: { sk: 'NASA Small Bodies: Vesta & Halley', en: 'NASA Small Bodies: Vesta & Halley' }, url: 'https://science.nasa.gov/solar-system/asteroids/4-vesta/' },
-      { source: 'ESA', title: { sk: 'ESA Giotto Mission to Halley', en: 'ESA Giotto Mission to Halley' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/Giotto_overview' },
+      { source: 'ESA', title: { sk: 'ESA Giotto Mission to Halley', en: 'ESA Giotto Mission to Halley' }, url: 'https://www.esa.int/missions/about-us/directorates/science/giotto-overview' },
     ],
     keywords: 'vesta halley kométa asteroid kozmické telesá dawn giotto',
   },
@@ -1049,7 +1049,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
     },
     references: [
       { source: 'NASA', title: { sk: 'NASA James Webb Space Telescope', en: 'NASA James Webb Space Telescope' }, url: 'https://science.nasa.gov/mission/webb/' },
-      { source: 'ESA', title: { sk: 'ESA Webb Science', en: 'ESA Webb Science' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/Webb' },
+      { source: 'ESA', title: { sk: 'ESA Webb Science', en: 'ESA Webb Science' }, url: 'https://www.esa.int/missions/about-us/directorates/science/webb' },
     ],
     keywords: 'jwst james webb kozmonautika ariane l2 infračervený teleskop',
   },
@@ -1192,7 +1192,7 @@ export const DEEP_SPACE_AND_SCIENCE_ARTICLES: EncyclopediaArticle[] = [
       en: 'Foundational pillar of modern astrophysics and cosmology.',
     },
     references: [
-      { source: 'ESA', title: { sk: 'ESA LISA Gravitational Wave Observatory', en: 'ESA LISA Gravitational Wave Observatory' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/LISA' },
+      { source: 'ESA', title: { sk: 'ESA LISA Gravitational Wave Observatory', en: 'ESA LISA Gravitational Wave Observatory' }, url: 'https://sci.esa.int/web/lisa' },
     ],
     keywords: 'gravitácia relativita einstein priestoročas čierne diery gravitačné vlny ligo',
   },

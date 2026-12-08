@@ -249,13 +249,16 @@ export function EncyclopediaArticleView({
         {/* 10-Section Quick-Jump Anchor Strip */}
         <div className="max-w-7xl mx-auto px-margin pb-2.5 flex items-center gap-2 overflow-x-auto">
           {t.sections.map((sec) => (
-            <a
+            <button
               key={sec.id}
-              href={`#${sec.id}`}
-              className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary px-2.5 py-1 rounded-md hover:bg-surface-container-high/70 transition-colors whitespace-nowrap shrink-0"
+              type="button"
+              onClick={() => {
+                document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary px-2.5 py-1 rounded-md hover:bg-surface-container-high/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {sec.label}
-            </a>
+            </button>
           ))}
         </div>
       </div>

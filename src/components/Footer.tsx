@@ -10,6 +10,7 @@ interface FooterProps {
 const QUICK_LINKS: { id: Parameters<NavigateFn>[0]; label: string }[] = [
   { id: 'domov', label: 'Domov' },
   { id: 'aktualne-na-oblohe', label: 'Obloha dnes' },
+  { id: 'magazin', label: 'Magazín' },
   { id: 'orion-academy', label: 'Akadémia Orion' },
   { id: 'encyklopedia', label: 'Encyklopédia' },
   { id: 'pozorovanie-astrofotografia', label: 'Pozorovanie' },

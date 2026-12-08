@@ -102,7 +102,7 @@ export const ACADEMY_LIBRARY_ITEMS: AcademyLibraryItem[] = [
     authorOrSource: 'Európska vesmírna agentúra (ESA)',
     level: 'Odborná',
     summary: { sk: 'Vedecké zistenia misií Gaia (3D mapa Mliečnej cesty), Euclid (temný vesmír) a Solar Orbiter.', en: 'Scientific findings of Gaia, Euclid, and Solar Orbiter missions.' },
-    externalUrl: 'https://www.esa.int/Science_Exploration',
+    externalUrl: 'https://www.esa.int/directorates/about-us/directorates/science',
     isVerifiedExternal: true,
   },
   {
@@ -124,7 +124,7 @@ export const ACADEMY_LIBRARY_ITEMS: AcademyLibraryItem[] = [
     authorOrSource: 'Centre de Données astronomiques de Strasbourg',
     level: 'Odborná',
     summary: { sk: 'Celosvetový referenčný katalóg hviezd, galaxií, hmlovín a bibliografických údajov astronomických objektov.', en: 'Global reference database for stars, galaxies, nebulae, and coordinates.' },
-    externalUrl: 'https://simbad.cds.unistra.fr/simbad/',
+    externalUrl: 'https://simbad.cds.unistra.fr/',
     isVerifiedExternal: true,
   },
   {

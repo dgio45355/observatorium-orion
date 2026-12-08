@@ -198,7 +198,7 @@ const CURATED_GALLERY_POSTS: CommunityGalleryPost[] = [
     title: 'Hviezdokopa Plejády (M45) v Býkovi',
     description:
       'Mladá otvorená hviezdokopa obklopená modrou reflexnou hmlovinou, rozptyľujúcou svetlo horúcich hviezd spektrálnej triedy B.',
-    linkedArticleId: 'm45-plejady',
+    linkedArticleId: 'pleiades-m45',
     observedAt: '2026-11-05',
     equipment: 'Newton 130/650 + CLS filter proti svetelnému smogu',
     storageBucket: 'community-public',
@@ -252,7 +252,7 @@ const CURATED_GALLERY_POSTS: CommunityGalleryPost[] = [
     title: 'Kráter Tycho a južná vysočina Mesiaca',
     description:
       'Impaktný kráter Tycho s priemerom 85 km a centrálnym vrcholom. Detailne viditeľný rozsiahly lúčový systém vyvrhnutého materiálu.',
-    linkedArticleId: 'mesiac',
+    linkedArticleId: 'moon-luna',
     observedAt: '2026-11-18',
     equipment: 'Bresser Spica 130/650 + zelený mesačný filter',
     storageBucket: 'community-public',

@@ -1,9 +1,28 @@
-import { MainPageId } from '../types/navigation';
+import {
+  CommunitySubSection,
+  MainPageId,
+  NavigateOptions,
+  ObservingSubSection,
+  ProgramId,
+  SkySubSection,
+} from '../types/navigation';
 
 export interface ParsedRoute {
   page: MainPageId;
   lessonId?: number;
   username?: string;
+  skySection?: SkySubSection;
+  skyTargetArticleId?: string;
+  observingSection?: ObservingSubSection;
+  communitySection?: CommunitySubSection;
+  encyclopediaArticleId?: string;
+  encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
+  encyclopediaCategory?: string;
+  program?: ProgramId;
+  magazineView?: NavigateOptions['magazineView'];
+  magazineSlug?: string;
+  magazineCategorySlug?: string;
+  magazineEventSlug?: string;
   authMode?: 'login' | 'register' | 'forgot' | 'recovery';
   authErrorCode?: string;
   authErrorDescription?: string;
@@ -19,6 +38,7 @@ const VALID_PAGES: MainPageId[] = [
   'technika',
   'galeria',
   'encyklopedia',
+  'magazin',
   'pravidla',
   'kontakt',
   'orion-academy',
@@ -26,6 +46,115 @@ const VALID_PAGES: MainPageId[] = [
   'profil',
   'komunita-profilov',
 ];
+
+const VALID_SKY_SECTIONS: SkySubSection[] = [
+  'prehlad',
+  'objekty',
+  'planety-mesiac',
+  'slnko',
+  'hviezdy-suhvezdia',
+  'galaxie-hmloviny',
+  'hviezdokopy',
+  'komety-asteroidy',
+  'astronomicke-ukazy',
+  'kalendar',
+  'podmienky-pocasie',
+  'kde-pozorovat',
+];
+
+const VALID_OBSERVING_SECTIONS: ObservingSubSection[] = [
+  'prehlad',
+  'dennik',
+  'galeria-astro',
+  'svetelne-znecistenie',
+  'podmienky',
+  'planovac',
+  'sprievodca',
+  'katalog',
+  'lokality',
+];
+
+const VALID_COMMUNITY_SECTIONS: CommunitySubSection[] = [
+  'prehlad',
+  'siet-pozorovatelov',
+  'vyzvy',
+  'objekt-mesiaca',
+  'otazka-tyzdna',
+  'rekordy',
+  'myty-fakty',
+  'chyby',
+  'ako-zacat',
+  'vybava',
+  'etika',
+  'obcianska-veda',
+];
+
+const VALID_PROGRAMS: ProgramId[] = [
+  'Naša najbližšia hviezda',
+  'Keď sa zotmie',
+  'Súkromný vesmír',
+];
+
+export function buildAppHash(rawPage: MainPageId, options?: NavigateOptions): string {
+  const page = ((rawPage as string) === 'rezervacie' ? 'kontakt' : rawPage) as MainPageId;
+
+  if (page === 'profil') {
+    return options?.username ? `#profil/${encodeURIComponent(options.username)}` : '#profil';
+  }
+  if (page === 'lesson-detail') {
+    return `#lekcia/${options?.lessonId || 1}`;
+  }
+  if (page === 'magazin') {
+    if (options?.magazineView === 'article' && options.magazineSlug) {
+      return `#magazin/clanok/${encodeURIComponent(options.magazineSlug)}`;
+    }
+    if (options?.magazineView === 'category' && options.magazineCategorySlug) {
+      return `#magazin/kategoria/${encodeURIComponent(options.magazineCategorySlug)}`;
+    }
+    if (options?.magazineView === 'event-detail' && options.magazineEventSlug) {
+      return `#magazin/udalost/${encodeURIComponent(options.magazineEventSlug)}`;
+    }
+    if (options?.magazineView === 'events') return '#magazin/udalosti';
+    if (options?.magazineView === 'favorites') return '#magazin/oblubene';
+    if (options?.magazineView === 'admin') return '#magazin/administracia';
+    return '#magazin';
+  }
+  if (page === 'encyklopedia') {
+    if (options?.encyclopediaArticleId) {
+      return `#encyklopedia/clanok/${encodeURIComponent(options.encyclopediaArticleId)}`;
+    }
+    if (options?.encyclopediaCategory && options.encyclopediaCategory !== 'all') {
+      return `#encyklopedia/kategoria/${encodeURIComponent(options.encyclopediaCategory)}`;
+    }
+    if (options?.encyclopediaHubMode === 'atlas') return '#encyklopedia/atlas';
+    if (options?.encyclopediaHubMode === 'science') return '#encyklopedia/veda';
+    return '#encyklopedia';
+  }
+  if (page === 'aktualne-na-oblohe') {
+    const base =
+      options?.skySection && options.skySection !== 'prehlad'
+        ? `#aktualne-na-oblohe/${options.skySection}`
+        : '#aktualne-na-oblohe';
+    return options?.skyTargetArticleId
+      ? `${base}?objekt=${encodeURIComponent(options.skyTargetArticleId)}`
+      : base;
+  }
+  if (page === 'pozorovanie-astrofotografia') {
+    return options?.observingSection && options.observingSection !== 'prehlad'
+      ? `#pozorovanie-astrofotografia/${options.observingSection}`
+      : '#pozorovanie-astrofotografia';
+  }
+  if (page === 'komunita') {
+    return options?.communitySection && options.communitySection !== 'prehlad'
+      ? `#komunita/${options.communitySection}`
+      : '#komunita';
+  }
+  if (page === 'kontakt') {
+    return options?.program ? `#kontakt?program=${encodeURIComponent(options.program)}` : '#kontakt';
+  }
+
+  return `#${page}`;
+}
 
 export function parseAppLocation(
   hash = typeof window !== 'undefined' ? window.location.hash : '',
@@ -36,18 +165,24 @@ export function parseAppLocation(
   const searchParams = new URLSearchParams(search);
 
   // Supabase Auth chyba v URL (#error=...&error_code=otp_expired... alebo ?error_code=...)
-  if (rawHash.includes('error_code=') || rawHash.includes('error=') || searchParams.has('error_code') || searchParams.has('error')) {
-    const hashParams = new URLSearchParams(rawHash.replace(/^#/, ''));
-    const errorCode = hashParams.get('error_code') || searchParams.get('error_code') || hashParams.get('error') || searchParams.get('error') || 'otp_expired';
-    const errorDesc = hashParams.get('error_description') || searchParams.get('error_description') || '';
-    const isRecoveryError = rawHash.includes('recovery') || searchParams.get('mode') === 'recovery';
+  if (
+    rawHash.includes('error_code=') ||
+    rawHash.includes('error=') ||
+    searchParams.has('error_code') ||
+    searchParams.has('error')
+  ) {
     return {
       page: 'profil',
     };
   }
 
   // Supabase implicit / recovery callback v hash fragmentoch (#access_token=...&type=recovery)
-  if (rawHash.includes('access_token=') || rawHash.includes('type=recovery') || rawHash.includes('type=signup') || rawHash.includes('type=email_change')) {
+  if (
+    rawHash.includes('access_token=') ||
+    rawHash.includes('type=recovery') ||
+    rawHash.includes('type=signup') ||
+    rawHash.includes('type=email_change')
+  ) {
     return { page: 'profil' };
   }
 
@@ -55,8 +190,11 @@ export function parseAppLocation(
   const redirectPath = searchParams.get('p');
   const targetPath = redirectPath || (rawHash ? rawHash.replace(/^#\/?/, '') : pathname.replace(/^\//, ''));
 
-  const [pathPart, hashQueryPart] = targetPath.split('?');
-  const hashQueryParams = new URLSearchParams(hashQueryPart || '');
+  const qIdx = targetPath.indexOf('?');
+  const pathPart = qIdx === -1 ? targetPath : targetPath.slice(0, qIdx);
+  const hashQuery = qIdx === -1 ? '' : targetPath.slice(qIdx + 1);
+  const hashParams = new URLSearchParams(hashQuery);
+
   const cleanTarget = (pathPart || '').trim();
   const segments = cleanTarget.split('/').filter(Boolean);
 
@@ -71,9 +209,88 @@ export function parseAppLocation(
 
   const first = segments[0].toLowerCase();
 
-  if (first === 'rezervacie') {
+  if (first === 'magazin' || first === 'blog') {
+    const sub = (segments[1] || '').toLowerCase();
+    const arg = segments[2] ? decodeURIComponent(segments[2].trim()) : undefined;
+    if (sub === 'clanok' && arg) {
+      return { page: 'magazin', magazineView: 'article', magazineSlug: arg };
+    }
+    if (sub === 'kategoria' && arg) {
+      return { page: 'magazin', magazineView: 'category', magazineCategorySlug: arg };
+    }
+    if (sub === 'udalost' && arg) {
+      return { page: 'magazin', magazineView: 'event-detail', magazineEventSlug: arg };
+    }
+    if (sub === 'udalosti') {
+      return { page: 'magazin', magazineView: 'events' };
+    }
+    if (sub === 'oblubene') {
+      return { page: 'magazin', magazineView: 'favorites' };
+    }
+    if (sub === 'administracia' || sub === 'admin') {
+      return { page: 'magazin', magazineView: 'admin' };
+    }
+    return { page: 'magazin', magazineView: 'home' };
+  }
+
+  if (first === 'encyklopedia') {
+    const sub = (segments[1] || '').toLowerCase();
+    const arg = segments[2] ? decodeURIComponent(segments[2].trim()) : undefined;
+    if (sub === 'clanok' && arg) {
+      return { page: 'encyklopedia', encyclopediaArticleId: arg };
+    }
+    if ((sub === 'kategoria' || sub === 'category') && arg) {
+      return { page: 'encyklopedia', encyclopediaCategory: arg, encyclopediaHubMode: 'catalog' };
+    }
+    if (sub === 'atlas') {
+      return { page: 'encyklopedia', encyclopediaHubMode: 'atlas' };
+    }
+    if (sub === 'veda' || sub === 'science') {
+      return { page: 'encyklopedia', encyclopediaHubMode: 'science' };
+    }
+    if (sub === 'katalog' || sub === 'catalog') {
+      return { page: 'encyklopedia', encyclopediaHubMode: 'catalog' };
+    }
+    return { page: 'encyklopedia' };
+  }
+
+  if (first === 'aktualne-na-oblohe') {
+    const sub = (segments[1] || '').toLowerCase() as SkySubSection;
+    const targetObj = hashParams.get('objekt') || searchParams.get('objekt') || undefined;
+    const result: ParsedRoute = { page: 'aktualne-na-oblohe' };
+    if (sub && sub !== 'prehlad' && VALID_SKY_SECTIONS.includes(sub)) {
+      result.skySection = sub;
+    }
+    if (targetObj) {
+      result.skyTargetArticleId = targetObj;
+    }
+    return result;
+  }
+
+  if (first === 'pozorovanie-astrofotografia') {
+    const sub = (segments[1] || '').toLowerCase() as ObservingSubSection;
+    if (sub && sub !== 'prehlad' && VALID_OBSERVING_SECTIONS.includes(sub)) {
+      return { page: 'pozorovanie-astrofotografia', observingSection: sub };
+    }
+    return { page: 'pozorovanie-astrofotografia' };
+  }
+
+  if (first === 'komunita') {
+    const sub = (segments[1] || '').toLowerCase() as CommunitySubSection;
+    if (sub && sub !== 'prehlad' && VALID_COMMUNITY_SECTIONS.includes(sub)) {
+      return { page: 'komunita', communitySection: sub };
+    }
+    return { page: 'komunita' };
+  }
+
+  if (first === 'rezervacie' || first === 'kontakt') {
+    const rawProgram = hashParams.get('program') || searchParams.get('program');
+    if (rawProgram && VALID_PROGRAMS.includes(rawProgram as ProgramId)) {
+      return { page: 'kontakt', program: rawProgram as ProgramId };
+    }
     return { page: 'kontakt' };
   }
+
   if (first === 'akademia' || first === 'academy') {
     return { page: 'orion-academy' };
   }
@@ -86,10 +303,7 @@ export function parseAppLocation(
   }
   if (first === 'profil' || first === 'profile') {
     const username = segments[1] ? decodeURIComponent(segments[1].trim()) : undefined;
-    return {
-      page: 'profil',
-      username,
-    };
+    return username ? { page: 'profil', username } : { page: 'profil' };
   }
   if (first === 'komunita-profilov' || first === 'astronomicka-komunita') {
     return { page: 'komunita-profilov' };

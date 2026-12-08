@@ -8,6 +8,7 @@ export type MainPageId =
   | 'technika'
   | 'galeria'
   | 'encyklopedia'
+  | 'magazin'
   | 'pravidla'
   | 'rezervacie'
   | 'kontakt'
@@ -68,6 +69,10 @@ export interface NavigateOptions {
   encyclopediaCategory?: string;
   encyclopediaArticleId?: string;
   encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
+  magazineView?: 'home' | 'category' | 'article' | 'events' | 'event-detail' | 'favorites' | 'admin';
+  magazineSlug?: string;
+  magazineCategorySlug?: string;
+  magazineEventSlug?: string;
   skyTargetArticleId?: string;
   lessonId?: number;
   username?: string;

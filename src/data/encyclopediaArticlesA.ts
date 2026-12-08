@@ -91,7 +91,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     },
     references: [
       { source: 'NASA', title: { sk: 'NASA Mars Exploration & Fact Sheet', en: 'NASA Mars Exploration & Fact Sheet' }, identifier: 'NSSDC Mars', url: 'https://science.nasa.gov/mars/' },
-      { source: 'ESA', title: { sk: 'ESA Mars Express & ExoMars', en: 'ESA Mars Express & ExoMars' }, identifier: 'ESA-MARS', url: 'https://www.esa.int/Science_Exploration/Space_Science/Mars_Express' },
+      { source: 'ESA', title: { sk: 'ESA Mars Express & ExoMars', en: 'ESA Mars Express & ExoMars' }, identifier: 'ESA-MARS', url: 'https://www.esa.int/missions/about-us/directorates/science/mars-express' },
       { source: 'IAU', title: { sk: 'IAU Gazetteer of Planetary Nomenclature (Mars)', en: 'IAU Gazetteer of Planetary Nomenclature (Mars)' }, identifier: 'IAU-499', url: 'https://planetarynames.wr.usgs.gov/Page/MARS/target' },
     ],
     keywords: 'mars červená planéta olympus mons valles marineris phobos deimos perseverance curiosity',
@@ -169,7 +169,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     },
     references: [
       { source: 'NASA', title: { sk: 'NASA Solar System Exploration: Phobos', en: 'NASA Solar System Exploration: Phobos' }, url: 'https://science.nasa.gov/mars/moons/phobos/' },
-      { source: 'ESA', title: { sk: 'ESA Mars Express Phobos Flybys', en: 'ESA Mars Express Phobos Flybys' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/Mars_Express/Phobos' },
+      { source: 'ESA', title: { sk: 'ESA Mars Express Phobos Flybys', en: 'ESA Mars Express Phobos Flybys' }, url: 'https://sci.esa.int/web/mars-express/-/31031-phobos' },
     ],
     keywords: 'fobos phobos mars mesiac stickney',
   },
@@ -323,7 +323,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     },
     references: [
       { source: 'NASA', title: { sk: 'NASA Sun Overview & Facts', en: 'NASA Sun Overview & Facts' }, url: 'https://science.nasa.gov/sun/' },
-      { source: 'ESA', title: { sk: 'ESA Solar Orbiter Mission', en: 'ESA Solar Orbiter Mission' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter' },
+      { source: 'ESA', title: { sk: 'ESA Solar Orbiter Mission', en: 'ESA Solar Orbiter Mission' }, url: 'https://www.esa.int/missions/about-us/directorates/science/solar-orbiter' },
     ],
     keywords: 'slnko sun hviezda škvrny fotosféra koróna fúzia',
   },
@@ -484,7 +484,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     },
     references: [
       { source: 'NASA', title: { sk: 'NASA Jupiter Exploration', en: 'NASA Jupiter Exploration' }, url: 'https://science.nasa.gov/jupiter/' },
-      { source: 'ESA', title: { sk: 'ESA JUICE Mission to Jupiter', en: 'ESA JUICE Mission to Jupiter' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/Juice' },
+      { source: 'ESA', title: { sk: 'ESA JUICE Mission to Jupiter', en: 'ESA JUICE Mission to Jupiter' }, url: 'https://www.esa.int/missions/about-us/directorates/science/juice' },
     ],
     keywords: 'jupiter plynný obor galileove mesiace juno veľká červená škvrna',
   },
@@ -642,7 +642,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
     },
     references: [
       { source: 'NASA', title: { sk: 'NASA Saturn & Cassini Archive', en: 'NASA Saturn & Cassini Archive' }, url: 'https://science.nasa.gov/saturn/' },
-      { source: 'ESA', title: { sk: 'ESA Cassini-Huygens', en: 'ESA Cassini-Huygens' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens' },
+      { source: 'ESA', title: { sk: 'ESA Cassini-Huygens', en: 'ESA Cassini-Huygens' }, url: 'https://sci.esa.int/web/cassini-huygens' },
     ],
     keywords: 'saturn prstence cassini huygens titan enceladus',
   },
@@ -718,7 +718,7 @@ export const SOLAR_AND_DWARF_ARTICLES: EncyclopediaArticle[] = [
       en: 'Larger diameter than planet Mercury (5,149 km vs. 4,879 km).',
     },
     references: [
-      { source: 'ESA', title: { sk: 'ESA Huygens Probe on Titan', en: 'ESA Huygens Probe on Titan' }, url: 'https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Huygens' },
+      { source: 'ESA', title: { sk: 'ESA Huygens Probe on Titan', en: 'ESA Huygens Probe on Titan' }, url: 'https://sci.esa.int/web/cassini-huygens' },
       { source: 'NASA', title: { sk: 'NASA Titan Facts', en: 'NASA Titan Facts' }, url: 'https://science.nasa.gov/saturn/moons/titan/' },
     ],
     keywords: 'titan saturn huygens dragonfly metán atmosféra',

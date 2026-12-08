@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import crypto from 'crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -419,6 +420,300 @@ async function startServer() {
         }
       }
     }
+  });
+
+  app.post('/api/magazine/ai-draft', async (req, res) => {
+    const clientIp = req.ip || 'local';
+    if (!checkRateLimit(clientIp)) {
+      res.status(429).json({
+        error: 'Príliš veľa požiadaviek za minútu. Skúste to prosím o chvíľu znova.',
+      });
+      return;
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      res.status(503).json({
+        error: 'Server nemá nakonfigurovaný GEMINI_API_KEY pre automatickú AI rešerš.',
+        serviceUnconfigured: true,
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      focusTopic?: string;
+      preferredOrganization?: string;
+      weeklyCheckMode?: boolean;
+    };
+
+    const topicPrompt = body.focusTopic?.trim()
+      ? `Téma na redakčnú rešerš: "${body.focusTopic.trim().slice(0, 300)}".`
+      : 'Vyhľadaj významné nedávne alebo vedecky hodnotné astronomické zistenie z oficiálnych observatórií s prioritou ESO (European Southern Observatory), prípadne NASA a ESA.';
+
+    const systemInstruction = [
+      'Si vedecký redaktor Astronomického magazínu Observatória Orion – Arnutovce.',
+      'PRÍSNE PRAVIDLÁ:',
+      '1. Uprednostňuj overené zdroje: prioritne ESO (eso.org), ďalej NASA, ESA a recenzované vedecké publikácie.',
+      '2. Porovnaj fakty z viacerých uhlov. Nikdy nevymýšľaj objavy, neexistujúce misie, čísla ani URL odkazy.',
+      '3. Jasne odlišuj potvrdené objavy ("Potvrdený objav"), vedecké hypotézy ("Vedecká hypotéza") a predbežné výsledky ("Predbežný výsledok").',
+      '4. Nepravidelné vyhodnotenie prínosu: ak téma nemá dostatočný vedecký význam alebo overené fakty, nastav shouldPublishProposal = false a uveď dôvod v relevanceReason.',
+      '5. Jazyk výstupu: čistá spisovná slovenčina zrozumiteľná pre verejnosť aj zvedavých čitateľov.',
+      '6. Povolené ID kategórií: astronomicke-novinky, slnecna-sustava, hviezdy-hmloviny-galaxie, cierne-diery, kozmonautika, teleskopy-technika, aktualne-na-oblohe, vedecke-vyskumy, historia-astronomie, zo-zivota-orionu.',
+      '7. Vráť VÝHRADNE validný JSON objekt bez markdown blokov s kľúčmi:',
+      '{"shouldPublishProposal": boolean, "relevanceReason": string, "article": {"title": string, "suggestedCategoryId": string, "heroAlt": string, "intro": string, "verificationLevel": "Potvrdený objav"|"Vedecká hypotéza"|"Predbežný výsledok"|"Pozorovanie a prax", "verificationSummary": string, "astronomicalObjects": string[], "sourceOrganizations": string[], "sections": [{"id": string, "heading": string, "paragraphs": string[]}], "adminSourcesForReview": [{"organization": string, "title": string, "note": string}], "seo": {"seoTitle": string, "metaDescription": string, "keywords": string[]}}}',
+    ].join('\n');
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+          headers: { 'User-Agent': 'aistudio-build' },
+        },
+      });
+
+      const userPrompt = [
+        topicPrompt,
+        body.preferredOrganization ? `Prioritný zdroj na overenie: ${body.preferredOrganization}.` : '',
+        'Vytvor návrh článku vhodný na redakčné schválenie administrátorom (nikdy nepublikovať automaticky).',
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      let response;
+      let usedGrounding = false;
+      try {
+        response = await ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: userPrompt,
+          config: {
+            systemInstruction,
+            tools: [{ googleSearch: {} }],
+            responseMimeType: 'application/json',
+          },
+        });
+        usedGrounding = true;
+      } catch {
+        response = await ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: userPrompt,
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+          },
+        });
+      }
+
+      const rawText = response?.text?.trim() || '';
+      const cleanJson = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      const parsed = JSON.parse(cleanJson) as Record<string, unknown>;
+      const groundedSources = usedGrounding ? extractSafeGroundingSources(response) : [];
+
+      res.json({
+        ...parsed,
+        groundedSources,
+        modelUsed: 'gemini-4-hydrogen',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'AI draft error';
+      console.warn('[Magazin AI Draft error]:', msg.slice(0, 200));
+      res.status(502).json({
+        error: 'Generovanie redakčného AI návrhu zlyhalo. Skúste zadať konkrétnejšiu tému alebo to skúste o chvíľu znova.',
+      });
+    }
+  });
+
+  // Secure Admin Authentication Store & Endpoints
+  let currentAdminKey = process.env.ADMIN_ACCESS_KEY || 'ORION-ADMIN-2026-7X9K-M4QP';
+  const activeAdminSessions = new Map<string, number>(); // token -> expiresAt timestamp
+  const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
+  const adminAuditLogs: Array<{ id: string; timestamp: string; action: string; details: string; ip: string }> = [];
+
+  function recordAudit(action: string, details: string, ip: string) {
+    adminAuditLogs.unshift({
+      id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      action,
+      details,
+      ip,
+    });
+    if (adminAuditLogs.length > 200) adminAuditLogs.pop();
+  }
+
+  function verifyAdminAuthMiddleware(req: express.Request, res: express.Response, next: express.NextFunction) {
+    const authHeader = req.headers.authorization;
+    let token = '';
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.slice(7).trim();
+    } else if (req.cookies && req.cookies.orion_admin_token) {
+      token = req.cookies.orion_admin_token;
+    }
+
+    if (!token) {
+      res.status(401).json({ error: 'Chýba administrátorský token. Prístup zamietnutý.' });
+      return;
+    }
+
+    const expiresAt = activeAdminSessions.get(token);
+    const now = Date.now();
+    if (!expiresAt || now > expiresAt) {
+      activeAdminSessions.delete(token);
+      res.status(401).json({ error: 'Administrátorská relácia vypršala alebo je neplatná.' });
+      return;
+    }
+
+    activeAdminSessions.set(token, now + 30 * 60 * 1000);
+    next();
+  }
+
+  app.post('/api/admin/login', (req, res) => {
+    const ip = req.ip || 'local';
+    const now = Date.now();
+    const attempt = loginAttempts.get(ip) || { count: 0, lockedUntil: 0 };
+
+    if (now < attempt.lockedUntil) {
+      const waitSec = Math.ceil((attempt.lockedUntil - now) / 1000);
+      res.status(429).json({
+        error: `Príliš veľa neúspešných pokusov. Prístup je dočasne zablokovaný na ${waitSec} sekúnd.`,
+        locked: true,
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as { key?: string };
+    const inputKey = typeof body.key === 'string' ? body.key.trim() : '';
+
+    if (!inputKey) {
+      res.status(400).json({ error: 'Zadajte administrátorský kľúč.' });
+      return;
+    }
+
+    let match = false;
+    try {
+      const bufA = Buffer.from(inputKey);
+      const bufB = Buffer.from(currentAdminKey);
+      if (bufA.length === bufB.length) {
+        match = crypto.timingSafeEqual(bufA, bufB);
+      }
+    } catch {
+      match = inputKey === currentAdminKey;
+    }
+
+    if (!match) {
+      attempt.count += 1;
+      if (attempt.count >= 5) {
+        attempt.lockedUntil = now + 15 * 60 * 1000;
+        loginAttempts.set(ip, attempt);
+        recordAudit('ADMIN_LOGIN_LOCKED', `IP ${ip} zablokovaná po 5 neúspešných pokusoch`, ip);
+        res.status(429).json({
+          error: 'Nesprávny kľúč. Účet je zablokovaný na 15 minút kvôli opakovaným neúspešným pokusom.',
+          locked: true,
+        });
+        return;
+      }
+      loginAttempts.set(ip, attempt);
+      recordAudit('ADMIN_LOGIN_FAILED', `Neúspešný pokus o prihlásenie z IP ${ip} (pokus ${attempt.count}/5)`, ip);
+      res.status(401).json({
+        error: `Nesprávny administrátorský kľúč. Zostáva pokusov: ${5 - attempt.count}.`,
+      });
+      return;
+    }
+
+    loginAttempts.delete(ip);
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = now + 30 * 60 * 1000;
+    activeAdminSessions.set(token, expiresAt);
+
+    recordAudit('ADMIN_LOGIN_SUCCESS', 'Administrátor úspešne odomkol magazín', ip);
+
+    res.cookie('orion_admin_token', token, {
+      httpOnly: true,
+      secure: req.secure || req.headers['x-forwarded-proto'] === 'https',
+      sameSite: 'strict',
+      maxAge: 30 * 60 * 1000,
+    });
+
+    res.json({
+      ok: true,
+      token,
+      expiresAt,
+    });
+  });
+
+  app.post('/api/admin/verify', verifyAdminAuthMiddleware, (_req, res) => {
+    res.json({ ok: true, active: true });
+  });
+
+  app.post('/api/admin/logout', (req, res) => {
+    const authHeader = req.headers.authorization;
+    let token = '';
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.slice(7).trim();
+    } else if (req.cookies && req.cookies.orion_admin_token) {
+      token = req.cookies.orion_admin_token;
+    }
+    if (token) {
+      activeAdminSessions.delete(token);
+    }
+    res.clearCookie('orion_admin_token');
+    recordAudit('ADMIN_LOGOUT', 'Administrátor sa odhlásil', req.ip || 'local');
+    res.json({ ok: true });
+  });
+
+  app.post('/api/admin/change-key', verifyAdminAuthMiddleware, (req, res) => {
+    const ip = req.ip || 'local';
+    const body = (req.body || {}) as { oldKey?: string; newKey?: string; confirmKey?: string };
+    const oldKey = typeof body.oldKey === 'string' ? body.oldKey.trim() : '';
+    const newKey = typeof body.newKey === 'string' ? body.newKey.trim() : '';
+    const confirmKey = typeof body.confirmKey === 'string' ? body.confirmKey.trim() : '';
+
+    let oldMatch = false;
+    try {
+      const bufA = Buffer.from(oldKey);
+      const bufB = Buffer.from(currentAdminKey);
+      if (bufA.length === bufB.length) {
+        oldMatch = crypto.timingSafeEqual(bufA, bufB);
+      }
+    } catch {
+      oldMatch = oldKey === currentAdminKey;
+    }
+
+    if (!oldMatch) {
+      res.status(400).json({ error: 'Pôvodný administrátorský kľúč je nesprávny.' });
+      return;
+    }
+
+    if (!newKey || newKey.length < 8) {
+      res.status(400).json({ error: 'Nový kľúč musí mať aspoň 8 znakov.' });
+      return;
+    }
+
+    if (newKey !== confirmKey) {
+      res.status(400).json({ error: 'Nový kľúč a potvrdzujúci kľúč sa nezhodujú.' });
+      return;
+    }
+
+    currentAdminKey = newKey;
+    activeAdminSessions.clear();
+
+    recordAudit('ADMIN_KEY_CHANGED', 'Administrátorský kľúč bol úspešne zmenený a relácie zneplatnené', ip);
+    res.json({ ok: true, message: 'Administrátorský kľúč bol úspešne zmenený. Prihláste sa prosím znovu.' });
+  });
+
+  app.get('/api/admin/audit-logs', verifyAdminAuthMiddleware, (_req, res) => {
+    res.json({ logs: adminAuditLogs });
+  });
+
+  app.post('/api/admin/audit-log', verifyAdminAuthMiddleware, (req, res) => {
+    const body = (req.body || {}) as { action?: string; details?: string };
+    if (body.action && body.details) {
+      recordAudit(body.action, body.details, req.ip || 'local');
+    }
+    res.json({ ok: true });
   });
 
   if (!IS_PRODUCTION) {

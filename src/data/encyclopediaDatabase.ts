@@ -191,6 +191,10 @@ export const ARTICLE_ID_ALIASES: Record<string, string> = {
   m31: 'm31-andromeda',
   m42: 'm42-orion',
   m45: 'pleiades-m45',
+  'm45-plejady': 'pleiades-m45',
+  geminids: 'phen-geminids',
+  'crab-nebula-m1': 'm1',
+  'm1-crab': 'm1',
   'constellation-ori': 'orion-constellation',
   slnko: 'sun',
   merkur: 'mercury',
@@ -336,7 +340,7 @@ export const VERIFIABLE_SOURCES = [
     code: 'ESA',
     name: { sk: 'ESA – Európska vesmírna agentúra', en: 'ESA – European Space Agency' },
     desc: { sk: 'Astrometria Gaia, kozmológia Planck, Mars Express, JUICE a Huygens.', en: 'Gaia astrometry, Planck cosmology, Mars Express, JUICE, and Huygens.' },
-    url: 'https://www.esa.int/Science_Exploration/Space_Science',
+    url: 'https://www.esa.int/directorates/about-us/directorates/science',
   },
   {
     code: 'ESO',
@@ -348,7 +352,7 @@ export const VERIFIABLE_SOURCES = [
     code: 'SIMBAD',
     name: { sk: 'SIMBAD – Databáza astronomických objektov', en: 'SIMBAD – Astronomical Object Database' },
     desc: { sk: 'Presné ekvatoriálne súradnice RA/Dec, magnitúdy a spektrálne triedy hviezd a DSO.', en: 'Authoritative RA/Dec coordinates, magnitudes, and spectral types.' },
-    url: 'https://simbad.cds.unistra.fr/simbad/',
+    url: 'https://simbad.cds.unistra.fr/',
   },
   {
     code: 'NED',
