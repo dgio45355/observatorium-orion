@@ -24,6 +24,7 @@ import {
   TeacherDepthPreference,
 } from './orionAiKnowledge';
 import { detectAndRunCalculation, VerifiedCalculationResult } from './orionAiMath';
+import { apiUrl } from './apiBase';
 
 export interface OrionSourceLink {
   title: string;
@@ -548,7 +549,7 @@ export async function askOrionAiStream(params: AskOrionAiParams): Promise<AskOri
 
   // 1. Try SSE streaming first
   try {
-    const streamRes = await fetch('/api/orion-ai/stream', {
+    const streamRes = await fetch(apiUrl('/api/orion-ai/stream'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(requestPayload),
@@ -626,7 +627,7 @@ export async function askOrionAiStream(params: AskOrionAiParams): Promise<AskOri
       streamRes.status === 502 ||
       streamRes.status === 429;
     if (!upstreamUnavailable) {
-      const jsonRes = await fetch('/api/orion-ai', {
+      const jsonRes = await fetch(apiUrl('/api/orion-ai'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestPayload),
