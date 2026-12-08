@@ -2,6 +2,7 @@ import { MAGAZINE_CATEGORIES } from '../data/magazineData';
 import { IMAGES } from '../data/observatoryData';
 import { AiDraftResponse, MagazineArticle, MagazineCategoryId } from '../types/magazine';
 import { buildAiPendingArticle } from './magazineLogic';
+import { apiUrl } from './apiBase';
 
 export interface AiDraftRequestResult {
   ok: boolean;
@@ -31,7 +32,7 @@ export async function requestAiMagazineDraft(options: {
   weeklyCheckMode?: boolean;
 }): Promise<AiDraftRequestResult> {
   try {
-    const res = await fetch('/api/magazine/ai-draft', {
+    const res = await fetch(apiUrl('/api/magazine/ai-draft'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
