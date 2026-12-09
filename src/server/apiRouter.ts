@@ -5,6 +5,7 @@ import { MagazinePersistenceService } from './persistence';
 import { RepositoryError } from './magazineRepository';
 import { filterAndSortArticles } from '../utils/magazineLogic';
 import { MagazineCategoryId } from '../types/magazine';
+import { getServerSupabaseClient } from './supabase';
 
 type OrionMode =
   | 'astronomer'
@@ -376,14 +377,45 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
   const adminAuditLogs: Array<{ id: string; timestamp: string; action: string; details: string; ip: string }> = [];
 
   function recordAudit(action: string, details: string, ip: string) {
+    const timestamp = new Date().toISOString();
+    const ipHash = ip && ip !== 'local'
+      ? crypto.createHash('sha256').update(`${process.env.ADMIN_AUDIT_IP_SALT || process.env.ADMIN_ACCESS_KEY || 'orion-audit'}:${ip}`).digest('hex')
+      : null;
+    const safeDetails = String(details || '').replace(/(?:\d{1,3}\.){3}\d{1,3}/g, '[IP]').slice(0, 400);
     adminAuditLogs.unshift({
       id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      timestamp: new Date().toISOString(),
-      action,
-      details,
-      ip,
+      timestamp,
+      action: String(action).slice(0, 80),
+      details: safeDetails,
+      ip: ipHash ? 'hashed' : 'unknown',
     });
     if (adminAuditLogs.length > 200) adminAuditLogs.pop();
+
+    // Persistent append-only audit storage; never block the editorial request on logging.
+    try {
+      const supabase = getServerSupabaseClient();
+      if (supabase) {
+        void (async () => {
+          try {
+            const { error } = await supabase.from('admin_audit_logs').insert({
+              created_at: timestamp,
+              action: String(action).slice(0, 80),
+              details: safeDetails,
+              actor: action.startsWith('SYSTEM_') ? 'system' : 'admin',
+              ip_hash: ipHash,
+              metadata: { source: 'api', version: 1 },
+            });
+            if (error) console.warn('[Orion audit persistence]:', error.message.slice(0, 180));
+          } catch (error) {
+            const message = error instanceof Error ? error.message : 'unknown error';
+            console.warn('[Orion audit persistence]:', message.slice(0, 180));
+          }
+        })();
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'unknown error';
+      console.warn('[Orion audit persistence]:', message.slice(0, 180));
+    }
   }
 
   function extractTokenFromRequest(req: Request): { token: string; viaCookie: boolean } {
@@ -465,7 +497,7 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
       if (attempt.count >= 5) {
         attempt.lockedUntil = now + 15 * 60 * 1000;
         loginAttempts.set(ip, attempt);
-        recordAudit('ADMIN_LOGIN_LOCKED', `IP ${ip} zablokovaná po 5 neúspešných pokusoch`, ip);
+        recordAudit('ADMIN_LOGIN_LOCKED', 'IP adresa zablokovaná po 5 neúspešných pokusoch', ip);
         res.status(429).json({
           error: 'Nesprávny kľúč. Účet je zablokovaný na 15 minút kvôli opakovaným neúspešným pokusom.',
           locked: true,
@@ -473,7 +505,7 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
         return;
       }
       loginAttempts.set(ip, attempt);
-      recordAudit('ADMIN_LOGIN_FAILED', `Neúspešný pokus o prihlásenie z IP ${ip} (pokus ${attempt.count}/5)`, ip);
+      recordAudit('ADMIN_LOGIN_FAILED', `Neúspešný pokus o prihlásenie (pokus ${attempt.count}/5)`, ip);
       res.status(401).json({
         error: `Nesprávny administrátorský kľúč. Zostáva pokusov: ${5 - attempt.count}.`,
       });
@@ -550,8 +582,38 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
     res.json({ ok: true, message: 'Administrátorský kľúč bol úspešne zmenený. Prihláste sa prosím znovu.' });
   });
 
-  router.get('/admin/audit-logs', verifyAdminAuthMiddleware, (_req: Request, res: Response) => {
-    res.json({ logs: adminAuditLogs });
+  router.get('/admin/audit-logs', verifyAdminAuthMiddleware, async (_req: Request, res: Response) => {
+    try {
+      const supabase = getServerSupabaseClient();
+      if (supabase) {
+        const { data, error } = await supabase
+          .from('admin_audit_logs')
+          .select('id, created_at, action, details, actor, ip_hash, metadata')
+          .order('created_at', { ascending: false })
+          .limit(200);
+        if (!error && data) {
+          res.json({
+            logs: data.map((entry) => ({
+              id: entry.id,
+              timestamp: entry.created_at,
+              action: entry.action,
+              details: entry.details,
+              actor: entry.actor,
+              ip: entry.ip_hash ? 'hashed' : 'unknown',
+              metadata: entry.metadata,
+            })),
+            source: 'supabase',
+          });
+          return;
+        }
+        if (error) console.warn('[Orion audit read]:', error.message.slice(0, 180));
+      }
+      res.json({ logs: adminAuditLogs, source: 'memory-fallback' });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'unknown error';
+      console.warn('[Orion audit read]:', message.slice(0, 180));
+      res.json({ logs: adminAuditLogs, source: 'memory-fallback' });
+    }
   });
 
   router.post('/admin/audit-log', verifyAdminAuthMiddleware, (req: Request, res: Response) => {
