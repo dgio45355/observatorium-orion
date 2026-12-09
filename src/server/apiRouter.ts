@@ -164,7 +164,7 @@ export function createApiRouter() {
   router.get('/health', (_req: Request, res: Response) => {
     res.json({
       ok: true,
-      service: 'Observatórium Orion – Akadémia Orion',
+      service: 'Observatórium Orion – Arnutovce API',
       aiConfigured: Boolean(process.env.GEMINI_API_KEY),
       model: 'gemini-4-hydrogen',
     });
