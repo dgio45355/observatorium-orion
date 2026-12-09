@@ -381,7 +381,7 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
     const ipHash = ip && ip !== 'local'
       ? crypto.createHash('sha256').update(`${process.env.ADMIN_AUDIT_IP_SALT || process.env.ADMIN_ACCESS_KEY || 'orion-audit'}:${ip}`).digest('hex')
       : null;
-    const safeDetails = String(details || '').replace(/(?:\\d{1,3}\\.){3}\\d{1,3}/g, '[IP]').slice(0, 400);
+    const safeDetails = String(details || '').replace(/(?:\d{1,3}\.){3}\d{1,3}/g, '[IP]').slice(0, 400);
     adminAuditLogs.unshift({
       id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       timestamp,
