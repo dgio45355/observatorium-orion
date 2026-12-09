@@ -675,6 +675,11 @@ export class SupabaseMagazineRepository implements MagazineRepository {
       }
     }
 
+    // Keep the database diagnostic in server logs only; never expose raw DB details to the browser.
+    console.error('[Supabase magazine insert failed]', {
+      code: lastError?.code || 'UNKNOWN',
+      message: (lastError?.message || 'No database error message').slice(0, 500),
+    });
     throw new RepositoryError(
       lastError?.code === '23505'
         ? 'Článok s rovnakým ID alebo slugom už existuje.'
