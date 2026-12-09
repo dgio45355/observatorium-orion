@@ -344,6 +344,8 @@ export function mapArticleToDbRow(article: MagazineArticle): Record<string, unkn
   const safe = enforceEditorialInvariants(article);
   return {
     id: safe.id,
+    // The deployed magazine_articles schema requires the complete JSONB article payload.
+    article: safe,
     slug: safe.slug,
     title: safe.title,
     category_id: safe.categoryId,
