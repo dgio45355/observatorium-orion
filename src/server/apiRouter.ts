@@ -395,19 +395,22 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
     try {
       const supabase = getServerSupabaseClient();
       if (supabase) {
-        void supabase.from('admin_audit_logs').insert({
-          created_at: timestamp,
-          action: String(action).slice(0, 80),
-          details: safeDetails,
-          actor: action.startsWith('SYSTEM_') ? 'system' : 'admin',
-          ip_hash: ipHash,
-          metadata: { source: 'api', version: 1 },
-        }).then(({ error }) => {
-          if (error) console.warn('[Orion audit persistence]:', error.message.slice(0, 180));
-        }).catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : 'unknown error';
-          console.warn('[Orion audit persistence]:', message.slice(0, 180));
-        });
+        void (async () => {
+          try {
+            const { error } = await supabase.from('admin_audit_logs').insert({
+              created_at: timestamp,
+              action: String(action).slice(0, 80),
+              details: safeDetails,
+              actor: action.startsWith('SYSTEM_') ? 'system' : 'admin',
+              ip_hash: ipHash,
+              metadata: { source: 'api', version: 1 },
+            });
+            if (error) console.warn('[Orion audit persistence]:', error.message.slice(0, 180));
+          } catch (error) {
+            const message = error instanceof Error ? error.message : 'unknown error';
+            console.warn('[Orion audit persistence]:', message.slice(0, 180));
+          }
+        })();
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'unknown error';
