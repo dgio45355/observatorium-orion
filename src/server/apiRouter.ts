@@ -1,6 +1,10 @@
 import express, { Request, Response, NextFunction } from 'express';
 import { GoogleGenAI } from '@google/genai';
 import crypto from 'crypto';
+import { MagazinePersistenceService } from './persistence';
+import { RepositoryError } from './magazineRepository';
+import { filterAndSortArticles } from '../utils/magazineLogic';
+import { MagazineCategoryId } from '../types/magazine';
 
 type OrionMode =
   | 'astronomer'
@@ -22,6 +26,10 @@ interface GroundedSource {
   url: string;
 }
 
+export interface ApiRouterOptions {
+  persistence?: MagazinePersistenceService;
+}
+
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const RATE_BUCKET = new Map<string, { count: number; resetAt: number }>();
 
@@ -37,6 +45,47 @@ function checkRateLimit(ip: string): boolean {
   }
   entry.count += 1;
   return true;
+}
+
+function parseCookieHeader(cookieHeader?: string): Record<string, string> {
+  const parsed: Record<string, string> = {};
+  if (!cookieHeader || typeof cookieHeader !== 'string') return parsed;
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const rawVal = part.slice(idx + 1).trim();
+    if (!key) continue;
+    try {
+      parsed[key] = decodeURIComponent(rawVal);
+    } catch {
+      parsed[key] = rawVal;
+    }
+  }
+  return parsed;
+}
+
+function safeEqualSecret(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  const hashA = crypto.createHash('sha256').update(a, 'utf8').digest();
+  const hashB = crypto.createHash('sha256').update(b, 'utf8').digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function isOriginAllowedForCookieMutation(req: Request): boolean {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  const envOrigins = (process.env.ALLOWED_ORIGINS || 'https://dgio45355.github.io')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const devOrigins =
+    process.env.NODE_ENV === 'production'
+      ? []
+      : ['http://localhost:3000', 'http://127.0.0.1:3000'];
+  const allowed = new Set([...envOrigins, ...devOrigins]);
+  return allowed.has(origin);
 }
 
 function getModeDirective(mode: OrionMode, depth?: string): string {
@@ -158,16 +207,42 @@ function buildUserContents(body: {
   return { parts };
 }
 
-export function createApiRouter() {
-  const router = express.Router();
+function handlePersistenceError(err: unknown, res: Response, fallbackMsg: string): void {
+  if (err instanceof RepositoryError) {
+    res.status(err.statusCode).json({ error: err.message, code: err.code });
+    return;
+  }
+  console.warn('[Magazine Persistence error]:', err instanceof Error ? err.message.slice(0, 160) : 'Unknown error');
+  res.status(503).json({ error: fallbackMsg, code: 'PERSISTENCE_UNAVAILABLE' });
+}
 
-  router.get('/health', (_req: Request, res: Response) => {
-    res.json({
-      ok: true,
-      service: 'Observatórium Orion – Arnutovce API',
-      aiConfigured: Boolean(process.env.GEMINI_API_KEY),
-      model: 'gemini-4-hydrogen',
-    });
+export function createApiRouter(options: ApiRouterOptions = {}) {
+  const router = express.Router();
+  const persistence = options.persistence ?? new MagazinePersistenceService();
+
+  router.get('/health', async (_req: Request, res: Response) => {
+    try {
+      const dbStatus = await persistence.getStatus();
+      res.json({
+        ok: true,
+        service: 'Observatórium Orion – Arnutovce API',
+        aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+        model: 'gemini-4-hydrogen',
+        supabaseConfigured: dbStatus.configured,
+        databaseAvailable: dbStatus.available,
+        databaseTableReady: dbStatus.tableReady,
+      });
+    } catch {
+      res.json({
+        ok: true,
+        service: 'Observatórium Orion – Arnutovce API',
+        aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+        model: 'gemini-4-hydrogen',
+        supabaseConfigured: false,
+        databaseAvailable: false,
+        databaseTableReady: false,
+      });
+    }
   });
 
   router.post('/orion-ai', async (req: Request, res: Response) => {
@@ -287,9 +362,9 @@ export function createApiRouter() {
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'AI draft error';
-      console.warn('[Magazin AI Draft error]:', msg.slice(0, 200));
+      console.warn('[Orion AI error]:', msg.slice(0, 200));
       res.status(502).json({
-        error: 'Generovanie redakčného AI návrhu zlyhalo. Skúste zadať konkrétnejšiu tému alebo to skúste o chvíľu znova.',
+        error: 'Nepodarilo sa získať odpoveď od Orion AI. Skúste to prosím o chvíľu znova.',
       });
     }
   });
@@ -311,17 +386,36 @@ export function createApiRouter() {
     if (adminAuditLogs.length > 200) adminAuditLogs.pop();
   }
 
-  function verifyAdminAuthMiddleware(req: Request, res: Response, next: NextFunction) {
+  function extractTokenFromRequest(req: Request): { token: string; viaCookie: boolean } {
     const authHeader = req.headers.authorization;
-    let token = '';
     if (authHeader && authHeader.startsWith('Bearer ')) {
-      token = authHeader.slice(7).trim();
-    } else if (req.cookies && (req.cookies as Record<string, string>).orion_admin_token) {
-      token = (req.cookies as Record<string, string>).orion_admin_token;
+      return { token: authHeader.slice(7).trim(), viaCookie: false };
     }
+    const reqCookies =
+      (req.cookies as Record<string, string> | undefined) ??
+      parseCookieHeader(req.headers.cookie);
+    if (reqCookies.orion_admin_token) {
+      return { token: reqCookies.orion_admin_token, viaCookie: true };
+    }
+    return { token: '', viaCookie: false };
+  }
+
+  function verifyAdminAuthMiddleware(req: Request, res: Response, next: NextFunction) {
+    const { token, viaCookie } = extractTokenFromRequest(req);
 
     if (!token) {
       res.status(401).json({ error: 'Chýba administrátorský token. Prístup zamietnutý.' });
+      return;
+    }
+
+    if (
+      viaCookie &&
+      req.method !== 'GET' &&
+      req.method !== 'HEAD' &&
+      req.method !== 'OPTIONS' &&
+      !isOriginAllowedForCookieMutation(req)
+    ) {
+      res.status(403).json({ error: 'Požiadavka bola zamietnutá ochranou proti CSRF.' });
       return;
     }
 
@@ -364,16 +458,7 @@ export function createApiRouter() {
       return;
     }
 
-    let match = false;
-    try {
-      const bufA = Buffer.from(inputKey);
-      const bufB = Buffer.from(currentAdminKey);
-      if (bufA.length === bufB.length) {
-        match = crypto.timingSafeEqual(bufA, bufB);
-      }
-    } catch {
-      match = inputKey === currentAdminKey;
-    }
+    const match = safeEqualSecret(inputKey, currentAdminKey);
 
     if (!match) {
       attempt.count += 1;
@@ -402,10 +487,11 @@ export function createApiRouter() {
 
     recordAudit('ADMIN_LOGIN_SUCCESS', 'Administrátor úspešne odomkol magazín', ip);
 
+    const isHttps = Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
     res.cookie('orion_admin_token', token, {
       httpOnly: true,
-      secure: req.secure || req.headers['x-forwarded-proto'] === 'https',
-      sameSite: 'strict',
+      secure: isHttps,
+      sameSite: isHttps ? 'none' : 'lax',
       maxAge: 30 * 60 * 1000,
     });
 
@@ -421,17 +507,16 @@ export function createApiRouter() {
   });
 
   router.post('/admin/logout', (req: Request, res: Response) => {
-    const authHeader = req.headers.authorization;
-    let token = '';
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      token = authHeader.slice(7).trim();
-    } else if (req.cookies && (req.cookies as Record<string, string>).orion_admin_token) {
-      token = (req.cookies as Record<string, string>).orion_admin_token;
-    }
+    const { token } = extractTokenFromRequest(req);
     if (token) {
       activeAdminSessions.delete(token);
     }
-    res.clearCookie('orion_admin_token');
+    const isHttps = Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
+    res.clearCookie('orion_admin_token', {
+      httpOnly: true,
+      secure: isHttps,
+      sameSite: isHttps ? 'none' : 'lax',
+    });
     recordAudit('ADMIN_LOGOUT', 'Administrátor sa odhlásil', req.ip || 'local');
     res.json({ ok: true });
   });
@@ -443,18 +528,7 @@ export function createApiRouter() {
     const newKey = typeof body.newKey === 'string' ? body.newKey.trim() : '';
     const confirmKey = typeof body.confirmKey === 'string' ? body.confirmKey.trim() : '';
 
-    let oldMatch = false;
-    try {
-      const bufA = Buffer.from(oldKey);
-      const bufB = Buffer.from(currentAdminKey);
-      if (bufA.length === bufB.length) {
-        oldMatch = crypto.timingSafeEqual(bufA, bufB);
-      }
-    } catch {
-      oldMatch = oldKey === currentAdminKey;
-    }
-
-    if (!oldMatch) {
+    if (!safeEqualSecret(oldKey, currentAdminKey)) {
       res.status(400).json({ error: 'Pôvodný administrátorský kľúč je nesprávny.' });
       return;
     }
@@ -483,9 +557,323 @@ export function createApiRouter() {
   router.post('/admin/audit-log', verifyAdminAuthMiddleware, (req: Request, res: Response) => {
     const body = (req.body || {}) as { action?: string; details?: string };
     if (body.action && body.details) {
-      recordAudit(body.action, body.details, req.ip || 'local');
+      recordAudit(
+        String(body.action).slice(0, 80),
+        String(body.details).slice(0, 400),
+        req.ip || 'local'
+      );
     }
     res.json({ ok: true });
+  });
+
+  // =========================================================================
+  // PUBLIC MAGAZINE ROUTES (strictly approved, published, non-archived)
+  // =========================================================================
+
+  router.get('/magazine/articles', async (req: Request, res: Response) => {
+    try {
+      const feed = await persistence.getPublicArticlesFeed();
+      const rawQuery = typeof req.query.q === 'string' ? req.query.q.slice(0, 120) : '';
+      const rawCategory =
+        typeof req.query.categoryId === 'string'
+          ? (req.query.categoryId.slice(0, 60) as MagazineCategoryId | 'all')
+          : 'all';
+
+      const articles =
+        rawQuery || rawCategory !== 'all'
+          ? filterAndSortArticles(feed.articles, {
+              query: rawQuery,
+              categoryId: rawCategory,
+              tag: 'all',
+              astronomicalObject: '',
+              sourceOrganization: '',
+              dateFrom: '',
+              dateTo: '',
+              sortBy: 'newest',
+            })
+          : feed.articles;
+
+      res.json({
+        ok: true,
+        articles,
+        source: feed.source,
+        dbAvailable: feed.dbAvailable,
+        configured: feed.configured,
+        ...(feed.warning ? { warning: feed.warning } : {}),
+      });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa načítať verejný zoznam článkov.');
+    }
+  });
+
+  router.get('/magazine/articles/:slug', async (req: Request, res: Response) => {
+    try {
+      const slug = String(req.params.slug || '').trim().slice(0, 220);
+      if (!slug) {
+        res.status(400).json({ error: 'Chýba slug článku.' });
+        return;
+      }
+      const article = await persistence.getPublicArticleBySlug(slug);
+      if (!article) {
+        res.status(404).json({ error: 'Publikovaný článok sa nenašiel.' });
+        return;
+      }
+      res.json({ ok: true, article });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa načítať článok.');
+    }
+  });
+
+  router.get('/magazine/sitemap.xml', async (_req: Request, res: Response) => {
+    try {
+      const xml = await persistence.getPublicSitemapXml();
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.send(xml);
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa vygenerovať mapu stránky magazínu.');
+    }
+  });
+
+  // =========================================================================
+  // ADMIN-ONLY MAGAZINE ROUTES (authenticated editorial workflow + Supabase)
+  // =========================================================================
+
+  router.get('/admin/magazine/status', verifyAdminAuthMiddleware, async (_req: Request, res: Response) => {
+    try {
+      const status = await persistence.getStatus();
+      res.json({ ok: true, ...status });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa overiť stav databázy Supabase.');
+    }
+  });
+
+  router.get('/admin/magazine/articles', verifyAdminAuthMiddleware, async (_req: Request, res: Response) => {
+    try {
+      const result = await persistence.getAdminArticles();
+      res.json({
+        ok: true,
+        articles: result.articles,
+        source: result.source,
+        dbAvailable: result.dbAvailable,
+        configured: result.configured,
+        ...(result.warning ? { warning: result.warning } : {}),
+      });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa načítať redakčné články.');
+    }
+  });
+
+  router.post('/admin/magazine/articles', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    try {
+      const created = await persistence.createArticle(req.body);
+      recordAudit(
+        'MAGAZINE_ARTICLE_CREATE',
+        `Vytvorený článok "${created.article.title}" (${created.article.id}) [${created.article.status}]`,
+        req.ip || 'local'
+      );
+      res.status(201).json({ ok: true, article: created.article, source: created.source });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa uložiť nový článok do Supabase.');
+    }
+  });
+
+  router.put('/admin/magazine/articles/:id', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id || '').trim().slice(0, 160);
+      const updated = await persistence.updateArticle(id, req.body);
+      recordAudit(
+        'MAGAZINE_ARTICLE_UPDATE',
+        `Upravený článok "${updated.article.title}" (${updated.article.id}) [${updated.article.status}]`,
+        req.ip || 'local'
+      );
+      res.json({ ok: true, article: updated.article, source: updated.source });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa aktualizovať článok v Supabase.');
+    }
+  });
+
+  router.post('/admin/magazine/articles/:id/approve', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id || '').trim().slice(0, 160);
+      const publish = Boolean((req.body as { publish?: boolean } | undefined)?.publish);
+      const result = await persistence.approveArticle(id, publish);
+      recordAudit(
+        publish ? 'MAGAZINE_ARTICLE_PUBLISH' : 'MAGAZINE_ARTICLE_APPROVE',
+        `${publish ? 'Publikovaný' : 'Schválený'} článok "${result.article.title}" (${result.article.id})`,
+        req.ip || 'local'
+      );
+      res.json({ ok: true, article: result.article, source: result.source });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa schváliť článok v Supabase.');
+    }
+  });
+
+  router.post('/admin/magazine/articles/:id/unapprove', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id || '').trim().slice(0, 160);
+      const result = await persistence.unapproveArticle(id);
+      recordAudit(
+        'MAGAZINE_ARTICLE_UNAPPROVE',
+        `Zrušené schválenie článku "${result.article.title}" (${result.article.id})`,
+        req.ip || 'local'
+      );
+      res.json({ ok: true, article: result.article, source: result.source });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa zrušiť schválenie článku.');
+    }
+  });
+
+  router.post('/admin/magazine/articles/:id/archive', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id || '').trim().slice(0, 160);
+      const result = await persistence.archiveArticle(id);
+      recordAudit(
+        'MAGAZINE_ARTICLE_ARCHIVE',
+        `Archivovaný článok "${result.article.title}" (${result.article.id})`,
+        req.ip || 'local'
+      );
+      res.json({ ok: true, article: result.article, source: result.source });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa archivovať článok.');
+    }
+  });
+
+  router.post('/admin/magazine/articles/:id/restore', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id || '').trim().slice(0, 160);
+      const result = await persistence.restoreArticle(id);
+      recordAudit(
+        'MAGAZINE_ARTICLE_RESTORE',
+        `Obnovený článok "${result.article.title}" (${result.article.id})`,
+        req.ip || 'local'
+      );
+      res.json({ ok: true, article: result.article, source: result.source });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa obnoviť článok z archívu.');
+    }
+  });
+
+  router.delete('/admin/magazine/articles/:id', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id || '').trim().slice(0, 160);
+      const result = await persistence.deleteArticle(id);
+      recordAudit('MAGAZINE_ARTICLE_DELETE', `Odstránený článok (${id})`, req.ip || 'local');
+      res.json({ ok: true, deleted: result.deleted, id });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa odstrániť článok zo Supabase.');
+    }
+  });
+
+  router.post('/admin/magazine/sync-seed', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    try {
+      const syncResult = await persistence.syncSeedArticles();
+      recordAudit(
+        'MAGAZINE_SEED_SYNC',
+        `Synchronizované predvolené články: pridaných ${syncResult.inserted}, zachovaných ${syncResult.skipped}`,
+        req.ip || 'local'
+      );
+      res.json({ ok: true, ...syncResult });
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa synchronizovať články do Supabase.');
+    }
+  });
+
+  router.post('/magazine/ai-draft', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      res.status(503).json({
+        error: 'GEMINI_API_KEY nie je nakonfigurovaný na serveri.',
+        serviceUnconfigured: true,
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      focusTopic?: string;
+      preferredOrganization?: string;
+      weeklyCheckMode?: boolean;
+    };
+    const focusTopic = typeof body.focusTopic === 'string' ? body.focusTopic.trim().slice(0, 240) : '';
+    const preferredOrg =
+      typeof body.preferredOrganization === 'string' && body.preferredOrganization.trim()
+        ? body.preferredOrganization.trim().slice(0, 80)
+        : 'ESO';
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+          headers: { 'User-Agent': 'aistudio-build' },
+        },
+      });
+
+      const systemInstruction = [
+        'Si vedecký redaktor Astronomického magazínu Observatória Orion – Arnutovce.',
+        'Vráť striktne validný JSON objekt bez markdown blokov so schémou:',
+        '{"shouldPublishProposal": boolean, "relevanceReason": string, "article": {"title": string, "suggestedCategoryId": "astronomicke-novinky"|"slnecna-sustava"|"hviezdy-hmloviny-galaxie"|"cierne-diery"|"kozmonautika"|"teleskopy-technika"|"aktualne-na-oblohe"|"vedecke-vyskumy"|"historia-astronomie"|"zo-zivota-orionu", "heroAlt": string, "intro": string, "publishedAt": "YYYY-MM-DD", "createdAt": string, "sections": [{"id": string, "heading": string, "paragraphs": [string]}], "astronomicalObjects": [string], "sourceOrganizations": [string], "verificationLevel": "Potvrdený objav"|"Vedecká hypotéza"|"Predbežný výsledok"|"Pozorovanie a prax", "verificationSummary": string, "adminSourcesForReview": [{"organization": string, "title": string, "note": string, "url": string}], "linkedEventSlugs": []}}',
+        'Píš po slovensky, vecne a vedecky presne. Nikdy nevymýšľaj falošné údaje ani neexistujúce URL.',
+      ].join('\n');
+
+      const prompt = focusTopic
+        ? `Priprav odborný redakčný návrh astronomického článku na tému "${focusTopic}" s dôrazom na overené zdroje organizácie ${preferredOrg}.`
+        : `Priprav týždenný redakčný návrh aktuálnej overenej astronomickej témy so zameraním na zdroje ${preferredOrg}.`;
+
+      let response;
+      let usedGrounding = false;
+      try {
+        response = await ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: prompt,
+          config: {
+            systemInstruction,
+            tools: [{ googleSearch: {} }],
+          },
+        });
+        usedGrounding = true;
+      } catch {
+        response = await ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: prompt,
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+          },
+        });
+      }
+
+      const rawText = response?.text?.trim() || '';
+      const cleanJson = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      const parsed = JSON.parse(cleanJson) as Record<string, unknown>;
+      const groundedSources = usedGrounding ? extractSafeGroundingSources(response) : [];
+
+      recordAudit(
+        'MAGAZINE_AI_DRAFT',
+        `Vygenerovaný AI redakčný návrh (téma: ${focusTopic || 'týždenná rešerš'})`,
+        req.ip || 'local'
+      );
+
+      res.json({
+        shouldPublishProposal: Boolean(parsed.shouldPublishProposal ?? parsed.article),
+        relevanceReason:
+          typeof parsed.relevanceReason === 'string'
+            ? parsed.relevanceReason
+            : 'Návrh pripravený do fronty na kontrolu administrátorom.',
+        article: parsed.article,
+        groundedSources,
+        modelUsed: 'gemini-4-hydrogen',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'AI draft failed';
+      console.warn('[Magazin AI Draft error]:', msg.slice(0, 200));
+      res.status(502).json({
+        error: 'Generovanie redakčného AI návrhu zlyhalo. Skúste zadať konkrétnejšiu tému alebo to skúste o chvíľu znova.',
+      });
+    }
   });
 
   return router;

@@ -18,19 +18,32 @@ import {
 import { requestAiMagazineDraft } from '../../utils/magazineAiService';
 import { AiScheduleConfig } from '../../utils/magazineStore';
 
+import { MagazineDbStatus } from '../../utils/magazineApiClient';
+
+export interface AdminMutationOutcome {
+  ok: boolean;
+  error?: string;
+  message?: string;
+}
+
 interface MagazineAdminPanelProps {
   articles: MagazineArticle[];
   categories: MagazineCategory[];
   events: MagazineEvent[];
   session: MagazineUserSession;
   aiSchedule: AiScheduleConfig;
+  dbStatus?: MagazineDbStatus | null;
   onUpdateStatus: (
     articleId: string,
     status: EditorialStatus,
     options?: { scheduledPublishAt?: string; archived?: boolean }
-  ) => void;
-  onSaveArticle: (article: MagazineArticle) => void;
-  onDeleteArticle?: (articleId: string) => void;
+  ) => Promise<AdminMutationOutcome> | void;
+  onSaveArticle: (
+    article: MagazineArticle,
+    isNew?: boolean
+  ) => Promise<AdminMutationOutcome> | void;
+  onDeleteArticle?: (articleId: string) => Promise<AdminMutationOutcome> | void;
+  onSyncSeed?: () => Promise<AdminMutationOutcome>;
   onUpdateAiSchedule: (patch: Partial<AiScheduleConfig>) => void;
   onSignInAdmin: () => void;
   onSignOutAdmin?: () => void;
@@ -65,9 +78,11 @@ export function MagazineAdminPanel({
   events,
   session,
   aiSchedule,
+  dbStatus,
   onUpdateStatus,
   onSaveArticle,
   onDeleteArticle,
+  onSyncSeed,
   onUpdateAiSchedule,
   onSignInAdmin,
   onSignOutAdmin,
@@ -120,6 +135,12 @@ export function MagazineAdminPanel({
 
   const [editingArticle, setEditingArticle] = useState<MagazineArticle | null>(null);
   const [editorBodyText, setEditorBodyText] = useState('');
+  const [crudBusyId, setCrudBusyId] = useState<string | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [actionFeedback, setActionFeedback] = useState<{
+    kind: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   // Verify server session on mount
   useEffect(() => {
@@ -133,6 +154,7 @@ export function MagazineAdminPanel({
             'Content-Type': 'application/json',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
+          credentials: 'include',
         });
         if (res.ok) {
           const data = await res.json();
@@ -184,6 +206,7 @@ export function MagazineAdminPanel({
       const res = await fetch(apiUrl('/api/admin/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ key: loginKeyInput.trim() }),
       });
       const data = await res.json();
@@ -344,9 +367,9 @@ export function MagazineAdminPanel({
     setActiveAdminTab('article-new');
   };
 
-  const handleSaveEditor = (e: FormEvent) => {
-    e.preventDefault();
+  const saveEditorWithMode = async (asDraft: boolean) => {
     if (!editingArticle) return;
+    setActionFeedback(null);
 
     const sections: MagazineArticle['sections'] = [];
     const blocks = editorBodyText.split(/^##\s+/gm).filter(Boolean);
@@ -371,23 +394,99 @@ export function MagazineAdminPanel({
 
     const updated: MagazineArticle = {
       ...editingArticle,
-      slug: slugifySk(editingArticle.title),
+      slug: editingArticle.slug || slugifySk(editingArticle.title),
       sections,
+      status: asDraft
+        ? editingArticle.generatedByAi
+          ? 'Čaká na schválenie'
+          : 'Rozpracované'
+        : editingArticle.status,
+      approvedByAdmin: asDraft ? false : editingArticle.approvedByAdmin,
       seo: buildArticleSeoMeta(editingArticle),
     };
 
-    onSaveArticle(updated);
-    setAiMessage({ kind: 'success', text: `Článok „${updated.title}“ bol úspešne uložený.` });
+    const isNew = activeAdminTab === 'article-new';
+    setCrudBusyId(updated.id);
+    const outcome = await onSaveArticle(updated, isNew);
+    setCrudBusyId(null);
+
+    if (outcome && !outcome.ok) {
+      setActionFeedback({
+        kind: 'error',
+        text: outcome.error || 'Uloženie článku do databázy Supabase zlyhalo.',
+      });
+      return;
+    }
+
+    setActionFeedback({
+      kind: 'success',
+      text: asDraft
+        ? `Koncept článku „${updated.title}“ bol uložený do databázy.`
+        : `Článok „${updated.title}“ bol úspešne uložený do databázy.`,
+    });
     setActiveAdminTab('articles-list');
+    fetchAuditLogs();
+  };
+
+  const handleSaveEditor = (e: FormEvent) => {
+    e.preventDefault();
+    void saveEditorWithMode(false);
+  };
+
+  const handleStatusAction = async (
+    articleId: string,
+    status: EditorialStatus,
+    options?: { scheduledPublishAt?: string; archived?: boolean },
+    successLabel?: string
+  ) => {
+    setActionFeedback(null);
+    setCrudBusyId(articleId);
+    const outcome = await onUpdateStatus(articleId, status, options);
+    setCrudBusyId(null);
+    if (outcome && !outcome.ok) {
+      setActionFeedback({
+        kind: 'error',
+        text: outcome.error || 'Aktualizácia stavu článku v Supabase zlyhala.',
+      });
+      return;
+    }
+    setActionFeedback({
+      kind: 'success',
+      text: successLabel || `Stav článku bol aktualizovaný (${status}).`,
+    });
+    fetchAuditLogs();
+  };
+
+  const handleSyncSeed = async () => {
+    if (!onSyncSeed) return;
+    setActionFeedback(null);
+    setSyncBusy(true);
+    const outcome = await onSyncSeed();
+    setSyncBusy(false);
+    if (!outcome.ok) {
+      setActionFeedback({
+        kind: 'error',
+        text: outcome.error || 'Synchronizácia článkov do Supabase zlyhala.',
+      });
+      return;
+    }
+    setActionFeedback({
+      kind: 'success',
+      text: outcome.message || 'Články boli synchronizované do Supabase.',
+    });
+    fetchAuditLogs();
   };
 
   const handleRequestAiDraft = async () => {
     setAiBusy(true);
     setAiMessage(null);
+    setActionFeedback(null);
     try {
+      const token = sessionStorage.getItem('orion_admin_jwt') || undefined;
       const res = await requestAiMagazineDraft({
         focusTopic: aiTopic,
         preferredOrganization: aiPreferredOrg,
+        adminToken: token,
       });
       if (res.error) {
         setAiMessage({ kind: 'warn', text: res.error });
@@ -395,12 +494,21 @@ export function MagazineAdminPanel({
         return;
       }
       if (res.draftArticle) {
-        onSaveArticle(res.draftArticle);
+        const outcome = await onSaveArticle(res.draftArticle, true);
+        if (outcome && !outcome.ok) {
+          setAiMessage({
+            kind: 'warn',
+            text: `AI návrh bol vytvorený, ale zápis do Supabase zlyhal: ${outcome.error || 'databáza nedostupná'}`,
+          });
+          setAiBusy(false);
+          return;
+        }
         setStatusFilter('Čaká na schválenie');
         setAiMessage({
           kind: 'success',
           text: `AI pripravila návrh „${res.draftArticle.title}“ do fronty „Čaká na schválenie“. Bez vášho schválenia nebude publikovaný.`,
         });
+        fetchAuditLogs();
       }
     } catch {
       setAiMessage({ kind: 'warn', text: 'AI rešerš zlyhala.' });
@@ -536,6 +644,28 @@ export function MagazineAdminPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          {dbStatus && (
+            <span
+              className={`px-3 py-1.5 rounded-xl text-xs font-mono border ${
+                dbStatus.available
+                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
+                  : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+              }`}
+              title={dbStatus.message}
+            >
+              {dbStatus.available ? 'Supabase pripojené' : 'Supabase nedostupné'}
+            </span>
+          )}
+          {onSyncSeed && (
+            <button
+              type="button"
+              onClick={handleSyncSeed}
+              disabled={syncBusy}
+              className="px-3.5 py-2.5 rounded-xl bg-surface-container-high border border-outline-variant/50 text-xs sm:text-sm text-on-surface hover:border-primary/60 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {syncBusy ? 'Synchronizujem…' : 'Synchronizovať do Supabase'}
+            </button>
+          )}
           <button
             type="button"
             onClick={openNewArticleEditor}
@@ -554,6 +684,31 @@ export function MagazineAdminPanel({
           </button>
         </div>
       </div>
+
+      {dbStatus && !dbStatus.available && (
+        <div className="rounded-xl bg-amber-950/40 border border-amber-500/45 px-4 py-3 text-xs text-amber-200">
+          <strong>Databáza Supabase nie je dostupná:</strong> {dbStatus.message} Zmeny sa nedajú trvalo zapísať do Supabase, kým sa databáza a serverové premenné nesprístupnia.
+        </div>
+      )}
+
+      {actionFeedback && (
+        <div
+          className={`rounded-xl border px-4 py-3 text-xs flex items-center justify-between gap-3 ${
+            actionFeedback.kind === 'success'
+              ? 'bg-emerald-950/45 border-emerald-500/50 text-emerald-200'
+              : 'bg-error/15 border-error/45 text-error'
+          }`}
+        >
+          <span>{actionFeedback.text}</span>
+          <button
+            type="button"
+            onClick={() => setActionFeedback(null)}
+            className="text-xs underline cursor-pointer shrink-0"
+          >
+            Zavrieť
+          </button>
+        </div>
+      )}
 
       {/* Admin Section Tabs Navigation (15 sections representation) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-outline-variant/30 text-xs font-medium">
@@ -763,22 +918,88 @@ export function MagazineAdminPanel({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
-                        {art.status === 'Čaká na schválenie' && (
+                        {!art.archived && (!art.approvedByAdmin || art.status === 'Čaká na schválenie' || art.status === 'Rozpracované' || art.status === 'Odmietnuté') && (
                           <button
                             type="button"
-                            onClick={() => onUpdateStatus(art.id, 'Schválené')}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer"
+                            disabled={crudBusyId === art.id}
+                            onClick={() =>
+                              void handleStatusAction(
+                                art.id,
+                                'Schválené',
+                                { archived: false },
+                                `Článok „${art.title}“ bol schválený.`
+                              )
+                            }
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                           >
                             Schváliť
                           </button>
                         )}
-                        {art.status !== 'Publikované' && (
+                        {!art.archived && art.status !== 'Publikované' && (
                           <button
                             type="button"
-                            onClick={() => onUpdateStatus(art.id, 'Publikované')}
-                            className="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold cursor-pointer"
+                            disabled={crudBusyId === art.id}
+                            onClick={() =>
+                              void handleStatusAction(
+                                art.id,
+                                'Publikované',
+                                { archived: false },
+                                `Článok „${art.title}“ bol schválený a publikovaný.`
+                              )
+                            }
+                            className="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold cursor-pointer disabled:opacity-50"
                           >
                             Publikovať
+                          </button>
+                        )}
+                        {!art.archived && (art.approvedByAdmin || art.status === 'Publikované' || art.status === 'Schválené') && (
+                          <button
+                            type="button"
+                            disabled={crudBusyId === art.id}
+                            onClick={() =>
+                              void handleStatusAction(
+                                art.id,
+                                art.generatedByAi ? 'Čaká na schválenie' : 'Rozpracované',
+                                undefined,
+                                `Schválenie článku „${art.title}“ bolo zrušené.`
+                              )
+                            }
+                            className="px-3 py-1.5 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/40 text-amber-200 text-xs font-medium cursor-pointer disabled:opacity-50"
+                          >
+                            Zrušiť schválenie
+                          </button>
+                        )}
+                        {!art.archived ? (
+                          <button
+                            type="button"
+                            disabled={crudBusyId === art.id}
+                            onClick={() =>
+                              void handleStatusAction(
+                                art.id,
+                                art.status,
+                                { archived: true },
+                                `Článok „${art.title}“ bol presunutý do archívu.`
+                              )
+                            }
+                            className="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/50 text-xs font-medium text-on-surface-variant hover:text-on-surface cursor-pointer disabled:opacity-50"
+                          >
+                            Archivovať
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={crudBusyId === art.id}
+                            onClick={() =>
+                              void handleStatusAction(
+                                art.id,
+                                art.status,
+                                { archived: false },
+                                `Článok „${art.title}“ bol obnovený z archívu.`
+                              )
+                            }
+                            className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            Obnoviť
                           </button>
                         )}
                         <button
@@ -817,7 +1038,7 @@ export function MagazineAdminPanel({
               </span>
               <h2 className="font-headline-md text-2xl text-on-surface mt-1">{editingArticle.title}</h2>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => setActiveAdminTab('articles-list')}
@@ -826,10 +1047,19 @@ export function MagazineAdminPanel({
                 Zrušiť
               </button>
               <button
-                type="submit"
-                className="px-5 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container hover:text-on-primary-container cursor-pointer shadow"
+                type="button"
+                disabled={crudBusyId === editingArticle.id}
+                onClick={() => void saveEditorWithMode(true)}
+                className="px-4 py-2 rounded-xl bg-surface-container-high border border-outline-variant/50 text-xs font-medium text-on-surface cursor-pointer disabled:opacity-50"
               >
-                Uložiť článok
+                Uložiť koncept
+              </button>
+              <button
+                type="submit"
+                disabled={crudBusyId === editingArticle.id}
+                className="px-5 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container hover:text-on-primary-container cursor-pointer shadow disabled:opacity-50"
+              >
+                {crudBusyId === editingArticle.id ? 'Ukladám…' : 'Uložiť článok'}
               </button>
             </div>
           </div>
@@ -1147,9 +1377,24 @@ export function MagazineAdminPanel({
               </button>
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   if (onDeleteArticle && deleteTargetId) {
-                    onDeleteArticle(deleteTargetId);
+                    const target = deleteTargetId;
+                    setCrudBusyId(target);
+                    const outcome = await onDeleteArticle(target);
+                    setCrudBusyId(null);
+                    if (outcome && !outcome.ok) {
+                      setActionFeedback({
+                        kind: 'error',
+                        text: outcome.error || 'Odstránenie článku zo Supabase zlyhalo.',
+                      });
+                    } else {
+                      setActionFeedback({
+                        kind: 'success',
+                        text: 'Článok bol trvalo odstránený z databázy.',
+                      });
+                      fetchAuditLogs();
+                    }
                   }
                   setDeleteTargetId(null);
                 }}

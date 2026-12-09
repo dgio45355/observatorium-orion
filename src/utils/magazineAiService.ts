@@ -30,11 +30,19 @@ export async function requestAiMagazineDraft(options: {
   focusTopic?: string;
   preferredOrganization?: string;
   weeklyCheckMode?: boolean;
+  adminToken?: string;
 }): Promise<AiDraftRequestResult> {
   try {
+    const token =
+      options.adminToken ||
+      (typeof window !== 'undefined' ? window.sessionStorage.getItem('orion_admin_jwt') || '' : '');
     const res = await fetch(apiUrl('/api/magazine/ai-draft'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      credentials: 'include',
       body: JSON.stringify({
         focusTopic: options.focusTopic?.trim() || '',
         preferredOrganization: options.preferredOrganization || 'ESO',

@@ -108,7 +108,9 @@ export function computeArticleTags(
 }
 
 export function getPublicArticles(articles: MagazineArticle[]): MagazineArticle[] {
-  return articles.filter((a) => a.status === 'Publikované' && !a.archived);
+  return articles.filter(
+    (a) => a.status === 'Publikované' && !a.archived && Boolean(a.approvedByAdmin)
+  );
 }
 
 export function filterAndSortArticles(
@@ -122,7 +124,9 @@ export function filterAndSortArticles(
   const orgFilter = normalizeTextSk(criteria.sourceOrganization);
 
   const filtered = articles.filter((article) => {
-    if (article.status !== 'Publikované' || article.archived) return false;
+    if (article.status !== 'Publikované' || article.archived || !article.approvedByAdmin) {
+      return false;
+    }
 
     if (criteria.categoryId !== 'all' && article.categoryId !== criteria.categoryId) {
       return false;
@@ -521,4 +525,28 @@ export function transitionArticleStatus(
   }
 
   return updated;
+}
+
+export function validateArticleForPublish(
+  article: MagazineArticle
+): { ok: true } | { ok: false; error: string } {
+  if (!article.title || article.title.trim().length < 3) {
+    return { ok: false, error: 'Titulok článku musí mať aspoň 3 znaky pred publikovaním.' };
+  }
+  if (!article.intro || article.intro.trim().length < 10) {
+    return { ok: false, error: 'Úvod (perex) článku musí mať aspoň 10 znakov pred publikovaním.' };
+  }
+  if (!article.slug || !/^[a-z0-9-]+$/.test(article.slug)) {
+    return { ok: false, error: 'Článok nemá platný URL slug.' };
+  }
+  if (!Array.isArray(article.sections) || article.sections.length === 0) {
+    return { ok: false, error: 'Článok musí obsahovať aspoň jednu textovú sekciu.' };
+  }
+  const hasContent = article.sections.some(
+    (s) => Array.isArray(s.paragraphs) && s.paragraphs.some((p) => p.trim().length > 0)
+  );
+  if (!hasContent) {
+    return { ok: false, error: 'Článok musí obsahovať vyplnený text odsekov.' };
+  }
+  return { ok: true };
 }

@@ -38,6 +38,19 @@ import {
   MagazineStoreState,
   saveMagazineState,
 } from '../utils/magazineStore';
+import {
+  approveAdminMagazineArticle,
+  archiveAdminMagazineArticle,
+  deleteAdminMagazineArticle,
+  fetchAdminMagazineArticles,
+  fetchAdminMagazineStatus,
+  fetchPublicMagazineArticles,
+  MagazineDbStatus,
+  restoreAdminMagazineArticle,
+  saveAdminMagazineArticle,
+  syncSeedMagazineArticles,
+  unapproveAdminMagazineArticle,
+} from '../utils/magazineApiClient';
 import { MagazineAdminPanel } from '../components/magazine/MagazineAdminPanel';
 import { MagazineArticleDetail } from '../components/magazine/MagazineArticleDetail';
 import { MagazineCategoryPage } from '../components/magazine/MagazineCategoryPage';
@@ -106,14 +119,42 @@ export function MagazinPage({
   );
   const [filters, setFilters] = useState<MagazineFilterCriteria>(DEFAULT_FILTERS);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [dbStatus, setDbStatus] = useState<MagazineDbStatus | null>(null);
 
   const articlesSectionRef = useRef<HTMLDivElement>(null);
   const categoriesSectionRef = useRef<HTMLElement>(null);
+  const adminLoadedRef = useRef<boolean>(false);
 
   // Persist consent-guarded store updates
   useEffect(() => {
     saveMagazineState(store);
   }, [store]);
+
+  // Hydrate public published articles from backend Supabase feed on mount
+  useEffect(() => {
+    let active = true;
+    async function loadPublicFeed() {
+      const feed = await fetchPublicMagazineArticles();
+      if (!active || !feed || !feed.ok) return;
+      if (feed.source === 'supabase' && feed.dbAvailable && !adminLoadedRef.current) {
+        const verifiedPublic = getPublicArticles(feed.articles);
+        const publicIds = new Set(verifiedPublic.map((a) => a.id));
+        setStore((prev) => {
+          const nonPublished = prev.articles.filter(
+            (a) => a.status !== 'Publikované' && !publicIds.has(a.id)
+          );
+          return {
+            ...prev,
+            articles: [...verifiedPublic, ...nonPublished],
+          };
+        });
+      }
+    }
+    loadPublicFeed();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Sync incoming external route prop updates
   useEffect(() => {
@@ -190,12 +231,8 @@ export function MagazinPage({
 
   const activeArticle = useMemo(() => {
     if (viewMode !== 'article' || !selectedArticleSlug) return null;
-    return (
-      publicArticles.find((a) => a.slug === selectedArticleSlug) ||
-      store.articles.find((a) => a.slug === selectedArticleSlug && a.status === 'Publikované') ||
-      null
-    );
-  }, [viewMode, selectedArticleSlug, publicArticles, store.articles]);
+    return publicArticles.find((a) => a.slug === selectedArticleSlug) || null;
+  }, [viewMode, selectedArticleSlug, publicArticles]);
 
   const activeCategory = useMemo(
     () => MAGAZINE_CATEGORIES.find((c) => c.id === selectedCategoryId) || MAGAZINE_CATEGORIES[0],
@@ -294,6 +331,23 @@ export function MagazinPage({
     []
   );
 
+  const refreshAdminPersistence = useCallback(async () => {
+    const [statusRes, adminFeed] = await Promise.all([
+      fetchAdminMagazineStatus(),
+      fetchAdminMagazineArticles(),
+    ]);
+    if (statusRes) {
+      setDbStatus(statusRes);
+    }
+    if (adminFeed && adminFeed.ok && adminFeed.source === 'supabase' && adminFeed.dbAvailable) {
+      adminLoadedRef.current = true;
+      setStore((prev) => ({
+        ...prev,
+        articles: adminFeed.articles,
+      }));
+    }
+  }, []);
+
   const handleSignInAdmin = useCallback(() => {
     setStore((prev) => ({
       ...prev,
@@ -306,9 +360,12 @@ export function MagazinPage({
         isAuthenticated: true,
       },
     }));
-  }, []);
+    void refreshAdminPersistence();
+  }, [refreshAdminPersistence]);
 
   const handleSignOut = useCallback(() => {
+    adminLoadedRef.current = false;
+    setDbStatus(null);
     setStore((prev) => ({
       ...prev,
       session: GUEST_MAGAZINE_SESSION,
@@ -316,26 +373,108 @@ export function MagazinPage({
   }, []);
 
   const handleUpdateStatus = useCallback(
-    (
+    async (
       articleId: string,
       status: EditorialStatus,
       options?: { scheduledPublishAt?: string; archived?: boolean }
-    ) => {
-      setStore((prev) => applyArticleStatus(prev, articleId, status, options));
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const existing = store.articles.find((a) => a.id === articleId);
+      let result;
+
+      if (options?.archived === true) {
+        result = await archiveAdminMagazineArticle(articleId);
+      } else if (options?.archived === false && existing?.archived) {
+        result = await restoreAdminMagazineArticle(articleId);
+      } else if (status === 'Schválené') {
+        result = await approveAdminMagazineArticle(articleId, false);
+      } else if (status === 'Publikované') {
+        result = await approveAdminMagazineArticle(articleId, true);
+      } else if (
+        (status === 'Čaká na schválenie' || status === 'Rozpracované') &&
+        existing?.approvedByAdmin
+      ) {
+        result = await unapproveAdminMagazineArticle(articleId);
+      } else if (existing) {
+        const updatedDraft = applyArticleStatus(store, articleId, status, options).articles.find(
+          (a) => a.id === articleId
+        );
+        if (!updatedDraft) {
+          return { ok: false, error: 'Článok sa nenašiel.' };
+        }
+        result = await saveAdminMagazineArticle(updatedDraft, false);
+      } else {
+        return { ok: false, error: 'Článok sa nenašiel.' };
+      }
+
+      if (!result.ok || !result.data) {
+        return {
+          ok: false,
+          error: result.error || 'Zmena stavu článku v databáze Supabase zlyhala.',
+        };
+      }
+
+      setStore((prev) => applyUpsertArticle(prev, result.data!));
+      return { ok: true };
+    },
+    [store]
+  );
+
+  const handleSaveArticle = useCallback(
+    async (
+      article: MagazineArticle,
+      isNew?: boolean
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const creating =
+        typeof isNew === 'boolean' ? isNew : !store.articles.some((a) => a.id === article.id);
+      const res = await saveAdminMagazineArticle(article, creating);
+      if (!res.ok || !res.data) {
+        return {
+          ok: false,
+          error: res.error || 'Uloženie článku do databázy Supabase zlyhalo.',
+        };
+      }
+      setStore((prev) => applyUpsertArticle(prev, res.data!));
+      return { ok: true };
+    },
+    [store.articles]
+  );
+
+  const handleDeleteArticle = useCallback(
+    async (articleId: string): Promise<{ ok: boolean; error?: string }> => {
+      const res = await deleteAdminMagazineArticle(articleId);
+      if (!res.ok) {
+        return {
+          ok: false,
+          error: res.error || 'Odstránenie článku z databázy Supabase zlyhalo.',
+        };
+      }
+      setStore((prev) => ({
+        ...prev,
+        articles: prev.articles.filter((a) => a.id !== articleId),
+      }));
+      return { ok: true };
     },
     []
   );
 
-  const handleSaveArticle = useCallback((article: MagazineArticle) => {
-    setStore((prev) => applyUpsertArticle(prev, article));
-  }, []);
-
-  const handleDeleteArticle = useCallback((articleId: string) => {
-    setStore((prev) => ({
-      ...prev,
-      articles: prev.articles.filter((a) => a.id !== articleId),
-    }));
-  }, []);
+  const handleSyncSeedArticles = useCallback(async (): Promise<{
+    ok: boolean;
+    message?: string;
+    error?: string;
+  }> => {
+    const res = await syncSeedMagazineArticles();
+    if (!res.ok || !res.data) {
+      return {
+        ok: false,
+        error: res.error || 'Synchronizácia predvolených článkov do Supabase zlyhala.',
+      };
+    }
+    await refreshAdminPersistence();
+    return {
+      ok: true,
+      message: `Synchronizácia dokončená: pridaných ${res.data.inserted}, existujúcich zachovaných ${res.data.skipped}.`,
+    };
+  }, [refreshAdminPersistence]);
 
   const handleUpdateAiSchedule = useCallback((patch: Partial<AiScheduleConfig>) => {
     setStore((prev) => ({
@@ -628,11 +767,14 @@ export function MagazinPage({
           events={allEvents}
           session={store.session}
           aiSchedule={store.aiSchedule}
+          dbStatus={dbStatus}
           onUpdateStatus={handleUpdateStatus}
           onSaveArticle={handleSaveArticle}
           onDeleteArticle={handleDeleteArticle}
+          onSyncSeed={handleSyncSeedArticles}
           onUpdateAiSchedule={handleUpdateAiSchedule}
           onSignInAdmin={handleSignInAdmin}
+          onSignOutAdmin={handleSignOut}
           onOpenArticle={(slug) => goMagazinView('article', { slug })}
           onBackHome={() => goMagazinView('home')}
         />

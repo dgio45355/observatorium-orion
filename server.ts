@@ -24,17 +24,20 @@ async function startServer() {
     }
     next();
   });
-  const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'https://dgio45355.github.io')
+  const envOrigins = (process.env.ALLOWED_ORIGINS || 'https://dgio45355.github.io')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+  const devOrigins = IS_PRODUCTION ? [] : ['http://localhost:3000', 'http://127.0.0.1:3000'];
+  const allowedOrigins = Array.from(new Set([...envOrigins, ...devOrigins]));
 
   app.use((req, res, next) => {
     const origin = req.headers.origin;
     if (origin && allowedOrigins.includes(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
       res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     }
     if (req.method === 'OPTIONS') {
@@ -45,6 +48,13 @@ async function startServer() {
   });
 
   app.use(express.json({ limit: '4mb' }));
+  app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err && typeof err === 'object' && 'type' in err && (err as { type?: string }).type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Neplatný JSON formát požiadavky.' });
+      return;
+    }
+    next(err);
+  });
   app.use('/api', createApiRouter());
 
   if (!IS_PRODUCTION) {
