@@ -11,6 +11,19 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 async function startServer() {
   const app = express();
+
+  // Baseline security headers for the production API and hosted frontend.
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (_req.secure || _req.headers['x-forwarded-proto'] === 'https') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
   const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'https://dgio45355.github.io')
     .split(',')
     .map((origin) => origin.trim())
