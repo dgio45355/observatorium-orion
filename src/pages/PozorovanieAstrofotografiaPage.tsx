@@ -124,7 +124,14 @@ export function PozorovanieAstrofotografiaPage({
   const jumpToSection = (sectionId: ObservingSubSection) => {
     setFocusedSection(sectionId);
     onSelectSubSection?.(sectionId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      const anchor = document.getElementById('observing-content-anchor');
+      if (anchor && sectionId !== 'prehlad') {
+        anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 60);
   };
 
   const handleSelectSiteForPlanner = (site: ObservingSite) => {
@@ -187,7 +194,7 @@ export function PozorovanieAstrofotografiaPage({
         aria-label="Nástroje sekcie Pozorovanie"
         className="md:sticky md:top-16 z-30 bg-surface-container-low/95 backdrop-blur-xl border-b border-outline-variant/25"
       >
-        <div className="max-w-7xl mx-auto px-margin py-2.5 flex items-center gap-1.5 overflow-x-auto">
+        <div className="max-w-7xl mx-auto px-margin py-2 flex items-center gap-1.5 overflow-x-auto">
           {SECTION_NAV.map((sec) => {
             const isActive = !showAllAtOnce && focusedSection === sec.id;
             return (
@@ -198,7 +205,7 @@ export function PozorovanieAstrofotografiaPage({
                   if (showAllAtOnce) setShowAllAtOnce(false);
                   jumpToSection(sec.id);
                 }}
-                className={`relative px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`relative px-3 py-2 min-h-[38px] rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'text-on-primary font-semibold'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60'
@@ -221,7 +228,10 @@ export function PozorovanieAstrofotografiaPage({
       </nav>
 
       {/* Focused Active Module */}
-      <div className="max-w-7xl w-full mx-auto px-margin py-10 flex flex-col gap-16">
+      <div
+        id="observing-content-anchor"
+        className="scroll-mt-32 max-w-7xl w-full mx-auto px-margin py-10 flex flex-col gap-16"
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={showAllAtOnce ? 'all' : focusedSection}

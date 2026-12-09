@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -6,6 +6,14 @@ import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { FloatingOrionChat } from './components/ai/FloatingOrionChat';
 import { OPTIC_EASE } from './components/MotionPrimitives';
 import { StarfieldBackdrop } from './components/StarfieldBackdrop';
+import { QuickNavModal } from './components/QuickNavModal';
+import {
+  BackToTopButton,
+  BreadcrumbContextBar,
+  ScrollProgressBar,
+  SectionFlowBar,
+  SkipToContentLink,
+} from './components/NavigationChrome';
 import { DEFAULT_WEATHER, WeatherState } from './data/observatoryData';
 import {
   fetchOpenMeteoWeather,
@@ -20,6 +28,7 @@ import {
   SkySubSection,
 } from './types/navigation';
 import { buildAppHash, parseAppLocation } from './utils/appRouting';
+import { buildBreadcrumbs } from './utils/navigationCatalog';
 import { buildArticleJsonLd } from './utils/magazineLogic';
 import { MagazineArticle, MagazineCategory, MagazineViewMode } from './types/magazine';
 import { AuthProvider } from './context/AuthContext';
@@ -181,6 +190,30 @@ export function App() {
   );
   const [weather, setWeather] = useState<WeatherState>(DEFAULT_WEATHER);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [quickNavOpen, setQuickNavOpen] = useState(false);
+  const [navHistory, setNavHistory] = useState<{ page: MainPageId; options?: NavigateOptions }[]>(
+    []
+  );
+  const currentRouteRef = useRef<{ page: MainPageId; options?: NavigateOptions }>({
+    page: initialRoute.page,
+    options: {
+      skySection: initialRoute.skySection,
+      skyTargetArticleId: initialRoute.skyTargetArticleId,
+      observingSection: initialRoute.observingSection,
+      communitySection: initialRoute.communitySection,
+      encyclopediaArticleId: initialRoute.encyclopediaArticleId,
+      encyclopediaHubMode: initialRoute.encyclopediaHubMode,
+      encyclopediaCategory: initialRoute.encyclopediaCategory,
+      program: initialRoute.program,
+      lessonId: initialRoute.lessonId,
+      username: initialRoute.username,
+      magazineView: initialRoute.magazineView,
+      magazineSlug: initialRoute.magazineSlug,
+      magazineCategorySlug: initialRoute.magazineCategorySlug,
+      magazineEventSlug: initialRoute.magazineEventSlug,
+    },
+  });
+  const skipNextHistoryPushRef = useRef(false);
 
   useEffect(() => {
     if (theme === 'dark') {
@@ -203,6 +236,32 @@ export function App() {
     window.addEventListener('orion-toggle-theme', handleToggleEvent);
     return () => window.removeEventListener('orion-toggle-theme', handleToggleEvent);
   }, [toggleTheme]);
+
+  useEffect(() => {
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setQuickNavOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName?.toLowerCase();
+        if (
+          tag === 'input' ||
+          tag === 'textarea' ||
+          tag === 'select' ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
+        e.preventDefault();
+        setQuickNavOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, []);
 
   useEffect(() => {
     const upsertMeta = (attr: 'name' | 'property', key: string, value: string) => {
@@ -321,9 +380,18 @@ export function App() {
   const handleNavigate = useCallback(
     (rawPage: MainPageId, options?: NavigateOptions) => {
       const page = ((rawPage as string) === 'rezervacie' ? 'kontakt' : rawPage) as MainPageId;
+      const nextHash = buildAppHash(page, options);
+      const prevHash = buildAppHash(currentRouteRef.current.page, currentRouteRef.current.options);
+
+      if (!skipNextHistoryPushRef.current && prevHash !== nextHash) {
+        const snapshot = currentRouteRef.current;
+        setNavHistory((prev) => [...prev.slice(-24), snapshot]);
+      }
+      skipNextHistoryPushRef.current = false;
+      currentRouteRef.current = { page, options };
+
       setCurrentPage(page);
 
-      const nextHash = buildAppHash(page, options);
       if (window.location.hash !== nextHash) {
         window.location.hash = nextHash;
       }
@@ -432,6 +500,59 @@ export function App() {
     []
   );
 
+  const breadcrumbs = useMemo(
+    () =>
+      buildBreadcrumbs({
+        currentPage,
+        skySection,
+        observingSection,
+        communitySection,
+        encyclopediaHubMode,
+        encyclopediaCategory,
+        encyclopediaArticleId,
+        lessonId,
+        profileUsername,
+        magazineView,
+        magazineCategoryTitle: activeMagCategory?.title,
+        magazineCategorySlug,
+        magazineArticleTitle: activeMagArticle?.title,
+        magazineEventTitle: magazineEventSlug,
+      }),
+    [
+      currentPage,
+      skySection,
+      observingSection,
+      communitySection,
+      encyclopediaHubMode,
+      encyclopediaCategory,
+      encyclopediaArticleId,
+      lessonId,
+      profileUsername,
+      magazineView,
+      activeMagCategory?.title,
+      magazineCategorySlug,
+      activeMagArticle?.title,
+      magazineEventSlug,
+    ]
+  );
+
+  const handleGoBack = useCallback(() => {
+    if (navHistory.length > 0) {
+      const previous = navHistory[navHistory.length - 1];
+      setNavHistory((prev) => prev.slice(0, -1));
+      skipNextHistoryPushRef.current = true;
+      handleNavigate(previous.page, previous.options);
+      return;
+    }
+    const parentCrumb =
+      breadcrumbs.length >= 3 ? breadcrumbs[breadcrumbs.length - 2] : undefined;
+    if (parentCrumb?.page) {
+      handleNavigate(parentCrumb.page, parentCrumb.options);
+      return;
+    }
+    handleNavigate('domov');
+  }, [navHistory, breadcrumbs, handleNavigate]);
+
   return (
     <AuthProvider>
       <MotionConfig reducedMotion="user">
@@ -442,6 +563,8 @@ export function App() {
         transition={{ duration: 0.35, ease: OPTIC_EASE }}
         className="min-h-screen flex flex-col bg-surface text-on-surface font-body-md relative transition-colors duration-300"
       >
+        <SkipToContentLink />
+        <ScrollProgressBar />
         <StarfieldBackdrop />
 
         <Header
@@ -450,9 +573,14 @@ export function App() {
           weather={weather}
           theme={theme}
           onToggleTheme={toggleTheme}
+          onOpenQuickNav={() => setQuickNavOpen(true)}
         />
 
-        <main className="relative z-10 w-full pt-16 bg-transparent flex-1">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="relative z-10 w-full pt-16 bg-transparent flex-1 focus:outline-none"
+        >
           <div
             role="note"
             className="relative z-30 w-full bg-amber-950/75 backdrop-blur-md border-b border-amber-500/30 text-amber-200 text-xs print:hidden"
@@ -469,43 +597,13 @@ export function App() {
 
           <AnimatePresence>
             {currentPage !== 'domov' && (
-              <motion.div
-                key="breadcrumb-bar"
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: OPTIC_EASE }}
-                className="relative z-30 w-full bg-surface-container-lowest/90 border-b border-outline-variant/20 print:hidden"
-              >
-                <div className="max-w-7xl mx-auto px-margin py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('domov')}
-                      className="text-on-surface-variant hover:text-primary transition-colors cursor-pointer shrink-0"
-                    >
-                      Domov
-                    </button>
-                    <span className="text-outline" aria-hidden="true">
-                      /
-                    </span>
-                    <span className="text-primary font-medium truncate">
-                      {PAGE_TITLES[currentPage]}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('domov')}
-                    className="inline-flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer shrink-0 group"
-                  >
-                    <span className="material-symbols-outlined text-[15px] group-hover:-translate-x-0.5 transition-transform" aria-hidden="true">
-                      arrow_back
-                    </span>
-                    <span>Späť na úvod</span>
-                  </button>
-                </div>
-              </motion.div>
+              <BreadcrumbContextBar
+                breadcrumbs={breadcrumbs}
+                canGoBackInHistory={navHistory.length > 0}
+                onGoBack={handleGoBack}
+                onNavigate={handleNavigate}
+                onOpenQuickNav={() => setQuickNavOpen(true)}
+              />
             )}
           </AnimatePresence>
 
@@ -604,8 +702,20 @@ export function App() {
           </AnimatePresence>
         </main>
 
+        <SectionFlowBar
+          currentPage={currentPage}
+          onNavigate={handleNavigate}
+          onOpenQuickNav={() => setQuickNavOpen(true)}
+        />
         <Footer onNavigate={handleNavigate} />
+        <BackToTopButton />
         <FloatingOrionChat weather={weather} onNavigate={handleNavigate} />
+        <QuickNavModal
+          isOpen={quickNavOpen}
+          onClose={() => setQuickNavOpen(false)}
+          onNavigate={handleNavigate}
+          onToggleTheme={toggleTheme}
+        />
         <CookieConsentBanner />
       </motion.div>
       </MotionConfig>

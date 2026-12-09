@@ -40,7 +40,7 @@ const COMMUNITY_NAV: {
   { id: 'myty-fakty', number: '05', label: 'Mýty a fakty', desc: 'Najčastejšie omyly na pravú mieru', icon: 'fact_check' },
   { id: 'chyby', number: '06', label: 'Časté chyby', desc: 'Rýchle riešenie problémov pod oblohou', icon: 'build' },
   { id: 'ako-zacat', number: '07', label: 'Ako začať', desc: '4 kroky od voľného oka k ďalekohľadu', icon: 'explore' },
-  { id: 'vybava', number: '08', label: 'Výbava', desc: 'Čo naozaj treba a čomu sa vyhnúť', icon: 'telescope' },
+  { id: 'vybava', number: '08', label: 'Výbava', desc: 'Čo naozaj treba a čomu sa vyhnúť', icon: 'tune' },
   { id: 'etika', number: '09', label: 'Bezpečnosť a etika', desc: 'Ochrana zraku, tmy a pokoj noci', icon: 'shield' },
   { id: 'obcianska-veda', number: '10', label: 'Pomoc výskumu', desc: 'Realistická občianska veda pre každého', icon: 'science' },
 ];
@@ -61,7 +61,14 @@ export function KomunitaPage({
   const jumpToSection = (sectionId: CommunitySubSection) => {
     setFocusedSection(sectionId);
     onSelectSubSection?.(sectionId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      const anchor = document.getElementById('community-content-anchor');
+      if (anchor && sectionId !== 'prehlad') {
+        anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 60);
   };
 
   const activeIndex = COMMUNITY_NAV.findIndex((s) => s.id === focusedSection);
@@ -126,7 +133,7 @@ export function KomunitaPage({
         aria-label="Témy sekcie Komunita"
         className="md:sticky md:top-16 z-30 bg-surface-container-low/95 backdrop-blur-xl border-b border-outline-variant/25"
       >
-        <div className="max-w-7xl mx-auto px-margin py-2.5 flex items-center gap-1.5 overflow-x-auto">
+        <div className="max-w-7xl mx-auto px-margin py-2 flex items-center gap-1.5 overflow-x-auto">
           {COMMUNITY_NAV.map((sec) => {
             const isActive = !showAllAtOnce && focusedSection === sec.id;
             return (
@@ -137,7 +144,7 @@ export function KomunitaPage({
                   if (showAllAtOnce) setShowAllAtOnce(false);
                   jumpToSection(sec.id);
                 }}
-                className={`relative px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`relative px-3 py-2 min-h-[38px] rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'text-on-primary font-semibold'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60'
@@ -160,7 +167,10 @@ export function KomunitaPage({
       </nav>
 
       {/* Main Content Area */}
-      <div className="max-w-7xl w-full mx-auto px-margin py-10 flex flex-col gap-16">
+      <div
+        id="community-content-anchor"
+        className="scroll-mt-32 max-w-7xl w-full mx-auto px-margin py-10 flex flex-col gap-16"
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={showAllAtOnce ? 'all' : focusedSection}

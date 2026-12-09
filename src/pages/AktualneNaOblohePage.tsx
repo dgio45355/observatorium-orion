@@ -386,7 +386,7 @@ export function AktualneNaOblohePage({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease: OPTIC_EASE }}
-                className="bg-surface-container rounded-xl p-6 lg:p-8 shadow-xl border border-outline-variant/25 flex flex-col gap-space-md mt-2"
+                className="scroll-mt-24 bg-surface-container rounded-xl p-6 lg:p-8 shadow-xl border border-outline-variant/25 flex flex-col gap-space-md mt-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-col gap-1">
