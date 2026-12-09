@@ -228,6 +228,8 @@ test('mapDbRowToArticle & validateAndSanitizeArticleInput handle snake_case, leg
   const row = mapArticleToDbRow(INITIAL_MAGAZINE_ARTICLES[0]);
   assert.equal(row.id, INITIAL_MAGAZINE_ARTICLES[0].id);
   assert.equal(row.approved_by_admin, true);
+  assert.equal(typeof row.article, 'object');
+  assert.equal((row.article as MagazineArticle).id, INITIAL_MAGAZINE_ARTICLES[0].id);
 });
 
 test('Migration 009 SQL audit: idempotent schema, RLS enabled, zero destructive DDL/DML', () => {
