@@ -714,7 +714,9 @@ export function MagazinPage({
                       <div className="aspect-[16/10] w-full bg-black overflow-hidden">
                         <SmartImage
                           src={art.heroImage}
-                          alt={art.heroAlt}
+                          alt={art.heroAlt || art.title}
+                          fallbackTitle={art.title}
+                          placeholderLabel={cat?.title || 'Astronomický magazín'}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>
@@ -817,7 +819,10 @@ export function MagazinPage({
               <div className="aspect-[16/9] w-full bg-black overflow-hidden">
                 <SmartImage
                   src={featuredArticle.heroImage}
-                  alt={featuredArticle.heroAlt}
+                  alt={featuredArticle.heroAlt || featuredArticle.title}
+                  fallbackTitle={featuredArticle.title}
+                  placeholderLabel="Astronomický magazín"
+                  loading="eager"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -881,7 +886,9 @@ export function MagazinPage({
               <div className="lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[380px] bg-black overflow-hidden">
                 <SmartImage
                   src={featuredArticle.heroImage}
-                  alt={featuredArticle.heroAlt}
+                  alt={featuredArticle.heroAlt || featuredArticle.title}
+                  fallbackTitle={featuredArticle.title}
+                  placeholderLabel="Odporúčaný článok"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
@@ -1127,7 +1134,9 @@ export function MagazinPage({
                     >
                       <SmartImage
                         src={art.heroImage}
-                        alt={art.heroAlt}
+                        alt={art.heroAlt || art.title}
+                        fallbackTitle={art.title}
+                        placeholderLabel={cat?.title || 'Astronomický magazín'}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     </div>

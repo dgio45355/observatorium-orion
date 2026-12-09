@@ -6,6 +6,8 @@ import {
   MagazineArticle,
   MagazineArticleSeo,
   MagazineCategoryId,
+  MagazineImageAsset,
+  MagazineImageSearchStatus,
   MagazineMultimediaBlock,
   MagazineTag,
   VerificationLevel,
@@ -72,15 +74,19 @@ export function isSafeMediaOrHttpUrl(rawUrl: string): boolean {
   if (
     lower.startsWith('javascript:') ||
     lower.startsWith('vbscript:') ||
-    lower.startsWith('data:text/html')
+    lower.startsWith('data:text/html') ||
+    lower.startsWith('data:image/svg')
   ) {
     return false;
   }
   if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
     return true;
   }
-  if (trimmed.startsWith('/') || trimmed.startsWith('./') || trimmed.startsWith('data:image/')) {
+  if (trimmed.startsWith('/') || trimmed.startsWith('./')) {
     return true;
+  }
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed)) {
+    return trimmed.length <= 2_500_000;
   }
   return false;
 }
@@ -193,6 +199,89 @@ function normalizeSections(rawSections: unknown, rawContent?: unknown, fallbackI
   ];
 }
 
+const VALID_IMAGE_ORIGINS = new Set<NonNullable<MagazineImageAsset['origin']>>([
+  'nasa',
+  'wikimedia',
+  'eso',
+  'esa',
+  'manual',
+  'upload',
+]);
+
+function normalizeImageAsset(raw: unknown): MagazineImageAsset | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const item = raw as Record<string, unknown>;
+  const url = typeof item.url === 'string' ? item.url.trim() : '';
+  if (!url || !isSafeMediaOrHttpUrl(url)) return undefined;
+
+  const rawSourcePage = typeof item.sourcePageUrl === 'string' ? item.sourcePageUrl.trim() : '';
+  const sourcePageUrl =
+    rawSourcePage && isSafeMediaOrHttpUrl(rawSourcePage) ? rawSourcePage : '';
+
+  const rawLicenseUrl = typeof item.licenseUrl === 'string' ? item.licenseUrl.trim() : '';
+  const licenseUrl =
+    rawLicenseUrl && isSafeMediaOrHttpUrl(rawLicenseUrl) ? rawLicenseUrl : undefined;
+
+  const rawOrigin = sanitizePlainText(item.origin, 20) as NonNullable<MagazineImageAsset['origin']>;
+
+  return {
+    url,
+    sourcePageUrl,
+    title: sanitizePlainText(item.title, 260) || 'Astronomická snímka',
+    author: sanitizePlainText(item.author, 200) || 'Neznámy autor',
+    source: sanitizePlainText(item.source, 160) || 'Overený archív',
+    license: sanitizePlainText(item.license, 180) || 'Licencia vyžaduje overenie',
+    ...(licenseUrl ? { licenseUrl } : {}),
+    attributionRequired: item.attributionRequired !== false,
+    attribution:
+      sanitizePlainText(item.attribution, 360) ||
+      `${sanitizePlainText(item.author, 140) || 'Zdroj'} · ${sanitizePlainText(item.license, 120) || ''}`.trim(),
+    alt: sanitizePlainText(item.alt, 300) || sanitizePlainText(item.title, 300) || 'Astronomický objekt',
+    caption: sanitizePlainText(item.caption, 500) || sanitizePlainText(item.title, 300) || '',
+    ...(typeof item.width === 'number' && item.width > 0 ? { width: Math.round(item.width) } : {}),
+    ...(typeof item.height === 'number' && item.height > 0 ? { height: Math.round(item.height) } : {}),
+    ...(typeof item.verifiedAt === 'string' && item.verifiedAt.trim()
+      ? { verifiedAt: sanitizePlainText(item.verifiedAt, 40) }
+      : {}),
+    ...(VALID_IMAGE_ORIGINS.has(rawOrigin) ? { origin: rawOrigin } : {}),
+  };
+}
+
+function normalizeImageGallery(raw: unknown): MagazineImageAsset[] {
+  const parsed = parseJsonValue<unknown>(raw, []);
+  if (!Array.isArray(parsed)) return [];
+  const out: MagazineImageAsset[] = [];
+  const seen = new Set<string>();
+  for (const entry of parsed) {
+    const norm = normalizeImageAsset(entry);
+    if (!norm || seen.has(norm.url)) continue;
+    seen.add(norm.url);
+    out.push(norm);
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+function normalizeImageSearchStatus(raw: unknown): MagazineImageSearchStatus | undefined {
+  const parsed = parseJsonValue<unknown>(raw, null);
+  if (!parsed || typeof parsed !== 'object') return undefined;
+  const obj = parsed as Record<string, unknown>;
+  const queries = Array.isArray(obj.queries)
+    ? obj.queries.map((q) => sanitizePlainText(q, 120)).filter(Boolean).slice(0, 6)
+    : [];
+  return {
+    attempted: Boolean(obj.attempted),
+    queries,
+    foundCount: typeof obj.foundCount === 'number' ? Math.max(0, Math.round(obj.foundCount)) : 0,
+    ...(typeof obj.message === 'string' && obj.message.trim()
+      ? { message: sanitizePlainText(obj.message, 400) }
+      : {}),
+    ...(typeof obj.searchedAt === 'string' && obj.searchedAt.trim()
+      ? { searchedAt: sanitizePlainText(obj.searchedAt, 64) }
+      : {}),
+  };
+}
+
 /**
  * Safely maps any supported DB row layout (snake_case, camelCase, or legacy excerpt/content/category/date)
  * into a validated MagazineArticle.
@@ -217,9 +306,14 @@ export function mapDbRowToArticle(row: Record<string, unknown>): MagazineArticle
     : 'astronomicke-novinky';
 
   const intro = sanitizePlainText(merged.intro ?? merged.excerpt, 4000);
-  const rawHeroImage = sanitizePlainText(merged.hero_image ?? merged.heroImage, 1000);
+  const rawHeroImage = sanitizePlainText(merged.hero_image ?? merged.heroImage, 2_500_000);
   const heroImage = rawHeroImage && isSafeMediaOrHttpUrl(rawHeroImage) ? rawHeroImage : '';
   const heroAlt = sanitizePlainText(merged.hero_alt ?? merged.heroAlt, 400) || title;
+  const heroImageMeta = normalizeImageAsset(merged.hero_image_meta ?? merged.heroImageMeta);
+  const galleryImages = normalizeImageGallery(merged.gallery_images ?? merged.galleryImages);
+  const imageSearchStatus = normalizeImageSearchStatus(
+    merged.image_search_status ?? merged.imageSearchStatus
+  );
 
   const publishedAtRaw = sanitizePlainText(
     merged.published_at ?? merged.publishedAt ?? merged.date,
@@ -306,6 +400,9 @@ export function mapDbRowToArticle(row: Record<string, unknown>): MagazineArticle
     categoryId,
     heroImage,
     heroAlt,
+    ...(heroImageMeta ? { heroImageMeta } : {}),
+    ...(galleryImages.length > 0 ? { galleryImages } : {}),
+    ...(imageSearchStatus ? { imageSearchStatus } : {}),
     intro,
     publishedAt,
     createdAt,
@@ -331,7 +428,7 @@ export function mapDbRowToArticle(row: Record<string, unknown>): MagazineArticle
     isFeatured,
     cardVariant,
     generatedByAi,
-    approvedByAdmin,
+    approvedByAdmin: Boolean(merged.approved_by_admin ?? merged.approvedByAdmin ?? false),
     adminSourcesForReview: Array.isArray(adminSourcesForReview) ? adminSourcesForReview : [],
     linkedEventSlugs: Array.isArray(linkedEventSlugs) ? linkedEventSlugs : [],
     seo,
@@ -351,6 +448,9 @@ export function mapArticleToDbRow(article: MagazineArticle): Record<string, unkn
     category_id: safe.categoryId,
     hero_image: safe.heroImage,
     hero_alt: safe.heroAlt,
+    hero_image_meta: safe.heroImageMeta ?? null,
+    gallery_images: safe.galleryImages ?? [],
+    image_search_status: safe.imageSearchStatus ?? null,
     intro: safe.intro,
     published_at: safe.publishedAt,
     created_at: safe.createdAt,
@@ -406,10 +506,13 @@ export function validateAndSanitizeArticleInput(
     return { ok: false, error: 'Neplatná kategória článku.' };
   }
 
-  const heroImage = sanitizePlainText(raw.heroImage, 1000);
+  const heroImage = sanitizePlainText(raw.heroImage, 2_500_000);
   if (heroImage && !isSafeMediaOrHttpUrl(heroImage)) {
     return { ok: false, error: 'Titulný obrázok obsahuje nepovolenú URL schému.' };
   }
+  const heroImageMeta = normalizeImageAsset(raw.heroImageMeta);
+  const galleryImages = normalizeImageGallery(raw.galleryImages);
+  const imageSearchStatus = normalizeImageSearchStatus(raw.imageSearchStatus);
 
   const rawSlug = sanitizePlainText(raw.slug, 220);
   const slug = rawSlug ? slugifySk(rawSlug) : slugifySk(title);
@@ -485,6 +588,9 @@ export function validateAndSanitizeArticleInput(
     categoryId: rawCategory,
     heroImage,
     heroAlt,
+    ...(heroImageMeta ? { heroImageMeta } : {}),
+    ...(galleryImages.length > 0 ? { galleryImages } : {}),
+    ...(imageSearchStatus ? { imageSearchStatus } : {}),
     intro,
     publishedAt,
     createdAt,
@@ -538,10 +644,15 @@ export function validateAndSanitizeArticleInput(
 
 /**
  * Adapts a full snake_case DB row to legacy/alternative column layouts when PGRST204 occurs
- * (for example if an existing remote table uses excerpt/category/content/date/sources instead of intro/category_id/...).
+ * (for example if migration 011 columns are not yet added, or legacy schema uses excerpt/category/content/date/sources).
  */
 function buildAdaptiveRowVariants(article: MagazineArticle): Array<Record<string, unknown>> {
   const full = mapArticleToDbRow(article);
+  const core009 = { ...full };
+  delete core009.hero_image_meta;
+  delete core009.gallery_images;
+  delete core009.image_search_status;
+
   const minimalAlias: Record<string, unknown> = {
     id: full.id,
     slug: full.slug,
@@ -560,7 +671,7 @@ function buildAdaptiveRowVariants(article: MagazineArticle): Array<Record<string
     created_at: full.created_at,
     updated_at: full.updated_at,
   };
-  return [full, minimalAlias];
+  return [full, core009, minimalAlias];
 }
 
 export class SupabaseMagazineRepository implements MagazineRepository {

@@ -6,6 +6,7 @@ import { RepositoryError } from './magazineRepository';
 import { filterAndSortArticles } from '../utils/magazineLogic';
 import { MagazineCategoryId } from '../types/magazine';
 import { getServerSupabaseClient } from './supabase';
+import { searchAstronomicalImages } from './imageSearchService';
 
 type OrionMode =
   | 'astronomer'
@@ -840,6 +841,53 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
     }
   });
 
+  router.post('/admin/magazine/search-images', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
+    const body = (req.body || {}) as {
+      query?: string;
+      title?: string;
+      intro?: string;
+      astronomicalObjects?: string[];
+      preferredOrganization?: string;
+    };
+    const query = typeof body.query === 'string' ? body.query.trim().slice(0, 180) : '';
+    const title = typeof body.title === 'string' ? body.title.trim().slice(0, 220) : query;
+    const astronomicalObjects = Array.isArray(body.astronomicalObjects)
+      ? body.astronomicalObjects.filter((x): x is string => typeof x === 'string').slice(0, 6)
+      : [];
+
+    if (!query && !title && astronomicalObjects.length === 0) {
+      res.status(400).json({ error: 'Zadajte názov objektu alebo vyhľadávaciu frázu.' });
+      return;
+    }
+
+    try {
+      const searchResult = await searchAstronomicalImages({
+        title: title || query,
+        intro: typeof body.intro === 'string' ? body.intro.slice(0, 500) : undefined,
+        astronomicalObjects,
+        imageSearchQueries: query ? [query] : undefined,
+        focusTopic: query || title,
+        preferredOrganization:
+          typeof body.preferredOrganization === 'string' ? body.preferredOrganization.slice(0, 60) : undefined,
+      });
+
+      recordAudit(
+        'MAGAZINE_IMAGE_SEARCH',
+        `Vyhľadávanie obrázkov pre "${query || title}" (nájdených: ${searchResult.candidates.length})`,
+        req.ip || 'local'
+      );
+
+      res.json({
+        ok: true,
+        ...searchResult,
+      });
+    } catch {
+      res.status(502).json({
+        error: 'Vyhľadávanie overených astronomických obrázkov zlyhalo.',
+      });
+    }
+  });
+
   router.post('/magazine/ai-draft', verifyAdminAuthMiddleware, async (req: Request, res: Response) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
@@ -872,8 +920,9 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
       const systemInstruction = [
         'Si vedecký redaktor Astronomického magazínu Observatória Orion – Arnutovce.',
         'Vráť striktne validný JSON objekt bez markdown blokov so schémou:',
-        '{"shouldPublishProposal": boolean, "relevanceReason": string, "article": {"title": string, "suggestedCategoryId": "astronomicke-novinky"|"slnecna-sustava"|"hviezdy-hmloviny-galaxie"|"cierne-diery"|"kozmonautika"|"teleskopy-technika"|"aktualne-na-oblohe"|"vedecke-vyskumy"|"historia-astronomie"|"zo-zivota-orionu", "heroAlt": string, "intro": string, "publishedAt": "YYYY-MM-DD", "createdAt": string, "sections": [{"id": string, "heading": string, "paragraphs": [string]}], "astronomicalObjects": [string], "sourceOrganizations": [string], "verificationLevel": "Potvrdený objav"|"Vedecká hypotéza"|"Predbežný výsledok"|"Pozorovanie a prax", "verificationSummary": string, "adminSourcesForReview": [{"organization": string, "title": string, "note": string, "url": string}], "linkedEventSlugs": []}}',
-        'Píš po slovensky, vecne a vedecky presne. Nikdy nevymýšľaj falošné údaje ani neexistujúce URL.',
+        '{"shouldPublishProposal": boolean, "relevanceReason": string, "article": {"title": string, "suggestedCategoryId": "astronomicke-novinky"|"slnecna-sustava"|"hviezdy-hmloviny-galaxie"|"cierne-diery"|"kozmonautika"|"teleskopy-technika"|"aktualne-na-oblohe"|"vedecke-vyskumy"|"historia-astronomie"|"zo-zivota-orionu", "heroAlt": string, "intro": string, "publishedAt": "YYYY-MM-DD", "createdAt": string, "sections": [{"id": string, "heading": string, "paragraphs": [string]}], "astronomicalObjects": [string], "imageSearchQueries": [string], "sourceOrganizations": [string], "verificationLevel": "Potvrdený objav"|"Vedecká hypotéza"|"Predbežný výsledok"|"Pozorovanie a prax", "verificationSummary": string, "adminSourcesForReview": [{"organization": string, "title": string, "note": string, "url": string}], "linkedEventSlugs": []}}',
+        'Pre pole "imageSearchQueries" uveď 3 presné anglické názvy samotného astronomického objektu alebo javu (napr. "Orion Nebula M42", "NGC 1976", "Trapezium Cluster"), bez všeobecných slov ako NASA, ESA alebo telescope, ak článok nie je priamo o danom teleskope.',
+        'Píš po slovensky, vecne a vedecky presne. Nikdy nevymýšľaj falošné údaje ani neexistujúce URL obrázkov.',
       ].join('\n');
 
       const prompt = focusTopic
@@ -912,21 +961,82 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
 
       const parsed = JSON.parse(cleanJson) as Record<string, unknown>;
       const groundedSources = usedGrounding ? extractSafeGroundingSources(response) : [];
+      const shouldPropose = Boolean(parsed.shouldPublishProposal ?? parsed.article);
+      const rawArticle =
+        parsed.article && typeof parsed.article === 'object'
+          ? (parsed.article as Record<string, unknown>)
+          : undefined;
+
+      let enrichedArticle = rawArticle;
+      let imageSearchStatus = undefined;
+      let imageCandidates = undefined;
+
+      if (shouldPropose && rawArticle) {
+        const searchResult = await searchAstronomicalImages({
+          title: typeof rawArticle.title === 'string' ? rawArticle.title : focusTopic || 'Astronomy',
+          intro: typeof rawArticle.intro === 'string' ? rawArticle.intro : undefined,
+          categoryId:
+            typeof rawArticle.suggestedCategoryId === 'string'
+              ? (rawArticle.suggestedCategoryId as MagazineCategoryId)
+              : undefined,
+          astronomicalObjects: Array.isArray(rawArticle.astronomicalObjects)
+            ? rawArticle.astronomicalObjects.filter((x): x is string => typeof x === 'string')
+            : [],
+          imageSearchQueries: Array.isArray(rawArticle.imageSearchQueries)
+            ? rawArticle.imageSearchQueries.filter((x): x is string => typeof x === 'string')
+            : [],
+          focusTopic,
+          preferredOrganization: preferredOrg,
+          maxGalleryImages: 4,
+        });
+
+        imageSearchStatus = searchResult.status;
+        imageCandidates = searchResult.candidates;
+
+        const chosenHero = searchResult.hero;
+        enrichedArticle = {
+          ...rawArticle,
+          heroImage: chosenHero ? chosenHero.url : '',
+          heroAlt:
+            chosenHero
+              ? (typeof rawArticle.heroAlt === 'string' && rawArticle.heroAlt.trim()
+                  ? rawArticle.heroAlt.trim()
+                  : chosenHero.alt)
+              : typeof rawArticle.heroAlt === 'string'
+                ? rawArticle.heroAlt.trim()
+                : '',
+          ...(chosenHero
+            ? {
+                heroImageMeta: {
+                  ...chosenHero,
+                  alt:
+                    typeof rawArticle.heroAlt === 'string' && rawArticle.heroAlt.trim()
+                      ? rawArticle.heroAlt.trim()
+                      : chosenHero.alt,
+                },
+              }
+            : {}),
+          galleryImages: searchResult.gallery,
+          imageSearchStatus: searchResult.status,
+        };
+      }
 
       recordAudit(
         'MAGAZINE_AI_DRAFT',
-        `Vygenerovaný AI redakčný návrh (téma: ${focusTopic || 'týždenná rešerš'})`,
+        `Vygenerovaný AI redakčný návrh (téma: ${focusTopic || 'týždenná rešerš'}, obrázky: ${imageSearchStatus?.foundCount ?? 0})`,
         req.ip || 'local'
       );
 
       res.json({
-        shouldPublishProposal: Boolean(parsed.shouldPublishProposal ?? parsed.article),
+        shouldPublishProposal: shouldPropose,
         relevanceReason:
           typeof parsed.relevanceReason === 'string'
             ? parsed.relevanceReason
             : 'Návrh pripravený do fronty na kontrolu administrátorom.',
-        article: parsed.article,
+        article: enrichedArticle,
         groundedSources,
+        imageSearchStatus,
+        imageCandidates,
         modelUsed: 'gemini-4-hydrogen',
       });
     } catch (err) {

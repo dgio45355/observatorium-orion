@@ -79,6 +79,32 @@ export type MultimediaKind =
   | 'solar-system-3d'
   | 'comparison';
 
+export interface MagazineImageAsset {
+  url: string;
+  sourcePageUrl: string;
+  title: string;
+  author: string;
+  source: string;
+  license: string;
+  licenseUrl?: string;
+  attributionRequired: boolean;
+  attribution: string;
+  alt: string;
+  caption: string;
+  width?: number;
+  height?: number;
+  verifiedAt?: string;
+  origin?: 'nasa' | 'wikimedia' | 'eso' | 'esa' | 'manual' | 'upload';
+}
+
+export interface MagazineImageSearchStatus {
+  attempted: boolean;
+  queries: string[];
+  foundCount: number;
+  message?: string;
+  searchedAt?: string;
+}
+
 export interface MagazineMultimediaBlock {
   id: string;
   kind: MultimediaKind;
@@ -88,7 +114,16 @@ export interface MagazineMultimediaBlock {
   metrics?: { label: string; value: string; note?: string }[];
   chartSeries?: { label: string; value: number; unit: string; colorHex?: string }[];
   comparisonRows?: { parameter: string; leftLabel: string; leftValue: string; rightLabel: string; rightValue: string }[];
-  galleryImages?: { url: string; alt: string; caption: string }[];
+  galleryImages?: {
+    url: string;
+    alt: string;
+    caption: string;
+    sourcePageUrl?: string;
+    author?: string;
+    source?: string;
+    license?: string;
+    attribution?: string;
+  }[];
   targetObjectId?: string;
   targetObjectLabel?: string;
 }
@@ -117,6 +152,9 @@ export interface MagazineArticle {
   categoryId: MagazineCategoryId;
   heroImage: string;
   heroAlt: string;
+  heroImageMeta?: MagazineImageAsset;
+  galleryImages?: MagazineImageAsset[];
+  imageSearchStatus?: MagazineImageSearchStatus;
   intro: string;
   publishedAt: string; // YYYY-MM-DD
   createdAt: string;   // ISO string
@@ -215,7 +253,10 @@ export interface AiDraftResponse {
   relevanceReason: string;
   article?: Omit<MagazineArticle, 'id' | 'status' | 'approvedByAdmin' | 'generatedByAi'> & {
     suggestedCategoryId: MagazineCategoryId;
+    imageSearchQueries?: string[];
   };
   groundedSources?: { title: string; url: string }[];
+  imageSearchStatus?: MagazineImageSearchStatus;
+  imageCandidates?: MagazineImageAsset[];
   modelUsed?: string;
 }

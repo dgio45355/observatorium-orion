@@ -1,6 +1,10 @@
 import { MAGAZINE_CATEGORIES } from '../data/magazineData';
-import { IMAGES } from '../data/observatoryData';
-import { AiDraftResponse, MagazineArticle, MagazineCategoryId } from '../types/magazine';
+import {
+  AiDraftResponse,
+  MagazineArticle,
+  MagazineImageAsset,
+  MagazineImageSearchStatus,
+} from '../types/magazine';
 import { buildAiPendingArticle } from './magazineLogic';
 import { apiUrl } from './apiBase';
 
@@ -9,22 +13,11 @@ export interface AiDraftRequestResult {
   shouldPublishProposal: boolean;
   relevanceReason: string;
   draftArticle?: MagazineArticle;
+  imageSearchStatus?: MagazineImageSearchStatus;
+  imageCandidates?: MagazineImageAsset[];
   serviceUnconfigured?: boolean;
   error?: string;
 }
-
-const CATEGORY_FALLBACK_PHOTO: Record<MagazineCategoryId, string> = {
-  'astronomicke-novinky': IMAGES.jwstPillars,
-  'slnecna-sustava': IMAGES.sunSdoFlares,
-  'hviezdy-hmloviny-galaxie': IMAGES.orionHubble,
-  'cierne-diery': 'https://cdn.eso.org/images/screen/eso2208-eht-mwa.jpg',
-  kozmonautika: 'https://cdn.eso.org/images/screen/eso2304a.jpg',
-  'teleskopy-technika': IMAGES.telescopeLaSillaEso,
-  'aktualne-na-oblohe': IMAGES.starrySkyEso,
-  'vedecke-vyskumy': IMAGES.jwstDeepField,
-  'historia-astronomie': IMAGES.andromedaHubble,
-  'zo-zivota-orionu': IMAGES.telescopeDuoEso,
-};
 
 export async function requestAiMagazineDraft(options: {
   focusTopic?: string;
@@ -82,18 +75,30 @@ export async function requestAiMagazineDraft(options: {
       ? data.article.suggestedCategoryId
       : 'astronomicke-novinky';
 
-    const heroImage =
+    // Never substitute a random/unrelated placeholder when no verified image was found
+    const verifiedHeroImage =
       data.article.heroImage && data.article.heroImage.startsWith('https://')
         ? data.article.heroImage
-        : CATEGORY_FALLBACK_PHOTO[validCategoryId];
+        : '';
+
+    const heroMeta = verifiedHeroImage ? data.article.heroImageMeta : undefined;
+    const galleryImages = Array.isArray(data.article.galleryImages)
+      ? data.article.galleryImages.filter((img) => img && img.url.startsWith('https://'))
+      : [];
+    const imageSearchStatus = data.imageSearchStatus || data.article.imageSearchStatus;
 
     // Enforce editorial invariant: AI draft always starts as 'Čaká na schválenie' and approvedByAdmin: false
     const pendingArticle = buildAiPendingArticle({
       title: data.article.title,
       categoryId: validCategoryId,
-      heroImage,
+      heroImage: verifiedHeroImage,
       heroAlt:
-        data.article.heroAlt || `${data.article.title} — Astronomický magazín Observatórium Orion`,
+        data.article.heroAlt ||
+        heroMeta?.alt ||
+        `${data.article.title} — Astronomický magazín Observatórium Orion`,
+      heroImageMeta: heroMeta,
+      galleryImages,
+      imageSearchStatus,
       intro: data.article.intro,
       sections:
         Array.isArray(data.article.sections) && data.article.sections.length > 0
@@ -128,6 +133,8 @@ export async function requestAiMagazineDraft(options: {
       shouldPublishProposal: true,
       relevanceReason: data.relevanceReason,
       draftArticle: pendingArticle,
+      imageSearchStatus,
+      imageCandidates: data.imageCandidates,
     };
   } catch {
     return {

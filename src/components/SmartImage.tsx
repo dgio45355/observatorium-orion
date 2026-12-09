@@ -7,6 +7,7 @@ interface SmartImageProps {
   fallbackTitle?: string;
   isNeutralPlaceholder?: boolean;
   placeholderLabel?: string;
+  loading?: 'lazy' | 'eager';
 }
 
 export function SmartImage({
@@ -16,6 +17,7 @@ export function SmartImage({
   fallbackTitle,
   isNeutralPlaceholder = false,
   placeholderLabel,
+  loading = 'lazy',
 }: SmartImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -69,7 +71,7 @@ export function SmartImage({
       src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
-      loading="lazy"
+      loading={loading}
       decoding="async"
       onError={() => setHasError(true)}
       className={className}

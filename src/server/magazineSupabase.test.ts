@@ -477,3 +477,92 @@ test('Magazine HTTP API + Persistence: full auth, CRUD, approval workflow, dupli
     }
   }
 });
+
+test('Migration 011 SQL audit & image asset sanitization: safe schema, blocks SVG data-URI XSS, preserves license metadata', () => {
+  const sql = fs.readFileSync(
+    path.resolve(process.cwd(), 'supabase/migrations/011_magazine_article_images.sql'),
+    'utf8'
+  );
+  const noComments = sql.replace(/--.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.equal(/DROP\s+|TRUNCATE|DELETE\s+FROM/i.test(noComments), false);
+  assert.ok(noComments.includes('ADD COLUMN IF NOT EXISTS hero_image_meta'));
+  assert.ok(noComments.includes('ADD COLUMN IF NOT EXISTS gallery_images'));
+  assert.ok(noComments.includes('ADD COLUMN IF NOT EXISTS image_search_status'));
+
+  // Block XSS SVG data URIs
+  const svgRejected = validateAndSanitizeArticleInput({
+    title: 'SVG XSS test',
+    intro: 'Overovací test pre bezpečnosť obrázkových URL.',
+    categoryId: 'astronomicke-novinky',
+    heroImage: 'data:image/svg+xml;base64,PHN2Zy8+',
+    sections: [{ id: 's1', heading: 'Úvod', paragraphs: ['Text sekcie'] }],
+  });
+  assert.equal(svgRejected.ok, false);
+
+  // Preserve verified heroImageMeta and galleryImages without altering status invariant
+  const validWithGallery = validateAndSanitizeArticleInput({
+    title: 'Krabia hmlovina M1 vo vysokom rozlíšení',
+    intro: 'Odborný článok s overenými snímkami z NASA a ESO.',
+    categoryId: 'hviezdy-hmloviny-galaxie',
+    heroImage: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Crab_Nebula.jpg',
+    heroAlt: 'Krabia hmlovina M1',
+    heroImageMeta: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Crab_Nebula.jpg',
+      sourcePageUrl: 'https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg',
+      title: 'Crab Nebula Hubble',
+      author: 'NASA, ESA',
+      source: 'NASA / Wikimedia Commons',
+      license: 'Public domain',
+      attributionRequired: true,
+      attribution: 'Autor: NASA, ESA (Public domain)',
+      alt: 'Krabia hmlovina M1',
+      caption: 'Mozaika Hubblovho teleskopu',
+    },
+    galleryImages: [
+      {
+        url: 'https://images-assets.nasa.gov/image/PIA03606/PIA03606~medium.jpg',
+        sourcePageUrl: 'https://images.nasa.gov/details/PIA03606',
+        title: 'Crab Composite',
+        author: 'NASA/CXC/SAO',
+        source: 'NASA Image Library',
+        license: 'Public Domain (NASA Media Guidelines)',
+        attributionRequired: true,
+        attribution: 'NASA/CXC/SAO',
+        alt: 'Röntgenová a optická snímka',
+        caption: 'Kompozitná snímka Chandra a Hubble',
+      },
+    ],
+    generatedByAi: true,
+    status: 'Čaká na schválenie',
+    sections: [{ id: 's1', heading: 'Pozorovanie', paragraphs: ['Podrobný text.'] }],
+  });
+
+  assert.equal(validWithGallery.ok, true);
+  if (validWithGallery.ok) {
+    assert.ok(validWithGallery.article.heroImageMeta);
+    assert.equal(validWithGallery.article.heroImageMeta?.license, 'Public domain');
+    assert.equal(validWithGallery.article.galleryImages?.length, 1);
+    assert.equal(validWithGallery.article.approvedByAdmin, false);
+
+    const dbRow = mapArticleToDbRow(validWithGallery.article);
+    const roundTrip = mapDbRowToArticle(dbRow);
+    assert.ok(roundTrip?.heroImageMeta);
+    assert.equal(roundTrip?.galleryImages?.length, 1);
+  }
+});
+
+test('POST /api/admin/magazine/search-images strictly requires admin auth', async () => {
+  const repo = new InMemoryMagazineRepo(INITIAL_MAGAZINE_ARTICLES);
+  const persistence = new MagazinePersistenceService(repo);
+  const { baseUrl, close } = await startTestServer(persistence);
+  try {
+    const res = await fetch(`${baseUrl}/api/admin/magazine/search-images`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: 'Crab Nebula M1' }),
+    });
+    assert.equal(res.status, 401);
+  } finally {
+    await close();
+  }
+});

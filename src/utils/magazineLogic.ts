@@ -7,6 +7,8 @@ import {
   MagazineCategoryId,
   MagazineEvent,
   MagazineFilterCriteria,
+  MagazineImageAsset,
+  MagazineImageSearchStatus,
   MagazineTag,
 } from '../types/magazine';
 
@@ -289,13 +291,14 @@ export function buildArticleJsonLd(
   article: MagazineArticle,
   category?: MagazineCategory
 ): string {
+  const resolvedImg = article.seo.ogImage || article.heroImage;
   return JSON.stringify(
     {
       '@context': 'https://schema.org',
       '@type': 'Article',
       headline: article.seo.seoTitle || article.title,
       description: article.seo.metaDescription || article.intro,
-      image: [article.seo.ogImage || article.heroImage],
+      ...(resolvedImg ? { image: [resolvedImg] } : {}),
       datePublished: article.publishedAt,
       dateModified: article.publishedAt,
       inLanguage: 'sk',
@@ -430,6 +433,9 @@ export function buildAiPendingArticle(
     categoryId: MagazineCategoryId;
     heroImage: string;
     heroAlt: string;
+    heroImageMeta?: MagazineImageAsset;
+    galleryImages?: MagazineImageAsset[];
+    imageSearchStatus?: MagazineImageSearchStatus;
     intro: string;
     sections: MagazineArticle['sections'];
     astronomicalObjects: string[];
@@ -459,6 +465,11 @@ export function buildAiPendingArticle(
     categoryId: payload.categoryId,
     heroImage: payload.heroImage,
     heroAlt: payload.heroAlt,
+    ...(payload.heroImageMeta ? { heroImageMeta: payload.heroImageMeta } : {}),
+    ...(payload.galleryImages && payload.galleryImages.length > 0
+      ? { galleryImages: payload.galleryImages }
+      : {}),
+    ...(payload.imageSearchStatus ? { imageSearchStatus: payload.imageSearchStatus } : {}),
     intro: payload.intro,
     publishedAt: iso.slice(0, 10),
     createdAt: iso,

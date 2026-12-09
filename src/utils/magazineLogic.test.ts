@@ -128,6 +128,31 @@ test('buildAiPendingArticle enforces editorial safety invariant: NEVER auto-publ
   const published = transitionArticleStatus(approved, 'Publikované');
   assert.equal(published.status, 'Publikované');
   assert.equal(getPublicArticles([published]).length, 1);
+
+  const noImageDraft = buildAiPendingArticle({
+    title: 'Článok bez dostupného obrázka',
+    categoryId: 'vedecke-vyskumy',
+    heroImage: '',
+    heroAlt: '',
+    galleryImages: [],
+    imageSearchStatus: {
+      attempted: true,
+      queries: ['Exotic Phenomenon'],
+      foundCount: 0,
+      message: 'Nenašli sa overené snímky.',
+    },
+    intro: 'Úvod bez náhodného zástupného obrázka.',
+    sections: [{ id: 's1', heading: 'Analýza', paragraphs: ['Vedecký rozbor.'] }],
+    astronomicalObjects: [],
+    sourceOrganizations: ['ESA'],
+    verificationLevel: 'Vedecká hypotéza',
+    verificationSummary: 'Čaká na kontrolu.',
+    adminSourcesForReview: [],
+  });
+  assert.equal(noImageDraft.heroImage, '');
+  assert.equal(noImageDraft.imageSearchStatus?.foundCount, 0);
+  const noImgJsonLd = JSON.parse(buildArticleJsonLd(noImageDraft));
+  assert.equal(noImgJsonLd.image, undefined);
 });
 
 test('generateAutoCalendarEvents produces sorted real Moon phases alongside verified events', () => {

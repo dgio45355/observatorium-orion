@@ -4,6 +4,7 @@ import {
   MagazineCategory,
   MagazineComment,
   MagazineEvent,
+  MagazineImageAsset,
   MagazineUserSession,
 } from '../../types/magazine';
 import { NavigateFn } from '../../types/navigation';
@@ -56,6 +57,7 @@ export function MagazineArticleDetail({
 }: MagazineArticleDetailProps) {
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [showOgPreview, setShowOgPreview] = useState(false);
+  const [galleryLightbox, setGalleryLightbox] = useState<MagazineImageAsset | null>(null);
 
   const tags = computeArticleTags(article);
   const currentUrl =
@@ -76,14 +78,20 @@ export function MagazineArticleDetail({
 
   return (
     <article className="w-full bg-transparent min-h-screen">
-      {/* Hero Banner with Authentic Astronomical Photo */}
+      {/* Hero Banner with Authentic Astronomical Photo (or clean cosmic backdrop when none attached) */}
       <div className="relative w-full min-h-[420px] sm:min-h-[500px] overflow-hidden border-b border-outline-variant/35 bg-[#050814]">
         <div className="absolute inset-0">
-          <SmartImage
-            src={article.heroImage}
-            alt={article.heroAlt}
-            className="w-full h-full object-cover object-center opacity-70"
-          />
+          {article.heroImage ? (
+            <SmartImage
+              src={article.heroImage}
+              alt={article.heroAlt || article.title}
+              fallbackTitle={article.title}
+              loading="eager"
+              className="w-full h-full object-cover object-center opacity-70"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-[#070d22] via-[#0b1536] to-[#050814]" />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#050814] via-[#050814]/75 to-[#050814]/45" />
         </div>
 
@@ -160,7 +168,7 @@ export function MagazineArticleDetail({
       {/* Main Editorial Content */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         {/* Verification Distinction Strip */}
-        <div className="rounded-xl bg-surface-container-low/90 border border-outline-variant/45 px-4 py-3.5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl bg-surface-container-low/90 border border-outline-variant/45 px-4 py-3.5 mb-8 flex flex-col gap-3">
           <div className="flex items-start sm:items-center gap-3">
             <span
               className={`material-symbols-outlined text-[20px] shrink-0 ${
@@ -181,6 +189,42 @@ export function MagazineArticleDetail({
               <span className="text-on-surface-variant">{article.verificationSummary}</span>
             </div>
           </div>
+
+          {article.heroImage && article.heroImageMeta && (
+            <div className="pt-3 border-t border-outline-variant/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-on-surface-variant">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-on-surface font-medium">
+                  Titulná snímka: {article.heroImageMeta.caption || article.heroImageMeta.title}
+                </span>
+                <span>
+                  {article.heroImageMeta.attribution}
+                  {article.heroImageMeta.licenseUrl ? (
+                    <>
+                      {' · '}
+                      <a
+                        href={article.heroImageMeta.licenseUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-celestial-gold hover:underline"
+                      >
+                        {article.heroImageMeta.license} ↗
+                      </a>
+                    </>
+                  ) : null}
+                </span>
+              </div>
+              {article.heroImageMeta.sourcePageUrl && (
+                <a
+                  href={article.heroImageMeta.sourcePageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 text-electric hover:underline font-mono text-[11px]"
+                >
+                  Pôvodný zdroj snímky ({article.heroImageMeta.source}) ↗
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Structured Article Body */}
@@ -225,6 +269,67 @@ export function MagazineArticleDetail({
             </section>
           ))}
         </div>
+
+        {/* Supplementary Verified Astronomical Images Gallery */}
+        {article.galleryImages && article.galleryImages.length > 0 && (
+          <section
+            aria-label="Galéria overených astronomických snímok"
+            className="rounded-2xl bg-surface-container-low/95 border border-outline-variant/45 p-5 sm:p-6 my-8 shadow-xl"
+          >
+            <div className="mb-4">
+              <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-celestial-gold">
+                Doplnkové overené snímky a atribúcie
+              </span>
+              <h2 className="font-headline-sm text-xl sm:text-2xl text-on-surface mt-1">
+                Galéria astronomických snímok ({article.galleryImages.length})
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {article.galleryImages.map((img, idx) => (
+                <figure
+                  key={`art-gallery-${idx}-${img.url}`}
+                  className="rounded-xl overflow-hidden bg-surface-container border border-outline-variant/40 flex flex-col"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setGalleryLightbox(img)}
+                    className="aspect-[16/10] w-full bg-black overflow-hidden cursor-pointer group"
+                    aria-label={`Zväčšiť snímku: ${img.title}`}
+                  >
+                    <SmartImage
+                      src={img.url}
+                      alt={img.alt || img.title}
+                      fallbackTitle={img.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </button>
+                  <figcaption className="p-3.5 flex flex-col gap-1.5 text-xs flex-1">
+                    <span className="font-semibold text-on-surface leading-snug">
+                      {img.caption || img.title}
+                    </span>
+                    <span className="text-on-surface-variant text-[11px]">
+                      {img.attribution}
+                    </span>
+                    <div className="mt-auto pt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                      <span className="text-celestial-gold">{img.license}</span>
+                      {img.sourcePageUrl && (
+                        <a
+                          href={img.sourcePageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-electric hover:underline"
+                        >
+                          Zdroj ({img.source}) ↗
+                        </a>
+                      )}
+                    </div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Thematic Infographics, Charts, Galleries, Sky Map & Solar System 3D */}
         <MagazineMultimedia blocks={article.multimedia} onNavigate={onNavigate} />
@@ -423,7 +528,8 @@ export function MagazineArticleDetail({
                   <div className="aspect-[16/10] w-full bg-black overflow-hidden">
                     <SmartImage
                       src={rel.heroImage}
-                      alt={rel.heroAlt}
+                      alt={rel.heroAlt || rel.title}
+                      fallbackTitle={rel.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
@@ -444,6 +550,57 @@ export function MagazineArticleDetail({
           </section>
         )}
       </div>
+
+      {galleryLightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={galleryLightbox.alt || galleryLightbox.title}
+          onClick={() => setGalleryLightbox(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-4xl w-full rounded-2xl bg-surface-container-lowest border border-outline-variant/60 overflow-hidden shadow-2xl"
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant/30 gap-3">
+              <span className="text-sm font-medium text-on-surface truncate">
+                {galleryLightbox.title}
+              </span>
+              <button
+                type="button"
+                onClick={() => setGalleryLightbox(null)}
+                aria-label="Zavrieť náhľad snímky"
+                className="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface cursor-pointer shrink-0"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+            <div className="bg-black max-h-[70vh] flex items-center justify-center overflow-hidden">
+              <SmartImage
+                src={galleryLightbox.url}
+                alt={galleryLightbox.alt || galleryLightbox.title}
+                fallbackTitle={galleryLightbox.title}
+                className="max-h-[68vh] w-auto object-contain"
+              />
+            </div>
+            <div className="px-4 py-3 flex flex-col gap-1 text-xs sm:text-sm text-on-surface-variant">
+              <span className="text-on-surface font-medium">{galleryLightbox.caption}</span>
+              <span className="text-xs">{galleryLightbox.attribution}</span>
+              {galleryLightbox.sourcePageUrl && (
+                <a
+                  href={galleryLightbox.sourcePageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-electric hover:underline w-fit mt-1"
+                >
+                  Otvoriť pôvodnú stránku ({galleryLightbox.source}) ↗
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </article>
   );
 }

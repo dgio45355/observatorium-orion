@@ -1,5 +1,5 @@
 import { apiUrl } from '../../utils/apiBase';
-import { FormEvent, useMemo, useState, useEffect } from 'react';
+import { ChangeEvent, FormEvent, useMemo, useState, useEffect } from 'react';
 import { IMAGES } from '../../data/observatoryData';
 import {
   EditorialStatus,
@@ -7,6 +7,7 @@ import {
   MagazineCategory,
   MagazineCategoryId,
   MagazineEvent,
+  MagazineImageAsset,
   MagazineUserSession,
   VerificationLevel,
 } from '../../types/magazine';
@@ -17,8 +18,11 @@ import {
 } from '../../utils/magazineLogic';
 import { requestAiMagazineDraft } from '../../utils/magazineAiService';
 import { AiScheduleConfig } from '../../utils/magazineStore';
-
-import { MagazineDbStatus } from '../../utils/magazineApiClient';
+import { preparePrivacySafeImageForUpload } from '../../utils/imagePrivacy';
+import {
+  MagazineDbStatus,
+  searchAdminMagazineImages,
+} from '../../utils/magazineApiClient';
 
 export interface AdminMutationOutcome {
   ok: boolean;
@@ -135,6 +139,11 @@ export function MagazineAdminPanel({
 
   const [editingArticle, setEditingArticle] = useState<MagazineArticle | null>(null);
   const [editorBodyText, setEditorBodyText] = useState('');
+  const [imageSearchQuery, setImageSearchQuery] = useState('');
+  const [imageSearchBusy, setImageSearchBusy] = useState(false);
+  const [imageSearchResults, setImageSearchResults] = useState<MagazineImageAsset[]>([]);
+  const [imageSearchNote, setImageSearchNote] = useState<string | null>(null);
+  const [lastAiDraftId, setLastAiDraftId] = useState<string | null>(null);
   const [crudBusyId, setCrudBusyId] = useState<string | null>(null);
   const [syncBusy, setSyncBusy] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<{
@@ -314,12 +323,23 @@ export function MagazineAdminPanel({
   }, [articles]);
 
   const openEditorFor = (art: MagazineArticle) => {
-    setEditingArticle({ ...art });
+    setEditingArticle({
+      ...art,
+      galleryImages: art.galleryImages ? [...art.galleryImages] : [],
+    });
     setEditorBodyText(
       art.sections
         .map((s) => `## ${s.heading}\n${s.paragraphs.join('\n\n')}`)
         .join('\n\n')
     );
+    setImageSearchQuery(
+      (art.astronomicalObjects && art.astronomicalObjects.length > 0
+        ? art.astronomicalObjects[0]
+        : art.title
+      ).slice(0, 120)
+    );
+    setImageSearchResults([]);
+    setImageSearchNote(art.imageSearchStatus?.message || null);
     setActiveAdminTab('article-edit');
   };
 
@@ -481,6 +501,7 @@ export function MagazineAdminPanel({
     setAiBusy(true);
     setAiMessage(null);
     setActionFeedback(null);
+    setLastAiDraftId(null);
     try {
       const token = sessionStorage.getItem('orion_admin_jwt') || undefined;
       const res = await requestAiMagazineDraft({
@@ -490,6 +511,14 @@ export function MagazineAdminPanel({
       });
       if (res.error) {
         setAiMessage({ kind: 'warn', text: res.error });
+        setAiBusy(false);
+        return;
+      }
+      if (!res.shouldPublishProposal) {
+        setAiMessage({
+          kind: 'info',
+          text: res.relevanceReason || 'AI nevyhodnotila dostatočný podklad na nový návrh.',
+        });
         setAiBusy(false);
         return;
       }
@@ -503,10 +532,17 @@ export function MagazineAdminPanel({
           setAiBusy(false);
           return;
         }
+        if (res.imageCandidates && res.imageCandidates.length > 0) {
+          setImageSearchResults(res.imageCandidates);
+        }
+        const imgSummary = res.draftArticle.heroImage
+          ? `Titulný obrázok (${res.draftArticle.heroImageMeta?.source || 'overený zdroj'}) + ${res.draftArticle.galleryImages?.length || 0} doplnkových obrázkov.`
+          : 'Neboli vložené žiadne obrázky (nenašla sa dostatočne kvalitná licencovaná zhoda).';
         setStatusFilter('Čaká na schválenie');
+        setLastAiDraftId(res.draftArticle.id);
         setAiMessage({
           kind: 'success',
-          text: `AI pripravila návrh „${res.draftArticle.title}“ do fronty „Čaká na schválenie“. Bez vášho schválenia nebude publikovaný.`,
+          text: `AI pripravila návrh „${res.draftArticle.title}“ do fronty „Čaká na schválenie“. ${imgSummary} Bez vášho schválenia nebude publikovaný.`,
         });
         fetchAuditLogs();
       }
@@ -514,6 +550,115 @@ export function MagazineAdminPanel({
       setAiMessage({ kind: 'warn', text: 'AI rešerš zlyhala.' });
     } finally {
       setAiBusy(false);
+    }
+  };
+
+  const handleEditorImageSearch = async () => {
+    if (!editingArticle) return;
+    const q = imageSearchQuery.trim() || editingArticle.title;
+    setImageSearchBusy(true);
+    setImageSearchNote(null);
+    const token = sessionStorage.getItem('orion_admin_jwt') || undefined;
+    const result = await searchAdminMagazineImages(
+      {
+        query: q,
+        title: editingArticle.title,
+        intro: editingArticle.intro,
+        astronomicalObjects: editingArticle.astronomicalObjects,
+        preferredOrganization: aiPreferredOrg,
+      },
+      token
+    );
+    setImageSearchBusy(false);
+    if (!result.ok || !result.data) {
+      setImageSearchNote(result.error || 'Vyhľadávanie obrázkov zlyhalo.');
+      return;
+    }
+    setImageSearchResults(result.data.candidates);
+    setImageSearchNote(
+      result.data.candidates.length > 0
+        ? `Nájdených ${result.data.candidates.length} overených astronomických snímok.`
+        : result.data.status.message || 'Nenašli sa žiadne vyhovujúce overené snímky.'
+    );
+  };
+
+  const applyCandidateAsHero = (asset: MagazineImageAsset) => {
+    if (!editingArticle) return;
+    setEditingArticle({
+      ...editingArticle,
+      heroImage: asset.url,
+      heroAlt: asset.alt || asset.title,
+      heroImageMeta: { ...asset },
+      galleryImages: (editingArticle.galleryImages || []).filter((g) => g.url !== asset.url),
+    });
+  };
+
+  const addCandidateToGallery = (asset: MagazineImageAsset) => {
+    if (!editingArticle) return;
+    const current = editingArticle.galleryImages || [];
+    if (current.length >= 4) {
+      setImageSearchNote('Galéria článku môže obsahovať maximálne 4 doplnkové obrázky.');
+      return;
+    }
+    if (editingArticle.heroImage === asset.url || current.some((g) => g.url === asset.url)) {
+      setImageSearchNote('Tento obrázok je už v článku použitý.');
+      return;
+    }
+    setEditingArticle({
+      ...editingArticle,
+      galleryImages: [...current, { ...asset }],
+    });
+  };
+
+  const handleCustomImageUpload = async (
+    e: ChangeEvent<HTMLInputElement>,
+    target: 'hero' | 'gallery'
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !editingArticle) return;
+    setImageSearchNote(null);
+    try {
+      const prepared = await preparePrivacySafeImageForUpload(file, session.id || 'admin');
+      const asset: MagazineImageAsset = {
+        url: prepared.previewDataUrl,
+        sourcePageUrl: '',
+        title: file.name.replace(/\.[^.]+$/, '') || 'Vlastná astronomická snímka',
+        author: 'Observatórium Orion',
+        source: 'Vlastný redakčný upload',
+        license: 'Redakčná licencia Observatórium Orion',
+        attributionRequired: true,
+        attribution: 'Foto: Observatórium Orion – Arnutovce',
+        alt: editingArticle.title || 'Astronomická fotografia Observatória Orion',
+        caption: 'Redakčná fotografia nahraná administrátorom.',
+        width: prepared.width,
+        height: prepared.height,
+        verifiedAt: new Date().toISOString().slice(0, 10),
+        origin: 'upload',
+      };
+      if (target === 'hero') {
+        setEditingArticle({
+          ...editingArticle,
+          heroImage: asset.url,
+          heroAlt: asset.alt,
+          heroImageMeta: asset,
+        });
+      } else {
+        const current = editingArticle.galleryImages || [];
+        if (current.length >= 4) {
+          setImageSearchNote('Galéria článku môže obsahovať maximálne 4 doplnkové obrázky.');
+          return;
+        }
+        setEditingArticle({
+          ...editingArticle,
+          galleryImages: [...current, asset],
+        });
+      }
+      setImageSearchNote('Vlastný obrázok bol bezpečne overený (EXIF odstránený) a pridaný.');
+    } catch (err) {
+      setImageSearchNote(
+        err instanceof Error ? err.message : 'Nahranie obrázka zlyhalo.'
+      );
     }
   };
 
@@ -816,13 +961,25 @@ export function MagazineAdminPanel({
 
             {aiMessage && (
               <div
-                className={`p-3.5 rounded-xl border text-xs ${
+                className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                   aiMessage.kind === 'success'
                     ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200'
                     : 'bg-amber-950/40 border-amber-500/50 text-amber-200'
                 }`}
               >
-                {aiMessage.text}
+                <span>{aiMessage.text}</span>
+                {lastAiDraftId && (() => {
+                  const foundDraft = articles.find((a) => a.id === lastAiDraftId);
+                  return foundDraft ? (
+                    <button
+                      type="button"
+                      onClick={() => openEditorFor(foundDraft)}
+                      className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
+                    >
+                      Skontrolovať obrázky a text
+                    </button>
+                  ) : null;
+                })()}
               </div>
             )}
 
@@ -896,8 +1053,14 @@ export function MagazineAdminPanel({
                   >
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="flex items-start gap-4">
-                        <div className="w-20 h-20 rounded-xl overflow-hidden bg-black shrink-0">
-                          <img src={art.heroImage} alt={art.heroAlt} className="w-full h-full object-cover" />
+                        <div className="w-20 h-20 rounded-xl overflow-hidden bg-surface-container border border-outline-variant/40 shrink-0 flex items-center justify-center">
+                          {art.heroImage ? (
+                            <img src={art.heroImage} alt={art.heroAlt} className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="material-symbols-outlined text-on-surface-variant text-2xl" aria-hidden="true">
+                              hide_image
+                            </span>
+                          )}
                         </div>
                         <div className="flex flex-col gap-1">
                           <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-celestial-gold">
@@ -911,6 +1074,11 @@ export function MagazineAdminPanel({
                             {art.generatedByAi && (
                               <span className="px-2 py-0.5 rounded bg-electric/15 text-electric">AI návrh</span>
                             )}
+                            <span className="px-2 py-0.5 rounded bg-surface-container-high text-[11px] text-on-surface-variant">
+                              {art.heroImage
+                                ? `Snímky: 1 + ${art.galleryImages?.length || 0}`
+                                : 'Bez obrázka'}
+                            </span>
                           </div>
                           <h3 className="font-headline-sm text-lg text-on-surface">{art.title}</h3>
                           <p className="text-xs text-on-surface-variant line-clamp-2">{art.intro}</p>
@@ -1101,24 +1269,339 @@ export function MagazineAdminPanel({
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-mono text-on-surface-variant">Titulný obrázok (URL)</label>
-              <input
-                type="text"
-                value={editingArticle.heroImage}
-                onChange={(e) => setEditingArticle({ ...editingArticle, heroImage: e.target.value })}
-                className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-sm text-on-surface font-mono"
-              />
+          {/* HERO IMAGE + LICENSE METADATA + SEARCH + GALLERY MANAGER */}
+          <div className="rounded-2xl bg-surface-container border border-outline-variant/45 p-5 flex flex-col gap-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline-variant/30 pb-3">
+              <div>
+                <span className="text-[11px] font-mono uppercase tracking-wider text-celestial-gold">
+                  Titulný obrázok, galéria a licencie
+                </span>
+                <h3 className="font-headline-sm text-lg text-on-surface mt-0.5">
+                  Vizuálne materiály a overené zdroje
+                </h3>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/50 text-xs font-medium text-on-surface hover:border-primary/60 cursor-pointer inline-flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+                  <span>Nahrať vlastný titulný</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => void handleCustomImageUpload(e, 'hero')}
+                    className="hidden"
+                  />
+                </label>
+                {editingArticle.heroImage && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingArticle({
+                        ...editingArticle,
+                        heroImage: '',
+                        heroAlt: '',
+                        heroImageMeta: undefined,
+                      })
+                    }
+                    className="px-3 py-1.5 rounded-lg bg-error/15 border border-error/45 text-xs font-medium text-error cursor-pointer"
+                  >
+                    Odstrániť titulný
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-mono text-on-surface-variant">Alternatívny popis obrázka</label>
-              <input
-                type="text"
-                value={editingArticle.heroAlt}
-                onChange={(e) => setEditingArticle({ ...editingArticle, heroAlt: e.target.value })}
-                className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-sm text-on-surface"
-              />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div className="lg:col-span-5 flex flex-col gap-2">
+                <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant/45 flex items-center justify-center">
+                  {editingArticle.heroImage ? (
+                    <img
+                      src={editingArticle.heroImage}
+                      alt={editingArticle.heroAlt || editingArticle.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="p-4 text-center text-xs text-on-surface-variant flex flex-col items-center gap-1.5">
+                      <span className="material-symbols-outlined text-2xl text-slate-400" aria-hidden="true">
+                        image_not_supported
+                      </span>
+                      <span>Žiadny titulný obrázok. Použite vyhľadávanie nižšie alebo nahrajte vlastný.</span>
+                    </div>
+                  )}
+                </div>
+                {editingArticle.heroImageMeta && (
+                  <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/35 p-3 text-[11px] flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-celestial-gold">
+                        Zdroj: {editingArticle.heroImageMeta.source}
+                      </span>
+                      <span className="font-mono text-emerald-300">
+                        {editingArticle.heroImageMeta.license}
+                      </span>
+                    </div>
+                    <span className="text-on-surface-variant">
+                      Autor / organizácia: <strong className="text-on-surface">{editingArticle.heroImageMeta.author}</strong>
+                    </span>
+                    <span className="text-on-surface-variant">
+                      Atribúcia: {editingArticle.heroImageMeta.attribution}
+                    </span>
+                    {editingArticle.heroImageMeta.sourcePageUrl && (
+                      <a
+                        href={editingArticle.heroImageMeta.sourcePageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-electric hover:underline truncate"
+                      >
+                        Pôvodná stránka zdroja ↗
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2 flex flex-col gap-1">
+                  <label className="text-xs font-mono text-on-surface-variant">Titulný obrázok (URL)</label>
+                  <input
+                    type="text"
+                    value={editingArticle.heroImage}
+                    onChange={(e) => setEditingArticle({ ...editingArticle, heroImage: e.target.value })}
+                    placeholder="https://... alebo ponechajte prázdne"
+                    className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs text-on-surface font-mono"
+                  />
+                </div>
+                <div className="sm:col-span-2 flex flex-col gap-1">
+                  <label className="text-xs font-mono text-on-surface-variant">Alternatívny text (alt)</label>
+                  <input
+                    type="text"
+                    value={editingArticle.heroAlt}
+                    onChange={(e) =>
+                      setEditingArticle({
+                        ...editingArticle,
+                        heroAlt: e.target.value,
+                        ...(editingArticle.heroImageMeta
+                          ? { heroImageMeta: { ...editingArticle.heroImageMeta, alt: e.target.value } }
+                          : {}),
+                      })
+                    }
+                    className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs sm:text-sm text-on-surface"
+                  />
+                </div>
+                {editingArticle.heroImageMeta && (
+                  <>
+                    <div className="sm:col-span-2 flex flex-col gap-1">
+                      <label className="text-xs font-mono text-on-surface-variant">Popis titulného obrázka (caption)</label>
+                      <input
+                        type="text"
+                        value={editingArticle.heroImageMeta.caption}
+                        onChange={(e) =>
+                          setEditingArticle({
+                            ...editingArticle,
+                            heroImageMeta: {
+                              ...editingArticle.heroImageMeta!,
+                              caption: e.target.value,
+                            },
+                          })
+                        }
+                        className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs text-on-surface"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-mono text-on-surface-variant">Autor / organizácia</label>
+                      <input
+                        type="text"
+                        value={editingArticle.heroImageMeta.author}
+                        onChange={(e) =>
+                          setEditingArticle({
+                            ...editingArticle,
+                            heroImageMeta: {
+                              ...editingArticle.heroImageMeta!,
+                              author: e.target.value,
+                            },
+                          })
+                        }
+                        className="px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs text-on-surface"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-mono text-on-surface-variant">Licencia</label>
+                      <input
+                        type="text"
+                        value={editingArticle.heroImageMeta.license}
+                        onChange={(e) =>
+                          setEditingArticle({
+                            ...editingArticle,
+                            heroImageMeta: {
+                              ...editingArticle.heroImageMeta!,
+                              license: e.target.value,
+                            },
+                          })
+                        }
+                        className="px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs text-on-surface"
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Verified Astronomical Image Search */}
+            <div className="pt-4 border-t border-outline-variant/30 flex flex-col gap-3">
+              <span className="text-xs font-mono text-on-surface-variant">
+                Vyhľadať overené snímky (NASA Image Library &amp; Wikimedia Commons / ESA / ESO)
+              </span>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="text"
+                  value={imageSearchQuery}
+                  onChange={(e) => setImageSearchQuery(e.target.value)}
+                  placeholder="Napr. Crab Nebula M1, Saturn rings, JWST Deep Field…"
+                  aria-label="Hľadať overené astronomické obrázky"
+                  className="flex-1 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs sm:text-sm text-on-surface"
+                />
+                <button
+                  type="button"
+                  disabled={imageSearchBusy}
+                  onClick={() => void handleEditorImageSearch()}
+                  className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">image_search</span>
+                  <span>{imageSearchBusy ? 'Vyhľadávam…' : 'Vyhľadať obrázky'}</span>
+                </button>
+              </div>
+              {imageSearchNote && (
+                <p className="text-xs text-celestial-gold">{imageSearchNote}</p>
+              )}
+              {imageSearchResults.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-1">
+                  {imageSearchResults.map((cand, cIdx) => (
+                    <div
+                      key={`cand-${cIdx}-${cand.url}`}
+                      className="rounded-xl bg-surface-container-lowest border border-outline-variant/40 overflow-hidden flex flex-col"
+                    >
+                      <div className="aspect-[16/10] w-full bg-black overflow-hidden">
+                        <img src={cand.url} alt={cand.alt} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="p-2.5 flex flex-col gap-1 text-[11px] flex-1">
+                        <span className="font-semibold text-on-surface line-clamp-2">{cand.title}</span>
+                        <span className="text-celestial-gold">{cand.source} · {cand.license}</span>
+                        <span className="text-on-surface-variant line-clamp-1">{cand.author}</span>
+                        <div className="mt-auto pt-2 flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => applyCandidateAsHero(cand)}
+                            className="px-2 py-1 rounded bg-primary text-on-primary text-[10px] font-semibold cursor-pointer"
+                          >
+                            Titulný
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => addCandidateToGallery(cand)}
+                            className="px-2 py-1 rounded bg-surface-container-high border border-outline-variant/45 text-[10px] text-on-surface cursor-pointer"
+                          >
+                            + Galéria
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Supplementary Gallery Manager (up to 4 images) */}
+            <div className="pt-4 border-t border-outline-variant/30 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-mono text-on-surface-variant">
+                  Doplnková galéria článku ({editingArticle.galleryImages?.length || 0} / 4)
+                </span>
+                <label className="px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/50 text-xs font-medium text-on-surface hover:border-primary/60 cursor-pointer inline-flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">add_photo_alternate</span>
+                  <span>Nahrať do galérie</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => void handleCustomImageUpload(e, 'gallery')}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              {(editingArticle.galleryImages || []).length === 0 ? (
+                <p className="text-xs text-on-surface-variant">
+                  Článok zatiaľ nemá doplnkové obrázky v galérii. Môžete ich pridať z vyhľadávania vyššie alebo nahrať vlastné.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {(editingArticle.galleryImages || []).map((gImg, gIdx) => (
+                    <div
+                      key={`gal-${gIdx}-${gImg.url}`}
+                      className="rounded-xl bg-surface-container-lowest border border-outline-variant/40 p-3 flex flex-col gap-2.5"
+                    >
+                      <div className="flex gap-3">
+                        <div className="w-24 h-16 rounded-lg overflow-hidden bg-black shrink-0">
+                          <img src={gImg.url} alt={gImg.alt} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="flex flex-col gap-0.5 min-w-0 text-[11px] flex-1">
+                          <span className="font-semibold text-on-surface truncate">{gImg.title}</span>
+                          <span className="text-celestial-gold truncate">{gImg.source} · {gImg.license}</span>
+                          <span className="text-on-surface-variant truncate">{gImg.author}</span>
+                          {gImg.sourcePageUrl && (
+                            <a
+                              href={gImg.sourcePageUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-electric hover:underline truncate"
+                            >
+                              Zdroj ↗
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        value={gImg.alt}
+                        onChange={(e) => {
+                          const next = [...(editingArticle.galleryImages || [])];
+                          next[gIdx] = { ...next[gIdx], alt: e.target.value };
+                          setEditingArticle({ ...editingArticle, galleryImages: next });
+                        }}
+                        placeholder="Alternatívny text (alt)"
+                        className="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant/45 text-xs text-on-surface"
+                      />
+                      <input
+                        type="text"
+                        value={gImg.caption}
+                        onChange={(e) => {
+                          const next = [...(editingArticle.galleryImages || [])];
+                          next[gIdx] = { ...next[gIdx], caption: e.target.value };
+                          setEditingArticle({ ...editingArticle, galleryImages: next });
+                        }}
+                        placeholder="Popis obrázka pre čitateľov"
+                        className="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant/45 text-xs text-on-surface"
+                      />
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => applyCandidateAsHero(gImg)}
+                          className="px-2.5 py-1 rounded-lg bg-surface-container-high border border-outline-variant/45 text-[11px] text-on-surface cursor-pointer"
+                        >
+                          Nastaviť ako titulný
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = (editingArticle.galleryImages || []).filter((_, i) => i !== gIdx);
+                            setEditingArticle({ ...editingArticle, galleryImages: next });
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-error/15 border border-error/40 text-[11px] text-error cursor-pointer"
+                        >
+                          Odstrániť
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

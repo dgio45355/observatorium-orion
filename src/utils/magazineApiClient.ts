@@ -273,6 +273,67 @@ export async function deleteAdminMagazineArticle(
   }
 }
 
+export async function searchAdminMagazineImages(
+  params: {
+    query: string;
+    title?: string;
+    intro?: string;
+    astronomicalObjects?: string[];
+    preferredOrganization?: string;
+  },
+  tokenOverride?: string | null
+): Promise<
+  AdminActionResult<{
+    hero: import('../types/magazine').MagazineImageAsset | null;
+    gallery: import('../types/magazine').MagazineImageAsset[];
+    candidates: import('../types/magazine').MagazineImageAsset[];
+    status: import('../types/magazine').MagazineImageSearchStatus;
+  }>
+> {
+  try {
+    const res = await fetch(apiUrl('/api/admin/magazine/search-images'), {
+      method: 'POST',
+      headers: authHeaders(tokenOverride),
+      credentials: 'include',
+      body: JSON.stringify(params),
+    });
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        statusCode: res.status,
+        error: await parseErrorMessage(res, 'Vyhľadávanie overených astronomických obrázkov zlyhalo.'),
+      };
+    }
+
+    const data = (await res.json()) as {
+      hero?: import('../types/magazine').MagazineImageAsset | null;
+      gallery?: import('../types/magazine').MagazineImageAsset[];
+      candidates?: import('../types/magazine').MagazineImageAsset[];
+      status?: import('../types/magazine').MagazineImageSearchStatus;
+    };
+
+    return {
+      ok: true,
+      data: {
+        hero: data.hero ?? null,
+        gallery: Array.isArray(data.gallery) ? data.gallery : [],
+        candidates: Array.isArray(data.candidates) ? data.candidates : [],
+        status: data.status || {
+          attempted: true,
+          queries: [params.query],
+          foundCount: Array.isArray(data.candidates) ? data.candidates.length : 0,
+        },
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      error: 'Chyba siete pri vyhľadávaní astronomických obrázkov.',
+    };
+  }
+}
+
 export async function syncSeedMagazineArticles(
   tokenOverride?: string | null
 ): Promise<AdminActionResult<{ inserted: number; skipped: number }>> {

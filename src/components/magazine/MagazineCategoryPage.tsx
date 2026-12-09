@@ -199,7 +199,9 @@ export function MagazineCategoryPage({
                   <div className="aspect-[16/10] w-full bg-black overflow-hidden relative">
                     <SmartImage
                       src={art.heroImage}
-                      alt={art.heroAlt}
+                      alt={art.heroAlt || art.title}
+                      fallbackTitle={art.title}
+                      placeholderLabel={category.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
