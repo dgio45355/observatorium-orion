@@ -243,14 +243,15 @@ test('December 2026 series has exactly 16 comprehensive articles spanning Dec 7 
 });
 
 test('six new astronomy articles are present and remain pending editorial approval', () => {
-  const expectedIds: string[] = [
-    'art-new-01-newtonov-teleskop',
-    'art-new-02-velka-hmlovina-m42',
-    'art-new-03-zivotny-cyklus-hviezd',
-    'art-new-04-objavovanie-exoplanet',
-    'art-new-05-mesiac-geologicka-historia',
-    'art-new-06-svetelne-znecistenie',
-  ];
+  const expectedCategoryMap: Record<string, string> = {
+    'art-new-01-newtonov-teleskop': 'teleskopy-technika',
+    'art-new-02-velka-hmlovina-m42': 'hviezdy-hmloviny-galaxie',
+    'art-new-03-zivotny-cyklus-hviezd': 'hviezdy-hmloviny-galaxie',
+    'art-new-04-objavovanie-exoplanet': 'vedecke-vyskumy',
+    'art-new-05-mesiac-geologicka-historia': 'slnecna-sustava',
+    'art-new-06-svetelne-znecistenie': 'aktualne-na-oblohe',
+  };
+  const expectedIds = Object.keys(expectedCategoryMap);
 
   const allIds = INITIAL_MAGAZINE_ARTICLES.map((article) => article.id);
   const allSlugs = INITIAL_MAGAZINE_ARTICLES.map((article) => article.slug);
@@ -262,13 +263,70 @@ test('six new astronomy articles are present and remain pending editorial approv
   );
 
   assert.equal(newArticles.length, 6, 'All six new astronomy articles must exist');
+  assert.equal(
+    INITIAL_MAGAZINE_ARTICLES.length,
+    23,
+    'Magazine must preserve 16 published articles, 6 pending articles, and 1 existing draft'
+  );
+
+  // Verify preservation of original 16 published articles
+  const publicArticles = getPublicArticles(INITIAL_MAGAZINE_ARTICLES);
+  assert.equal(publicArticles.length, 16, 'Original 16 published articles must remain unchanged');
+  assert.equal(
+    publicArticles.some((a) => expectedIds.includes(a.id)),
+    false,
+    'Pending articles must not be included in public articles feed'
+  );
+
+  // Verify exclusion from sitemap
+  const sitemapXml = buildMagazineSitemapXml(
+    INITIAL_MAGAZINE_ARTICLES,
+    MAGAZINE_CATEGORIES,
+    STATIC_MAGAZINE_EVENTS
+  );
 
   for (const article of newArticles) {
     assert.equal(article.status, 'Čaká na schválenie', `${article.id} must await editorial approval`);
     assert.equal(article.generatedByAi, true, `${article.id} must be marked as AI-generated`);
     assert.equal(article.approvedByAdmin, false, `${article.id} must not be admin-approved`);
     assert.equal(article.archived, false, `${article.id} must not be archived`);
-    assert.ok(article.sections.length >= 2, `${article.id} must contain article sections`);
+    assert.equal(article.categoryId, expectedCategoryMap[article.id], `${article.id} category mismatch`);
+
+    // Verify minimum sections and content word count (700-1000 words)
+    assert.ok(article.sections.length >= 4, `${article.id} must contain at least 4 sections, got ${article.sections.length}`);
+    const fullText = [
+      article.intro,
+      ...article.sections.flatMap((s) => s.paragraphs),
+    ].join(' ');
+    const wordCount = fullText.trim().split(/\s+/).length;
+    assert.ok(
+      wordCount >= 700 && wordCount <= 1000,
+      `${article.id} must contain 700–1000 words of technical text, got ${wordCount}`
+    );
+
+    // Verify valid SEO data
+    assert.ok(article.seo.seoTitle.length >= 15, `${article.id} SEO title too short`);
+    assert.ok(article.seo.metaDescription.length >= 50, `${article.id} meta description too short`);
+    assert.ok(article.seo.keywords.length >= 3, `${article.id} must have at least 3 keywords`);
     assert.ok(article.seo.canonicalUrl.includes(article.slug), `${article.id} must have a matching canonical URL`);
+
+    // Verify verified sources for admin review
+    assert.ok(article.adminSourcesForReview.length >= 1, `${article.id} must have at least one source for review`);
+    for (const src of article.adminSourcesForReview) {
+      assert.ok(src.organization.length > 2, `Source organization required in ${article.id}`);
+      assert.ok(src.title.length > 5, `Source title required in ${article.id}`);
+      assert.ok(src.url && src.url.startsWith('https://'), `Valid HTTPS source URL required in ${article.id}`);
+      assert.ok(
+        src.verifiedAt && /^\d{4}-\d{2}-\d{2}$/.test(src.verifiedAt),
+        `Verified date (YYYY-MM-DD) required in ${article.id}`
+      );
+    }
+
+    // Verify exclusion from public sitemap XML
+    assert.equal(
+      sitemapXml.includes(article.slug),
+      false,
+      `${article.slug} must not appear in public XML sitemap while pending approval`
+    );
   }
 });
