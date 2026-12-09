@@ -15,12 +15,14 @@ import {
   filterAndSortArticles,
   generateAutoCalendarEvents,
   getArticleReadingTime,
+  getArticleWorkflowState,
   getPublicArticles,
   getRelatedArticles,
   getRelatedEvents,
   normalizeTextSk,
   slugifySk,
   transitionArticleStatus,
+  validateArticleForPublish,
 } from './magazineLogic';
 import {
   applyAddComment,
@@ -29,6 +31,7 @@ import {
   applyToggleFavorite,
   computeRatingsSummary,
   createDefaultMagazineState,
+  mergeServerMagazineState,
 } from './magazineStore';
 
 test('all 10 magazine categories exist with unique slugs and at least 1 published article each', () => {
@@ -116,6 +119,7 @@ test('buildAiPendingArticle enforces editorial safety invariant: NEVER auto-publ
   );
 
   assert.equal(draft.status, 'Čaká na schválenie');
+  assert.equal(draft.workflowState, 'draft');
   assert.equal(draft.approvedByAdmin, false);
   assert.equal(draft.generatedByAi, true);
   assert.equal(draft.author, 'Observatórium Orion');
@@ -127,6 +131,7 @@ test('buildAiPendingArticle enforces editorial safety invariant: NEVER auto-publ
 
   const published = transitionArticleStatus(approved, 'Publikované');
   assert.equal(published.status, 'Publikované');
+  assert.equal(published.workflowState, 'published');
   assert.equal(getPublicArticles([published]).length, 1);
 });
 
@@ -240,4 +245,73 @@ test('December 2026 series has exactly 16 comprehensive articles spanning Dec 7 
   assert.ok(featured, 'Must have at least one featured article');
   assert.equal(featured.publishedAt, '2026-12-31');
   assert.equal(featured.slug, 'astronomicka-bilancia-roka-2026-a-vyhlad-na-rok-2027');
+});
+
+test('buildMagazineSitemapXml strictly escapes XML special characters and rejects tag injection', () => {
+  const maliciousArticle = {
+    ...INITIAL_MAGAZINE_ARTICLES[0],
+    id: 'art-xml-xss',
+    slug: 'test<script>alert(1)</script>&param="x"',
+    status: 'Publikované' as const,
+    archived: false,
+  };
+  const xml = buildMagazineSitemapXml(
+    [maliciousArticle],
+    MAGAZINE_CATEGORIES,
+    STATIC_MAGAZINE_EVENTS,
+    'https://observatorium-orion.sk?q="1"&<bad>'
+  );
+  assert.equal(xml.includes('<script>'), false);
+  assert.ok(xml.includes('&lt;script&gt;alert(1)&lt;/script&gt;&amp;param=&quot;x&quot;'));
+  assert.ok(xml.includes('&amp;&lt;bad&gt;'));
+});
+
+test('validateArticleForPublish and getArticleWorkflowState enforce completeness and workflow transitions', () => {
+  assert.equal(validateArticleForPublish({ title: 'AB', intro: 'Valid intro text', categoryId: 'cierne-diery', sections: [{ id: '1', heading: 'H', paragraphs: ['Text'] }] }).ok, false);
+  assert.equal(validateArticleForPublish({ title: 'Validný titulok', intro: 'Krátky', categoryId: 'cierne-diery', sections: [{ id: '1', heading: 'H', paragraphs: ['Text'] }] }).ok, false);
+  assert.equal(validateArticleForPublish({ title: 'Validný titulok', intro: 'Dostatocne dlhy perex clanku', categoryId: 'cierne-diery', sections: [{ id: '1', heading: 'H', paragraphs: ['   '] }] }).ok, false);
+  assert.equal(validateArticleForPublish({ title: 'Validný titulok', intro: 'Dostatocne dlhy perex clanku', categoryId: 'cierne-diery', sections: [{ id: '1', heading: 'H', paragraphs: ['Skutočný odsek obsahu'] }] }).ok, true);
+
+  assert.equal(getArticleWorkflowState({ status: 'Rozpracované', archived: false }), 'draft');
+  assert.equal(getArticleWorkflowState({ status: 'Publikované', archived: false }), 'published');
+  assert.equal(getArticleWorkflowState({ status: 'Publikované', archived: true }), 'archived');
+});
+
+test('mergeServerMagazineState hides unpublished seed overrides publicly and prunes stale custom articles', () => {
+  const base = createDefaultMagazineState();
+  const staleCustom = {
+    ...INITIAL_MAGAZINE_ARTICLES[0],
+    id: 'art-stale-local-only',
+    slug: 'stale-local-only',
+    title: 'Lokálny neexistujúci článok',
+  };
+  const withStale = { ...base, articles: [staleCustom, ...base.articles] };
+  const seedIdToUnpublish = INITIAL_MAGAZINE_ARTICLES[0].id;
+
+  const publicMerged = mergeServerMagazineState(
+    withStale,
+    {
+      articles: [],
+      deletedArticleIds: [],
+      unpublishedArticleIds: [seedIdToUnpublish],
+    },
+    false
+  );
+
+  assert.equal(publicMerged.articles.some((a) => a.id === 'art-stale-local-only'), false);
+  assert.equal(publicMerged.articles.some((a) => a.id === seedIdToUnpublish), false);
+
+  const adminMerged = mergeServerMagazineState(
+    withStale,
+    {
+      articles: [{ ...INITIAL_MAGAZINE_ARTICLES[0], status: 'Rozpracované' }],
+      deletedArticleIds: [],
+      unpublishedArticleIds: [seedIdToUnpublish],
+    },
+    true
+  );
+
+  const adminSeed = adminMerged.articles.find((a) => a.id === seedIdToUnpublish);
+  assert.ok(adminSeed);
+  assert.equal(adminSeed.status, 'Rozpracované');
 });
