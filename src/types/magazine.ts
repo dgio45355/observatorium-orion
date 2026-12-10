@@ -159,7 +159,7 @@ export interface MagazineArticle {
   publishedAt: string; // YYYY-MM-DD
   createdAt: string;   // ISO string
   scheduledPublishAt?: string; // YYYY-MM-DD
-  author: 'Observatórium Orion';
+  author: string;
   readTimeMinutes?: number;
   sections: ArticleSection[];
   multimedia: MagazineMultimediaBlock[];

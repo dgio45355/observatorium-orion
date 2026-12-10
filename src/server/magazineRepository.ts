@@ -408,7 +408,7 @@ export function mapDbRowToArticle(row: Record<string, unknown>): MagazineArticle
     createdAt,
     scheduledPublishAt:
       sanitizePlainText(merged.scheduled_publish_at ?? merged.scheduledPublishAt, 40) || undefined,
-    author: 'Observatórium Orion',
+    author: sanitizePlainText(merged.author, 160) || 'Observatórium Orion',
     readTimeMinutes:
       typeof (merged.read_time_minutes ?? merged.readTimeMinutes) === 'number'
         ? Number(merged.read_time_minutes ?? merged.readTimeMinutes)
@@ -598,7 +598,7 @@ export function validateAndSanitizeArticleInput(
       typeof raw.scheduledPublishAt === 'string' && raw.scheduledPublishAt.trim()
         ? sanitizePlainText(raw.scheduledPublishAt, 32)
         : undefined,
-    author: 'Observatórium Orion',
+    author: sanitizePlainText(raw.author, 160) || 'Observatórium Orion',
     readTimeMinutes:
       typeof raw.readTimeMinutes === 'number' && raw.readTimeMinutes > 0
         ? Math.round(raw.readTimeMinutes)

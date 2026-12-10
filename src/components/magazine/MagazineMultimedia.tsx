@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MagazineMultimediaBlock } from '../../types/magazine';
 import { NavigateFn } from '../../types/navigation';
 import { SmartImage } from '../SmartImage';
@@ -15,6 +15,17 @@ export function MagazineMultimedia({ blocks, onNavigate }: MagazineMultimediaPro
     alt: string;
     caption: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!lightboxImg) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxImg(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxImg]);
 
   if (!blocks || blocks.length === 0) return null;
 

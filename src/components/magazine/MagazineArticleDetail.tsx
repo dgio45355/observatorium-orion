@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   MagazineArticle,
   MagazineCategory,
@@ -58,6 +58,17 @@ export function MagazineArticleDetail({
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [showOgPreview, setShowOgPreview] = useState(false);
   const [galleryLightbox, setGalleryLightbox] = useState<MagazineImageAsset | null>(null);
+
+  useEffect(() => {
+    if (!galleryLightbox) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setGalleryLightbox(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [galleryLightbox]);
 
   const tags = computeArticleTags(article);
   const currentUrl =

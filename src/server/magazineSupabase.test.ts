@@ -566,3 +566,109 @@ test('POST /api/admin/magazine/search-images strictly requires admin auth', asyn
     await close();
   }
 });
+
+test('Editorial fields round-trip (author, publishedAt, custom SEO, multiple sections) & Phase 24 unauthorized + lockout guards', async () => {
+  const customValidated = validateAndSanitizeArticleInput({
+    id: 'art-custom-editor-fields',
+    slug: 'pozorovanie-hmloviny-orion-m42-arnutovce',
+    title: 'Pozorovanie hmloviny Orion M42 z Arnutoviec',
+    categoryId: 'hviezdy-hmloviny-galaxie',
+    author: 'Mgr. Marek Kováč',
+    publishedAt: '2026-12-15',
+    heroImage: 'https://cdn.eso.org/images/screen/eso2304a.jpg',
+    heroAlt: 'Veľká hmlovina v Orióne M42',
+    intro: 'Praktický návod na vizuálne pozorovanie hmloviny M42 cez ďalekohľad 130/650.',
+    sections: [
+      { id: 's1', heading: 'Úvod k objektu M42', paragraphs: ['Prvý odsek o hmlovine Orion.'] },
+      { id: 's2', heading: 'Pozorovanie v 20 mm okulári', paragraphs: ['Druhý odsek o hviezdokope Trapez.'] },
+    ],
+    seo: {
+      seoTitle: 'Vlastný SEO titulok M42 | Observatórium Orion',
+      metaDescription: 'Vlastný meta popis pre vyhľadávače o pozorovaní M42 na Spiši.',
+    },
+    status: 'Rozpracované',
+    approvedByAdmin: true,
+  });
+  assert.equal(customValidated.ok, true);
+  if (customValidated.ok) {
+    assert.equal(customValidated.article.author, 'Mgr. Marek Kováč');
+    assert.equal(customValidated.article.publishedAt, '2026-12-15');
+    assert.equal(customValidated.article.sections.length, 2);
+    assert.equal(customValidated.article.seo.seoTitle, 'Vlastný SEO titulok M42 | Observatórium Orion');
+    assert.equal(
+      customValidated.article.seo.metaDescription,
+      'Vlastný meta popis pre vyhľadávače o pozorovaní M42 na Spiši.'
+    );
+    const roundTrip = mapDbRowToArticle(mapArticleToDbRow(customValidated.article));
+    assert.ok(roundTrip);
+    assert.equal(roundTrip.author, 'Mgr. Marek Kováč');
+    assert.equal(roundTrip.seo.seoTitle, 'Vlastný SEO titulok M42 | Observatórium Orion');
+  }
+
+  const prevAdminKey = process.env.ADMIN_ACCESS_KEY;
+  process.env.ADMIN_ACCESS_KEY = 'SecureAuditKey_2026!';
+  const repo = new InMemoryMagazineRepo(INITIAL_MAGAZINE_ARTICLES);
+  const persistence = new MagazinePersistenceService(repo);
+  const { baseUrl, close } = await startTestServer(persistence);
+
+  try {
+    const protectedEndpoints: Array<{ method: string; path: string; body?: unknown }> = [
+      { method: 'POST', path: '/api/admin/verify' },
+      { method: 'POST', path: '/api/admin/change-key', body: { oldKey: 'a', newKey: 'b', confirmKey: 'b' } },
+      { method: 'GET', path: '/api/admin/audit-logs' },
+      { method: 'GET', path: '/api/admin/magazine/status' },
+      { method: 'GET', path: '/api/admin/magazine/articles' },
+      { method: 'POST', path: '/api/admin/magazine/articles', body: {} },
+      { method: 'PUT', path: '/api/admin/magazine/articles/art-new-01-newtonov-teleskop', body: {} },
+      { method: 'POST', path: '/api/admin/magazine/articles/art-new-01-newtonov-teleskop/approve', body: { publish: true } },
+      { method: 'POST', path: '/api/admin/magazine/articles/art-new-01-newtonov-teleskop/unapprove' },
+      { method: 'POST', path: '/api/admin/magazine/articles/art-new-01-newtonov-teleskop/archive' },
+      { method: 'POST', path: '/api/admin/magazine/articles/art-new-01-newtonov-teleskop/restore' },
+      { method: 'DELETE', path: '/api/admin/magazine/articles/art-new-01-newtonov-teleskop' },
+      { method: 'POST', path: '/api/admin/magazine/sync-seed' },
+    ];
+
+    for (const ep of protectedEndpoints) {
+      const noTokenRes = await fetch(`${baseUrl}${ep.path}`, {
+        method: ep.method,
+        headers: { 'Content-Type': 'application/json' },
+        ...(ep.body ? { body: JSON.stringify(ep.body) } : {}),
+      });
+      assert.equal(noTokenRes.status, 401, `Expected 401 without token on ${ep.method} ${ep.path}`);
+
+      const badTokenRes = await fetch(`${baseUrl}${ep.path}`, {
+        method: ep.method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer forged_invalid_token_123',
+        },
+        ...(ep.body ? { body: JSON.stringify(ep.body) } : {}),
+      });
+      assert.equal(badTokenRes.status, 401, `Expected 401 with forged token on ${ep.method} ${ep.path}`);
+    }
+
+    // 5 failed login attempts must trigger 429 lockout
+    for (let i = 1; i <= 4; i++) {
+      const failRes = await fetch(`${baseUrl}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: `wrong-key-${i}` }),
+      });
+      assert.equal(failRes.status, 401);
+    }
+    const fifthFail = await fetch(`${baseUrl}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'wrong-key-5' }),
+    });
+    assert.equal(fifthFail.status, 429);
+  } finally {
+    await close();
+    if (prevAdminKey === undefined) {
+      delete process.env.ADMIN_ACCESS_KEY;
+    } else {
+      process.env.ADMIN_ACCESS_KEY = prevAdminKey;
+    }
+  }
+});
+

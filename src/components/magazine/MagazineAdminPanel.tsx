@@ -138,7 +138,7 @@ export function MagazineAdminPanel({
   const [aiMessage, setAiMessage] = useState<{ kind: 'info' | 'warn' | 'success'; text: string } | null>(null);
 
   const [editingArticle, setEditingArticle] = useState<MagazineArticle | null>(null);
-  const [editorBodyText, setEditorBodyText] = useState('');
+  const [showArticlePreview, setShowArticlePreview] = useState(false);
   const [imageSearchQuery, setImageSearchQuery] = useState('');
   const [imageSearchBusy, setImageSearchBusy] = useState(false);
   const [imageSearchResults, setImageSearchResults] = useState<MagazineImageAsset[]>([]);
@@ -150,6 +150,18 @@ export function MagazineAdminPanel({
     kind: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!showArticlePreview && !deleteTargetId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showArticlePreview) setShowArticlePreview(false);
+        if (deleteTargetId) setDeleteTargetId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showArticlePreview, deleteTargetId]);
 
   // Verify server session on mount
   useEffect(() => {
@@ -323,15 +335,26 @@ export function MagazineAdminPanel({
   }, [articles]);
 
   const openEditorFor = (art: MagazineArticle) => {
+    const safeSections =
+      art.sections && art.sections.length > 0
+        ? art.sections.map((s) => ({ ...s, paragraphs: [...s.paragraphs] }))
+        : [
+            {
+              id: `sec-1-${Date.now()}`,
+              heading: 'Obsah článku',
+              paragraphs: [art.intro || 'Text článku.'],
+            },
+          ];
     setEditingArticle({
       ...art,
+      sections: safeSections,
       galleryImages: art.galleryImages ? [...art.galleryImages] : [],
+      seo: {
+        ...buildArticleSeoMeta(art),
+        ...(art.seo || {}),
+      },
     });
-    setEditorBodyText(
-      art.sections
-        .map((s) => `## ${s.heading}\n${s.paragraphs.join('\n\n')}`)
-        .join('\n\n')
-    );
+    setShowArticlePreview(false);
     setImageSearchQuery(
       (art.astronomicalObjects && art.astronomicalObjects.length > 0
         ? art.astronomicalObjects[0]
@@ -383,46 +406,94 @@ export function MagazineAdminPanel({
       }),
     };
     setEditingArticle(newArt);
-    setEditorBodyText('## Hlavná téma pozorovania\nSem napíšte prvý odsek odborného výkladu.');
+    setShowArticlePreview(false);
+    setImageSearchQuery('');
+    setImageSearchResults([]);
+    setImageSearchNote(null);
     setActiveAdminTab('article-new');
+  };
+
+  const handleAddEditorSection = () => {
+    if (!editingArticle) return;
+    const nextIdx = editingArticle.sections.length + 1;
+    setEditingArticle({
+      ...editingArticle,
+      sections: [
+        ...editingArticle.sections,
+        {
+          id: `sec-${nextIdx}-${Date.now()}`,
+          heading: `Nová sekcia ${nextIdx}`,
+          paragraphs: ['Text novej sekcie článku.'],
+        },
+      ],
+    });
+  };
+
+  const handleRemoveEditorSection = (sectionIndex: number) => {
+    if (!editingArticle || editingArticle.sections.length <= 1) return;
+    setEditingArticle({
+      ...editingArticle,
+      sections: editingArticle.sections.filter((_, idx) => idx !== sectionIndex),
+    });
   };
 
   const saveEditorWithMode = async (asDraft: boolean) => {
     if (!editingArticle) return;
     setActionFeedback(null);
 
-    const sections: MagazineArticle['sections'] = [];
-    const blocks = editorBodyText.split(/^##\s+/gm).filter(Boolean);
-    for (let i = 0; i < blocks.length; i++) {
-      const lines = blocks[i].split('\n').map((l) => l.trim()).filter(Boolean);
-      const heading = lines[0] || `Sekcia ${i + 1}`;
-      const paragraphs = lines.slice(1).filter((l) => !l.startsWith('##'));
-      sections.push({
-        id: `sec-${i + 1}-${Date.now()}`,
-        heading,
-        paragraphs: paragraphs.length > 0 ? paragraphs : ['Odborný výklad k téme.'],
-      });
-    }
+    const normalizedSections: MagazineArticle['sections'] = editingArticle.sections
+      .map((sec, idx) => {
+        const heading = (sec.heading || '').trim() || `Sekcia ${idx + 1}`;
+        const paragraphs = sec.paragraphs
+          .map((p) => p.trim())
+          .filter(Boolean);
+        return {
+          ...sec,
+          id: sec.id || `sec-${idx + 1}-${Date.now()}`,
+          heading,
+          paragraphs: paragraphs.length > 0 ? paragraphs : ['Odborný výklad k téme.'],
+        };
+      })
+      .filter((s) => s.heading || s.paragraphs.length > 0);
 
-    if (sections.length === 0) {
-      sections.push({
+    if (normalizedSections.length === 0) {
+      normalizedSections.push({
         id: `sec-1-${Date.now()}`,
         heading: 'Obsah článku',
-        paragraphs: [editorBodyText || 'Text článku.'],
+        paragraphs: [editingArticle.intro || 'Text článku.'],
       });
     }
 
-    const updated: MagazineArticle = {
+    const cleanSlug = editingArticle.slug?.trim()
+      ? slugifySk(editingArticle.slug)
+      : slugifySk(editingArticle.title);
+    const articleWithSlug: MagazineArticle = {
       ...editingArticle,
-      slug: editingArticle.slug || slugifySk(editingArticle.title),
-      sections,
+      slug: cleanSlug,
+      author: editingArticle.author?.trim() || 'Observatórium Orion',
+      publishedAt:
+        editingArticle.publishedAt?.trim().slice(0, 10) ||
+        new Date().toISOString().slice(0, 10),
+      sections: normalizedSections,
+    };
+    const autoSeo = buildArticleSeoMeta(articleWithSlug);
+
+    const updated: MagazineArticle = {
+      ...articleWithSlug,
       status: asDraft
         ? editingArticle.generatedByAi
           ? 'Čaká na schválenie'
           : 'Rozpracované'
         : editingArticle.status,
       approvedByAdmin: asDraft ? false : editingArticle.approvedByAdmin,
-      seo: buildArticleSeoMeta(editingArticle),
+      seo: {
+        ...autoSeo,
+        seoTitle: editingArticle.seo?.seoTitle?.trim() || autoSeo.seoTitle,
+        metaDescription:
+          editingArticle.seo?.metaDescription?.trim() || autoSeo.metaDescription,
+        altText: editingArticle.heroAlt?.trim() || autoSeo.altText,
+        ogImage: editingArticle.heroImage || autoSeo.ogImage,
+      },
     };
 
     const isNew = activeAdminTab === 'article-new';
@@ -1216,6 +1287,14 @@ export function MagazineAdminPanel({
               </button>
               <button
                 type="button"
+                onClick={() => setShowArticlePreview(true)}
+                className="px-4 py-2 rounded-xl bg-surface-container-high border border-primary/40 text-xs font-medium text-primary hover:bg-primary/15 cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+                <span>Náhľad článku</span>
+              </button>
+              <button
+                type="button"
                 disabled={crudBusyId === editingArticle.id}
                 onClick={() => void saveEditorWithMode(true)}
                 className="px-4 py-2 rounded-xl bg-surface-container-high border border-outline-variant/50 text-xs font-medium text-on-surface cursor-pointer disabled:opacity-50"
@@ -1234,8 +1313,9 @@ export function MagazineAdminPanel({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-mono text-on-surface-variant">Titulok článku</label>
+              <label htmlFor="editor-title" className="text-xs font-mono text-on-surface-variant">Titulok článku</label>
               <input
+                id="editor-title"
                 type="text"
                 value={editingArticle.title}
                 onChange={(e) => setEditingArticle({ ...editingArticle, title: e.target.value })}
@@ -1244,8 +1324,9 @@ export function MagazineAdminPanel({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-mono text-on-surface-variant">Kategória</label>
+              <label htmlFor="editor-category" className="text-xs font-mono text-on-surface-variant">Kategória</label>
               <select
+                id="editor-category"
                 value={editingArticle.categoryId}
                 onChange={(e) => setEditingArticle({ ...editingArticle, categoryId: e.target.value as MagazineCategoryId })}
                 className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-sm text-on-surface"
@@ -1257,16 +1338,125 @@ export function MagazineAdminPanel({
                 ))}
               </select>
             </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="editor-author" className="text-xs font-mono text-on-surface-variant">Autor článku</label>
+              <input
+                id="editor-author"
+                type="text"
+                value={editingArticle.author}
+                onChange={(e) => setEditingArticle({ ...editingArticle, author: e.target.value })}
+                placeholder="Observatórium Orion"
+                className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-sm text-on-surface"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="editor-published-at" className="text-xs font-mono text-on-surface-variant">Dátum publikovania</label>
+                <input
+                  id="editor-published-at"
+                  type="date"
+                  value={(editingArticle.publishedAt || '').slice(0, 10)}
+                  onChange={(e) => setEditingArticle({ ...editingArticle, publishedAt: e.target.value })}
+                  className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-sm text-on-surface font-mono"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="editor-verification" className="text-xs font-mono text-on-surface-variant">Vedecké overenie</label>
+                <select
+                  id="editor-verification"
+                  value={editingArticle.verificationLevel}
+                  onChange={(e) =>
+                    setEditingArticle({
+                      ...editingArticle,
+                      verificationLevel: e.target.value as VerificationLevel,
+                    })
+                  }
+                  className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-sm text-on-surface"
+                >
+                  <option value="Potvrdený objav">Potvrdený objav</option>
+                  <option value="Pozorovanie a prax">Pozorovanie a prax</option>
+                  <option value="Predbežný výsledok">Predbežný výsledok</option>
+                  <option value="Vedecká hypotéza">Vedecká hypotéza</option>
+                </select>
+              </div>
+            </div>
+            <div className="md:col-span-2 flex flex-col gap-1.5">
+              <label htmlFor="editor-slug" className="text-xs font-mono text-on-surface-variant">URL adresa článku (slug bez diakritiky)</label>
+              <input
+                id="editor-slug"
+                type="text"
+                value={editingArticle.slug}
+                onChange={(e) => setEditingArticle({ ...editingArticle, slug: e.target.value })}
+                placeholder="nazov-clanku-bez-diakritiky"
+                className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs sm:text-sm text-on-surface font-mono"
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-mono text-on-surface-variant">Perex (krátky úvod)</label>
+            <label htmlFor="editor-intro" className="text-xs font-mono text-on-surface-variant">Perex (krátky úvod)</label>
             <textarea
+              id="editor-intro"
               rows={2}
               value={editingArticle.intro}
               onChange={(e) => setEditingArticle({ ...editingArticle, intro: e.target.value })}
               className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-sm text-on-surface"
             />
+          </div>
+
+          {/* SEO EDITOR FIELDS */}
+          <div className="rounded-2xl bg-surface-container border border-outline-variant/45 p-4 sm:p-5 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-celestial-gold">
+                SEO titulok a meta popis pre vyhľadávače
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setEditingArticle({
+                    ...editingArticle,
+                    seo: buildArticleSeoMeta(editingArticle),
+                  })
+                }
+                className="px-3 py-1 rounded-lg bg-surface-container-high border border-outline-variant/45 text-[11px] text-on-surface hover:border-primary/60 cursor-pointer"
+              >
+                Obnoviť SEO z titulku a perexu
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="editor-seo-title" className="text-xs font-mono text-on-surface-variant">SEO titulok</label>
+                <input
+                  id="editor-seo-title"
+                  type="text"
+                  value={editingArticle.seo?.seoTitle || ''}
+                  onChange={(e) =>
+                    setEditingArticle({
+                      ...editingArticle,
+                      seo: { ...editingArticle.seo, seoTitle: e.target.value },
+                    })
+                  }
+                  placeholder="Názov článku | Astronomický magazín · Observatórium Orion"
+                  className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs sm:text-sm text-on-surface"
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label htmlFor="editor-seo-desc" className="text-xs font-mono text-on-surface-variant">SEO meta popis (odporúčané do 160 znakov)</label>
+                <input
+                  id="editor-seo-desc"
+                  type="text"
+                  value={editingArticle.seo?.metaDescription || ''}
+                  onChange={(e) =>
+                    setEditingArticle({
+                      ...editingArticle,
+                      seo: { ...editingArticle.seo, metaDescription: e.target.value },
+                    })
+                  }
+                  placeholder="Stručné vedecké zhrnutie pre Google a sociálne siete…"
+                  className="px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs sm:text-sm text-on-surface"
+                />
+              </div>
+            </div>
           </div>
 
           {/* HERO IMAGE + LICENSE METADATA + SEARCH + GALLERY MANAGER */}
@@ -1454,7 +1644,7 @@ export function MagazineAdminPanel({
                   type="text"
                   value={imageSearchQuery}
                   onChange={(e) => setImageSearchQuery(e.target.value)}
-                  placeholder="Napr. Crab Nebula M1, Saturn rings, JWST Deep Field…"
+                  placeholder="Napr. Krabia hmlovina M1, prstence Saturnu, hmlovina Orion M42…"
                   aria-label="Hľadať overené astronomické obrázky"
                   className="flex-1 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs sm:text-sm text-on-surface"
                 />
@@ -1605,16 +1795,89 @@ export function MagazineAdminPanel({
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-mono text-on-surface-variant">
-              Hlavný obsah článku (Použite formát <code className="text-celestial-gold">## Nadpis sekcie</code> pre rozdelenie)
-            </label>
-            <textarea
-              rows={10}
-              value={editorBodyText}
-              onChange={(e) => setEditorBodyText(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-sm text-on-surface font-mono leading-relaxed"
-            />
+          {/* STRUCTURED ARTICLE SECTIONS EDITOR */}
+          <div className="rounded-2xl bg-surface-container border border-outline-variant/45 p-5 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/30 pb-3">
+              <div>
+                <span className="text-[11px] font-mono uppercase tracking-wider text-celestial-gold">
+                  Štruktúrovaný text článku ({editingArticle.sections.length}{' '}
+                  {editingArticle.sections.length === 1 ? 'sekcia' : editingArticle.sections.length < 5 ? 'sekcie' : 'sekcií'})
+                </span>
+                <h3 className="font-headline-sm text-lg text-on-surface mt-0.5">
+                  Sekcie a odseky odborného textu
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddEditorSection}
+                className="px-3.5 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container hover:text-on-primary-container cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span>Pridať sekciu</span>
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              {editingArticle.sections.map((sec, sIdx) => (
+                <div
+                  key={sec.id || `sec-card-${sIdx}`}
+                  className="rounded-xl bg-surface-container-lowest border border-outline-variant/45 p-4 flex flex-col gap-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono text-celestial-gold">
+                      Sekcia #{sIdx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={editingArticle.sections.length <= 1}
+                      onClick={() => handleRemoveEditorSection(sIdx)}
+                      className="px-2.5 py-1 rounded-lg bg-error/15 border border-error/40 text-[11px] text-error cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      Odobrať sekciu
+                    </button>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-mono text-on-surface-variant">Nadpis sekcie</label>
+                    <input
+                      type="text"
+                      value={sec.heading}
+                      onChange={(e) => {
+                        const next = editingArticle.sections.map((item, i) =>
+                          i === sIdx ? { ...item, heading: e.target.value } : item
+                        );
+                        setEditingArticle({ ...editingArticle, sections: next });
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-surface-container border border-outline-variant/50 text-sm text-on-surface font-medium"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-mono text-on-surface-variant">
+                      Odseky sekcie (oddelené prázdnym riadkom)
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={sec.paragraphs.join('\n\n')}
+                      onChange={(e) => {
+                        const nextParagraphs = e.target.value
+                          .split(/\n{2,}/)
+                          .map((p) => p.trim())
+                          .filter(Boolean);
+                        const next = editingArticle.sections.map((item, i) =>
+                          i === sIdx
+                            ? {
+                                ...item,
+                                paragraphs: nextParagraphs.length > 0 ? nextParagraphs : [e.target.value],
+                              }
+                            : item
+                        );
+                        setEditingArticle({ ...editingArticle, sections: next });
+                      }}
+                      className="px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant/50 text-sm text-on-surface leading-relaxed"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </form>
       )}
@@ -1807,7 +2070,7 @@ export function MagazineAdminPanel({
           <div className="flex items-center justify-between">
             <div>
               <span className="text-xs font-mono uppercase tracking-wider text-celestial-gold">14. História administrátorských činností</span>
-              <h2 className="font-headline-md text-2xl text-on-surface mt-1">Audit log serverových operácií</h2>
+              <h2 className="font-headline-md text-2xl text-on-surface mt-1">Záznam bezpečnostných a redakčných operácií</h2>
             </div>
             <button
               type="button"
@@ -1842,9 +2105,96 @@ export function MagazineAdminPanel({
         </div>
       )}
 
+      {/* ARTICLE PREVIEW MODAL */}
+      {showArticlePreview && editingArticle && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Náhľad článku pred publikovaním"
+          onClick={() => setShowArticlePreview(false)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-4xl w-full max-h-[88vh] overflow-y-auto rounded-2xl bg-surface-container-low border border-outline-variant/60 shadow-2xl flex flex-col"
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 bg-surface-container border-b border-outline-variant/40">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-mono uppercase tracking-wider text-celestial-gold">
+                  Náhľad článku pred publikovaním
+                </span>
+                <span className="px-2 py-0.5 rounded bg-surface-container-high text-[11px] text-on-surface-variant">
+                  {editingArticle.status}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowArticlePreview(false)}
+                aria-label="Zavrieť náhľad článku"
+                className="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-container-highest flex items-center justify-center text-on-surface cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+            <div className="p-6 flex flex-col gap-6">
+              {editingArticle.heroImage && (
+                <div className="aspect-[16/9] w-full rounded-xl overflow-hidden bg-black">
+                  <img
+                    src={editingArticle.heroImage}
+                    alt={editingArticle.heroAlt || editingArticle.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-celestial-gold">
+                  <span>{categories.find((c) => c.id === editingArticle.categoryId)?.title || editingArticle.categoryId}</span>
+                  <span>·</span>
+                  <span>{formatDateSk(editingArticle.publishedAt)}</span>
+                  <span>·</span>
+                  <span>Autor: {editingArticle.author || 'Observatórium Orion'}</span>
+                </div>
+                <h2 className="font-display-md text-2xl sm:text-3xl text-on-surface">
+                  {editingArticle.title}
+                </h2>
+                <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
+                  {editingArticle.intro}
+                </p>
+              </div>
+              <div className="flex flex-col gap-5">
+                {editingArticle.sections.map((sec, idx) => (
+                  <div key={sec.id || `prev-${idx}`} className="flex flex-col gap-2">
+                    <h3 className="font-headline-sm text-xl text-on-surface">{sec.heading}</h3>
+                    {sec.paragraphs.map((p, pIdx) => (
+                      <p key={`prev-p-${idx}-${pIdx}`} className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
+                        {p}
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/40 p-4 text-xs flex flex-col gap-1">
+                <span className="font-mono text-electric">Náhľad vo vyhľadávači (SEO)</span>
+                <span className="font-semibold text-on-surface">
+                  {editingArticle.seo?.seoTitle || `${editingArticle.title} | Astronomický magazín · Observatórium Orion`}
+                </span>
+                <span className="text-on-surface-variant">
+                  {editingArticle.seo?.metaDescription || editingArticle.intro}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* DELETE CONFIRMATION MODAL (Section 5) */}
       {deleteTargetId && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Potvrdenie vymazania článku"
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <div className="max-w-md w-full rounded-2xl bg-surface-container-low border border-error/50 p-6 flex flex-col gap-4 shadow-2xl">
             <h3 className="font-headline-sm text-lg text-on-surface">Potvrdenie vymazania článku</h3>
             <p className="text-xs sm:text-sm text-on-surface-variant">

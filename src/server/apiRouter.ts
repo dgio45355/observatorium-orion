@@ -222,7 +222,23 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
   const router = express.Router();
   const persistence = options.persistence ?? new MagazinePersistenceService();
 
+  async function generateContentWithRetry(
+    ai: GoogleGenAI,
+    params: Parameters<GoogleGenAI['models']['generateContent']>[0]
+  ) {
+    try {
+      return await ai.models.generateContent(params);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isTransient = /503|UNAVAILABLE|high demand|429|RESOURCE_EXHAUSTED/i.test(msg);
+      if (!isTransient) throw err;
+      await new Promise((r) => setTimeout(r, 750));
+      return await ai.models.generateContent(params);
+    }
+  }
+
   router.get('/health', async (_req: Request, res: Response) => {
+    const startedAt = Date.now();
     try {
       const dbStatus = await persistence.getStatus();
       res.json({
@@ -233,6 +249,9 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
         supabaseConfigured: dbStatus.configured,
         databaseAvailable: dbStatus.available,
         databaseTableReady: dbStatus.tableReady,
+        databaseLatencyMs: Date.now() - startedAt,
+        uptimeSeconds: Math.round(process.uptime()),
+        timestamp: new Date().toISOString(),
       });
     } catch {
       res.json({
@@ -243,7 +262,22 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
         supabaseConfigured: false,
         databaseAvailable: false,
         databaseTableReady: false,
+        databaseLatencyMs: Date.now() - startedAt,
+        uptimeSeconds: Math.round(process.uptime()),
+        timestamp: new Date().toISOString(),
       });
+    }
+  });
+
+  router.get('/sitemap.xml', async (_req: Request, res: Response) => {
+    try {
+      const xml = await persistence.getPublicSitemapXml(
+        'https://dgio45355.github.io/observatorium-orion'
+      );
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.send(xml);
+    } catch (err) {
+      handlePersistenceError(err, res, 'Nepodarilo sa vygenerovať mapu stránky magazínu.');
     }
   });
 
@@ -304,7 +338,7 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
       let usedGrounding = false;
       if (body.enableWebGrounding && !body.imageBase64) {
         try {
-          response = await ai.models.generateContent({
+          response = await generateContentWithRetry(ai, {
             model: 'gemini-4-hydrogen',
             contents,
             config: {
@@ -314,7 +348,7 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
           });
           usedGrounding = true;
         } catch {
-          response = await ai.models.generateContent({
+          response = await generateContentWithRetry(ai, {
             model: 'gemini-4-hydrogen',
             contents,
             config: {
@@ -324,7 +358,7 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
           });
         }
       } else {
-        response = await ai.models.generateContent({
+        response = await generateContentWithRetry(ai, {
           model: 'gemini-4-hydrogen',
           contents,
           config: {
@@ -932,7 +966,7 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
       let response;
       let usedGrounding = false;
       try {
-        response = await ai.models.generateContent({
+        response = await generateContentWithRetry(ai, {
           model: 'gemini-4-hydrogen',
           contents: prompt,
           config: {
@@ -942,7 +976,7 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
         });
         usedGrounding = true;
       } catch {
-        response = await ai.models.generateContent({
+        response = await generateContentWithRetry(ai, {
           model: 'gemini-4-hydrogen',
           contents: prompt,
           config: {

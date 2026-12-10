@@ -303,8 +303,13 @@ export function buildArticleJsonLd(
       dateModified: article.publishedAt,
       inLanguage: 'sk',
       author: {
-        '@type': 'Organization',
-        name: 'Observatórium Orion',
+        '@type':
+          article.author &&
+          article.author.trim() !== 'Observatórium Orion' &&
+          !/observatóri/i.test(article.author)
+            ? 'Person'
+            : 'Organization',
+        name: (article.author || '').trim() || 'Observatórium Orion',
       },
       publisher: {
         '@type': 'Organization',

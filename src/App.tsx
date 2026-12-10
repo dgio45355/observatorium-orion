@@ -285,19 +285,27 @@ export function App() {
     };
 
     const existingJsonLd = document.getElementById('orion-dynamic-jsonld');
+    const currentUrl = `${window.location.origin}${window.location.pathname}${window.location.hash || ''}`;
+    const isAdminRoute = currentPage === 'magazin' && magazineView === 'admin';
+    upsertMeta('name', 'robots', isAdminRoute ? 'noindex, nofollow' : 'index, follow');
 
     if (currentPage === 'magazin' && activeMagArticle) {
       const seoTitle = activeMagArticle.seo.seoTitle || activeMagArticle.title;
       const seoDesc = activeMagArticle.seo.metaDescription || activeMagArticle.intro;
       const seoImg = activeMagArticle.seo.ogImage || activeMagArticle.heroImage;
-      const canonical = activeMagArticle.seo.canonicalUrl || window.location.href;
+      const canonical = activeMagArticle.seo.canonicalUrl || currentUrl;
 
       document.title = seoTitle;
       upsertMeta('name', 'description', seoDesc);
       upsertMeta('property', 'og:title', seoTitle);
       upsertMeta('property', 'og:description', seoDesc);
-      upsertMeta('property', 'og:image', seoImg);
+      upsertMeta('property', 'og:url', canonical);
+      if (seoImg) {
+        upsertMeta('property', 'og:image', seoImg);
+      }
       upsertMeta('property', 'og:type', 'article');
+      upsertMeta('name', 'twitter:title', seoTitle);
+      upsertMeta('name', 'twitter:description', seoDesc);
       upsertCanonical(canonical);
 
       const script = existingJsonLd || document.createElement('script');
@@ -323,10 +331,14 @@ export function App() {
       upsertMeta('name', 'description', defaultDesc);
       upsertMeta('property', 'og:title', title);
       upsertMeta('property', 'og:description', defaultDesc);
+      upsertMeta('property', 'og:url', currentUrl);
       upsertMeta('property', 'og:type', 'website');
+      upsertMeta('name', 'twitter:title', title);
+      upsertMeta('name', 'twitter:description', defaultDesc);
+      upsertCanonical(currentUrl);
       if (existingJsonLd) existingJsonLd.remove();
     }
-  }, [currentPage, activeMagArticle, activeMagCategory]);
+  }, [currentPage, magazineView, activeMagArticle, activeMagCategory]);
 
   const fetchLiveWeather = useCallback(async (forceRefresh = false) => {
     let snapshot: WeatherState | undefined;

@@ -178,6 +178,12 @@ test('SEO metadata, JSON-LD, XML sitemap, and share URLs generate valid outputs'
   assert.equal(jsonLd['@type'], 'Article');
   assert.equal(jsonLd.author.name, 'Observatórium Orion');
 
+  const customAuthorJsonLd = JSON.parse(
+    buildArticleJsonLd({ ...art, author: 'RNDr. Jozef Novák' }, MAGAZINE_CATEGORIES[0])
+  );
+  assert.equal(customAuthorJsonLd.author['@type'], 'Person');
+  assert.equal(customAuthorJsonLd.author.name, 'RNDr. Jozef Novák');
+
   const xml = buildMagazineSitemapXml(
     INITIAL_MAGAZINE_ARTICLES,
     MAGAZINE_CATEGORIES,
