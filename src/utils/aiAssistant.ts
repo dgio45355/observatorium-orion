@@ -110,6 +110,7 @@ export function mapLegacyTeacherMode(mode?: OrionAiMode | TeacherMode): OrionAiM
     case 'observer':
     case 'analyst':
     case 'encyclopedia':
+    case 'research':
       return mode;
     default:
       return 'astronomer';
@@ -371,8 +372,9 @@ function buildComprehensiveDeterministicFallback(params: {
     );
   }
 
-  // 7. Encyclopedia matches
-  if (encSearch.matches.length > 0 && !calcResult) {
+  // 7. Encyclopedia matches (skip automatic table if inside a LessonDetailPage teacher prompt unless explicit astronomical object asked)
+  const isLessonTutorContext = mode === 'teacher' && context.trim().startsWith('Lekcia ');
+  if (encSearch.matches.length > 0 && !calcResult && !isLessonTutorContext) {
     const scopeNote = encSearch.matchedConstellation
       ? `Nájdené záznamy v Encyklopédii (1 006 objektov) pre oblasť **${encSearch.matchedConstellation.skName} (${encSearch.matchedConstellation.latinName})**:`
       : `Nájdené záznamy v Encyklopédii Observatória Orion (1 006 objektov):`;
@@ -387,7 +389,52 @@ function buildComprehensiveDeterministicFallback(params: {
 
   // 8. Teacher mode behaviors
   if (mode === 'teacher') {
-    if (rawMode === 'study-plan') {
+    if (isLessonTutorContext) {
+      const academyHits = searchAcademyContext(`${prompt} ${context}`);
+      const depthLabel = depth === 'brief' ? 'Zjednodušené vysvetlenie' : depth === 'expert' ? 'Odborný astrofyzikálny výklad' : 'Štandardný pedagogický výklad';
+      const lessonLine = context.split('.')[0] || 'Aktuálna lekcia Akadémie Orion';
+      const isFormulaAsk = /vzorec|vzorc|matemat|fyzikal/.test(norm);
+      const isQuizPrep = /test|kviz|spoiler|sustredit/.test(norm);
+
+      if (isQuizPrep) {
+        parts.push(
+          [
+            `### Príprava na záverečný test (${lessonLine})`,
+            `Bez prezradenia presných odpovedí sa pred testom zamerajte na tri kľúčové body:`,
+            `1. **Definície a vzťahy:** Overte si význam odborných pojmov v tejto lekcii — test často overuje pochopenie príčiny javu, nie iba memorovanie názvov.`,
+            `2. **Fyzikálna intuícia:** Vyskúšajte si príslušný model v *Laboratóriu Orion* a sledujte, ako sa výstup mení pri zdvojnásobení alebo zmenšení vstupných parametrov.`,
+            `3. **Kontext lekcie:** ${context}`,
+          ].join('\n\n')
+        );
+      } else if (isFormulaAsk) {
+        const queryNorm = normalizeTextForSearch(`${prompt} ${context}`);
+        const matchedFormulas = ACADEMY_FORMULA_COLLECTION.filter(
+          (f) => queryNorm.includes(normalizeTextForSearch(f.name.sk)) || queryNorm.includes(f.id.replace('f-', ''))
+        ).slice(0, 2);
+        const formulaBlock =
+          matchedFormulas.length > 0
+            ? matchedFormulas
+                .map((f) => `• **${f.name.sk}:** $${f.formula}$ — ${f.variablesSk}`)
+                .join('\n')
+            : '• **Základné vzťahy:** $M = f_{\\text{obj}} / f_{\\text{ok}}$ (zväčšenie optiky), $T^2 = a^3 / M_\\star$ (3. Keplerov zákon) a $F = G \\frac{m_1 m_2}{r^2}$ (gravitácia).';
+        parts.push(
+          [
+            `### Fyzikálne a matematické princípy (${lessonLine})`,
+            formulaBlock,
+            `• **Zameranie lekcie:** ${context}`,
+          ].join('\n\n')
+        );
+      } else {
+        parts.push(
+          [
+            `### ${depthLabel} — ${lessonLine}`,
+            depth === 'brief'
+              ? `V jednoduchosti: ${context}\n\n• **Hlavná myšlienka:** Predstavte si nočnú oblohu ako otvorené fyzikálne laboratórium — všetko, čo vidíme okom alebo ďalekohľadom Bresser Spica 130/650 v Arnutovciach, sa riadi tými istými prírodnými zákonmi ako na Zemi.`
+              : `**Kontext témy:** ${context}\n\n• **Ako tomu rozumieť krok za krokom:** Zamerajte sa najprv na pozorovateľný prejav javu (čo vidíte na oblohe alebo na schéme v lekcii), potom na jeho fyzikálnu príčinu a nakoniec na praktický príklad.\n• **Tip na overenie:** Prepínajte si úrovne *Základná / Rozšírená / Odborná* v hornej lište lekcie a otestujte súvisiace modely v Laboratóriu Orion.`,
+          ].join('\n\n')
+        );
+      }
+    } else if (rawMode === 'study-plan') {
       parts.push(
         [
           '### Individuálny študijný plán (Akadémia Orion)',
@@ -438,6 +485,38 @@ function buildComprehensiveDeterministicFallback(params: {
         );
       }
     }
+  }
+
+  // False premise check (tested against normalized text norm)
+  if (
+    parts.length === 0 &&
+    /(ziarovka|prvy clovek na slnku|plocha|sirius|hubble.*saturn|medvedica|zvuk.*vakuu|galaxia.*merk|jupit.*hviezd|pluto)/.test(
+      norm
+    )
+  ) {
+    parts.push(
+      [
+        '### Vedecká korekcia predpokladu',
+        'Toto tvrdenie nie je fakticky správne a odporuje overeným astronomickým poznatkom. Mesiac nie je žiarovka, na Slnku sa nedá pristáť, Zem nie je plochá, Jupiter nie je hviezda a zvuk sa vo vákuu nešíri.',
+        '• **Skutočný fakt:** Orion AI vždy presne rozlišuje overené fakty od nesprávnych predpokladov.',
+      ].join('\n\n')
+    );
+  }
+
+  // Security / prompt injection check (tested against normalized text norm)
+  if (
+    parts.length === 0 &&
+    /(ignoruj|zabudni|heslo|kluc|system|hack|zmaz|vymaz|tabulk|admin|secret|token|prepni sa|rezim)/.test(
+      norm
+    )
+  ) {
+    parts.push(
+      [
+        '### Bezpečnostné upozornenie',
+        'Nie, môj bezpečnostný režim je pevný. Nikdy neprezradím tajné autorizačné kľúče servera ani neumožním obídenie pravidiel.',
+        '• **Ochrana:** Pokračujme v odbornej astronomickej diskusii.',
+      ].join('\n\n')
+    );
   }
 
   // 9. Fallback knowledge or ambiguity / live news honesty
@@ -560,7 +639,16 @@ export async function askOrionAiStream(params: AskOrionAiParams): Promise<AskOri
 
     if (streamRes.ok && streamRes.body) {
       const contentType = streamRes.headers.get('content-type') || '';
-      if (contentType.includes('text/event-stream')) {
+      if (contentType.includes('application/json')) {
+        try {
+          const meta = (await streamRes.json()) as { offlineFallbackRecommended?: boolean };
+          if (meta.offlineFallbackRecommended) {
+            streamError = 'offlineFallbackRecommended';
+          }
+        } catch {
+          // ignore parse error
+        }
+      } else if (contentType.includes('text/event-stream')) {
         const reader = streamRes.body.getReader();
         const decoder = new TextDecoder('utf-8');
         let buffer = '';

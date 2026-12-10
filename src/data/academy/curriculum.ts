@@ -905,10 +905,10 @@ export const ACADEMY_EXAMS_V2: AcademyExam[] = [
       en: 'Orion Academy Comprehensive Exam',
     },
     description: {
-      sk: 'Overuje všetkých 10 typov interaktívnych otázok naprieč hlavnými odbormi (limit pre zloženie: 70 %).',
-      en: 'Covers all 10 interactive question types across core astronomy fields (70% pass threshold).',
+      sk: 'Overuje všetkých 10 typov interaktívnych otázok naprieč hlavnými odbormi (limit pre zloženie: 75 %).',
+      en: 'Covers all 10 interactive question types across core astronomy fields (75% pass threshold).',
     },
-    passThreshold: 70,
+    passThreshold: 75,
     questions: [],
     interactiveQuestions: TEN_QUESTION_TYPES_SHOWCASE,
   },
@@ -924,10 +924,10 @@ export const ACADEMY_EXAMS_V2: AcademyExam[] = [
         en: `Course ${course.id} Final Exam: ${course.title.en}`,
       },
       description: {
-        sk: `10 otázok z celého kurzu „${course.title.sk}“. Úspešnosť ≥ 70 % odomyká certifikát kurzu.`,
-        en: `10 questions covering "${course.title.en}". Scoring ≥ 70% unlocks the course certificate.`,
+        sk: `10 otázok z celého kurzu „${course.title.sk}“. Úspešnosť ≥ 75 % odomyká certifikát kurzu.`,
+        en: `10 questions covering "${course.title.en}". Scoring ≥ 75% unlocks the course certificate.`,
       },
-      passThreshold: 70,
+      passThreshold: 75,
       questions,
     };
   }),

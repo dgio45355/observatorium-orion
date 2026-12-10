@@ -316,20 +316,20 @@ test('Stage 3 Academy Sync Merge & Avatar Paths: merges progress without data lo
   assert.equal(extractProfileAvatarPath('uid\\..\\secret.png'), null);
 });
 
-test('Orion Academy Monotonic Quiz Guard: preserves best_score, 70% completion threshold, bounds 0..100, and original completed_at', () => {
+test('Orion Academy Monotonic Quiz Guard: preserves best_score, 75% completion threshold, bounds 0..100, and original completed_at', () => {
   const belowThreshold = computeNextQuizResult({
-    scorePct: 69,
+    scorePct: 74,
     nowIso: '2026-12-06T10:00:00Z',
   });
-  assert.equal(belowThreshold.bestScore, 69);
+  assert.equal(belowThreshold.bestScore, 74);
   assert.equal(belowThreshold.isCompleted, false);
   assert.equal(belowThreshold.completedAt, null);
 
   const exactPass = computeNextQuizResult({
-    scorePct: 70,
+    scorePct: 75,
     nowIso: '2026-12-06T10:05:00Z',
   });
-  assert.equal(exactPass.bestScore, 70);
+  assert.equal(exactPass.bestScore, 75);
   assert.equal(exactPass.isCompleted, true);
   assert.equal(exactPass.completedAt, '2026-12-06T10:05:00Z');
 

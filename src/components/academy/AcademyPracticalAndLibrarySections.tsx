@@ -7,9 +7,11 @@ import {
   ACADEMY_LIBRARY_ITEMS,
   LibraryItemCategory,
 } from '../../data/academy/libraryData';
+import { ENCYCLOPEDIA_ARTICLES, ENCYCLOPEDIA_CATEGORIES } from '../../data/encyclopediaDatabase';
 import { pickText } from '../../data/academy/i18n';
 import { AcademyLanguage, AcademySectionId } from '../../types/academy';
 import { NavigateFn } from '../../types/navigation';
+import { ENCYCLOPEDIA_TOTAL_OBJECTS } from '../../utils/orionPlanetariumCore';
 
 interface PracticalProps {
   lang: AcademyLanguage;
@@ -109,11 +111,13 @@ export function AcademyPracticalSection({
 
 interface LibraryProps {
   lang: AcademyLanguage;
+  onNavigate?: NavigateFn;
 }
 
-export function AcademyLibrarySection({ lang }: LibraryProps) {
-  const [tab, setTab] = useState<'materials' | 'formulas' | 'glossary'>('materials');
+export function AcademyLibrarySection({ lang, onNavigate }: LibraryProps) {
+  const [tab, setTab] = useState<'materials' | 'encyclopedia' | 'formulas' | 'glossary'>('materials');
   const [catFilter, setCatFilter] = useState<'all' | LibraryItemCategory>('all');
+  const [encCategory, setEncCategory] = useState<string>('all');
   const [search, setSearch] = useState('');
 
   const filteredItems = useMemo(() => {
@@ -129,6 +133,19 @@ export function AcademyLibrarySection({ lang }: LibraryProps) {
     });
   }, [catFilter, search]);
 
+  const filteredEncyclopedia = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return ENCYCLOPEDIA_ARTICLES.filter((art) => {
+      if (encCategory !== 'all' && art.category !== encCategory) return false;
+      if (!q) return true;
+      return (
+        art.name.sk.toLowerCase().includes(q) ||
+        art.scientificDesignation.toLowerCase().includes(q) ||
+        art.summary.sk.toLowerCase().includes(q)
+      );
+    }).slice(0, 30);
+  }, [encCategory, search]);
+
   const filteredGlossary = useMemo(() => {
     const q = search.trim().toLowerCase();
     return ACADEMY_GLOSSARY_ITEMS.filter(
@@ -143,23 +160,26 @@ export function AcademyLibrarySection({ lang }: LibraryProps) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-headline-md text-2xl text-on-surface">Digitálna astronomická knižnica</h2>
+          <h2 className="font-headline-md text-2xl text-on-surface">
+            Jednotná vedecká knižnica Orion
+          </h2>
           <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
-            Učebnice, pracovné listy, zbierka astronomických vzorcov, slovník pojmov a overené portály NASA, ESA, ESO a SIMBAD.
+            Študijné materiály, učebnice, zbierka vzorcov, slovník pojmov a kompletná astronomická encyklopédia ({ENCYCLOPEDIA_TOTAL_OBJECTS} objektov) bez duplicity dát.
           </p>
         </div>
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Hľadať v knižnici, vzorcoch a pojmoch…"
-          className="bg-surface-container border border-outline-variant/30 rounded-xl px-4 py-2 text-xs sm:text-sm text-on-surface w-full sm:w-72"
+          placeholder="Hľadať v knižnici, encyklopédii, vzorcoch…"
+          className="bg-[#060913] border border-outline-variant/30 rounded-xl px-4 py-2 text-xs sm:text-sm text-on-surface w-full sm:w-72"
         />
       </div>
 
       <div className="flex flex-wrap gap-2">
         {[
-          { id: 'materials', label: 'Učebnice, publikácie, databázy & listy' },
+          { id: 'materials', label: 'Učebnice, publikácie & databázy' },
+          { id: 'encyclopedia', label: `Encyklopédia vesmíru (${ENCYCLOPEDIA_TOTAL_OBJECTS} objektov)` },
           { id: 'formulas', label: `Zbierka fyzikálnych vzorcov (${ACADEMY_FORMULA_COLLECTION.length})` },
           { id: 'glossary', label: `Slovník pojmov (${ACADEMY_GLOSSARY_ITEMS.length})` },
         ].map((t) => (
@@ -170,7 +190,7 @@ export function AcademyLibrarySection({ lang }: LibraryProps) {
             className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer border ${
               tab === t.id
                 ? 'bg-primary text-on-primary border-primary'
-                : 'bg-surface-container-low text-on-surface-variant border-outline-variant/25'
+                : 'bg-[#0D1323] text-on-surface-variant border-outline-variant/25'
             }`}
           >
             {t.label}
@@ -243,6 +263,64 @@ export function AcademyLibrarySection({ lang }: LibraryProps) {
                   <span className="text-[11px] font-mono text-on-surface-variant pt-2 border-t border-outline-variant/15">
                     Interný materiál Akadémie Orion
                   </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'encyclopedia' && (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0D1323] p-4 rounded-xl border border-outline-variant/25">
+            <select
+              aria-label="Kategória Encyklopédie"
+              value={encCategory}
+              onChange={(e) => setEncCategory(e.target.value)}
+              className="bg-[#060913] border border-outline-variant/30 rounded-xl px-3 py-2 text-xs text-on-surface"
+            >
+              <option value="all">Všetky kategórie ({ENCYCLOPEDIA_TOTAL_OBJECTS} objektov)</option>
+              {ENCYCLOPEDIA_CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title.sk}
+                </option>
+              ))}
+            </select>
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('encyklopedia')}
+                className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold cursor-pointer"
+              >
+                Otvoriť plný katalóg Encyklopédie →
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredEncyclopedia.map((art) => (
+              <div
+                key={art.id}
+                className="bg-[#0D1323] rounded-2xl p-4 border border-outline-variant/25 flex flex-col justify-between gap-2.5"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-[10px] font-mono">
+                    <span className="text-electric">{art.objectType.sk}</span>
+                    <span className="text-on-surface-variant">{art.distanceLabel.sk}</span>
+                  </div>
+                  <h3 className="font-title-md text-sm font-semibold text-on-surface mt-1">
+                    {art.name.sk} ({art.scientificDesignation})
+                  </h3>
+                  <p className="text-xs text-on-surface-variant line-clamp-2 mt-1">{art.summary.sk}</p>
+                </div>
+                {onNavigate && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('encyklopedia', { encyclopediaArticleId: art.id })}
+                    className="text-left text-xs font-mono text-primary hover:underline cursor-pointer pt-2 border-t border-outline-variant/15"
+                  >
+                    Otvoriť detail objektu →
+                  </button>
                 )}
               </div>
             ))}

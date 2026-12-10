@@ -15,8 +15,9 @@ import {
   AcademyResearchProject,
   AcademyStudyPace,
   AcademyV2State,
+  UserAcademyProgress,
 } from '../../types/academy';
-import { AcademyDashboardStats, evaluateAcademyBadges } from '../../utils/academyLogic';
+import { ACADEMY_PASS_THRESHOLD, AcademyDashboardStats, evaluateAcademyBadges } from '../../utils/academyLogic';
 import { askOrionAiStream, ChatMessage, TeacherMode } from '../../utils/aiAssistant';
 import {
   ORION_AI_MODES,
@@ -31,17 +32,24 @@ import {
 } from '../../utils/orionAiAttachments';
 import { openCookiePreferences } from '../../utils/cookieConsent';
 import { getStudentRankFromXp } from '../../utils/academyState';
+import {
+  AcademyProgressBackupBundle,
+  exportAcademyProgressBundle,
+  validateAndParseAcademyBackup,
+} from '../../utils/orionPlanetariumCore';
 import { OrionMarkdownRenderer } from '../ai/OrionMarkdownRenderer';
 
 /* ---------------- 9. AI UČITEĽ ---------------- */
 interface AITeacherProps {
   weather?: WeatherState;
   v2State: AcademyV2State;
+  completedLessons?: number[];
   onNavigate?: NavigateFn;
 }
 
-export function AcademyAITeacherSection({ weather, v2State, onNavigate }: AITeacherProps) {
+export function AcademyAITeacherSection({ weather, v2State, completedLessons = [], onNavigate }: AITeacherProps) {
   const [aiMode, setAiMode] = useState<OrionAiMode>('teacher');
+  const [primaryTutorPillar, setPrimaryTutorPillar] = useState<'chat' | 'personal-tutor' | 'science-assistant'>('chat');
   const [teacherSubMode, setTeacherSubMode] = useState<TeacherMode>('explain');
   const [depth, setDepth] = useState<TeacherDepthPreference>(
     v2State.defaultDepth === 'basic'
@@ -246,10 +254,10 @@ export function AcademyAITeacherSection({ weather, v2State, onNavigate }: AITeac
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1.5">
           <h2 className="font-headline-md text-2xl text-on-surface">
-            Orion AI učiteľ a vedecký asistent
+            Orion AI Učiteľ · 3 odborné režimy
           </h2>
           <p className="text-sm text-on-surface-variant max-w-3xl">
-            Prepojené s učebnými osnovami Akadémie Orion, Encyklopédiou 1 006 objektov, deterministickými výpočtami aj analýzou astrofotografií a CSV dát.
+            Prepojené s učebnými osnovami Akadémie Orion, Encyklopédiou 1 006 objektov, vaším pokrokom ({completedLessons.length}/100 lekcií) a laboratórnymi výpočtami.
           </p>
         </div>
 
@@ -262,6 +270,55 @@ export function AcademyAITeacherSection({ weather, v2State, onNavigate }: AITeac
           />
           <span>Overovať na webe (NASA/ESA)</span>
         </label>
+      </div>
+
+      {/* 3 Pillars of Orion AI Teacher (No holographic avatar) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {[
+          {
+            id: 'chat' as const,
+            title: 'A. Chatovací učiteľ',
+            desc: 'Vysvetľuje pojmy podľa zvolenej úrovne a kontroluje odpovede v priamom dialógu.',
+            targetMode: 'teacher' as OrionAiMode,
+            targetSub: 'explain' as TeacherMode,
+            sample: 'Vysvetli, ako funguje Dopplerov jav pri meraní exoplanét a galaxií.',
+          },
+          {
+            id: 'personal-tutor' as const,
+            title: 'B. Osobný tutor',
+            desc: `Analyzuje váš aktuálny pokrok (${completedLessons.length} lekcií) a vytvára osobný študijný plán.`,
+            targetMode: 'teacher' as OrionAiMode,
+            targetSub: 'study-plan' as TeacherMode,
+            sample: `Mám splnených ${completedLessons.length} zo 100 lekcií Akadémie Orion. Odporuč mi ďalší študijný plán a prípravu na skúšku 75 %.`,
+          },
+          {
+            id: 'science-assistant' as const,
+            title: 'C. Vedecký asistent',
+            desc: 'Pomáha s rovnicami, dátami z experimentov, 3D simuláciami a vedeckou analýzou.',
+            targetMode: 'research' as OrionAiMode,
+            targetSub: 'explain' as TeacherMode,
+            sample: 'Porovnaj Schwarzschildov polomer čiernej diery 10 M☉ a Sagittarius A* vrátane slapových síl.',
+          },
+        ].map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => {
+              setPrimaryTutorPillar(p.id);
+              setAiMode(p.targetMode);
+              setTeacherSubMode(p.targetSub);
+              setPrompt(p.sample);
+            }}
+            className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
+              primaryTutorPillar === p.id
+                ? 'bg-primary/15 border-primary'
+                : 'bg-[#0D1323] border-outline-variant/25 hover:border-electric/50'
+            }`}
+          >
+            <div className="text-xs font-semibold text-primary">{p.title}</div>
+            <p className="text-[11px] text-on-surface-variant mt-1 leading-relaxed">{p.desc}</p>
+          </button>
+        ))}
       </div>
 
       {/* 7 Modes Selector */}
@@ -635,8 +692,8 @@ export function AcademyCertificatesSection({
       (stats.finalExamPassed && stats.finalExamScore ? stats.finalExamScore : null);
 
     if (selectedScope === 'comprehensive') {
-      const score = compBest ?? (stats.averageScorePct >= 70 && stats.completedLessonsCount >= 5 ? stats.averageScorePct : 0);
-      if (score < 70) {
+      const score = compBest ?? (stats.averageScorePct >= ACADEMY_PASS_THRESHOLD && stats.completedLessonsCount >= 5 ? stats.averageScorePct : 0);
+      if (score < ACADEMY_PASS_THRESHOLD) {
         onGenerateCertificate({
           holderName,
           titleSk: 'Komplexný program Akadémie Orion',
@@ -697,10 +754,10 @@ export function AcademyCertificatesSection({
               onChange={(e) => setSelectedScope(e.target.value)}
               className="w-full bg-surface-container border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm text-on-surface"
             >
-              <option value="comprehensive">Komplexná skúška Akadémie Orion (min. 70 %)</option>
+              <option value="comprehensive">Komplexná skúška Akadémie Orion (min. {ACADEMY_PASS_THRESHOLD} %)</option>
               {ACADEMY_COURSES.map((c) => (
                 <option key={c.id} value={`course-${c.id}`}>
-                  Kurz {c.id}: {c.title.sk} (min. 70 %)
+                  Kurz {c.id}: {c.title.sk} (min. {ACADEMY_PASS_THRESHOLD} %)
                 </option>
               ))}
             </select>
@@ -718,7 +775,7 @@ export function AcademyCertificatesSection({
       <div className="grid grid-cols-1 gap-5">
         {v2State.certificates.length === 0 ? (
           <p className="text-xs text-on-surface-variant">
-            Zatiaľ nemáte vydaný žiadny certifikát. Zložte v sekcii „Testy a skúšky“ komplexnú skúšku alebo skúšku vybraného kurzu aspoň na 70 % a následne ho tu vygenerujte.
+            Zatiaľ nemáte vydaný žiadny certifikát. Zložte v sekcii „Testy a skúšky“ komplexnú skúšku alebo skúšku vybraného kurzu aspoň na {ACADEMY_PASS_THRESHOLD} % a následne ho tu vygenerujte.
           </p>
         ) : (
           v2State.certificates.map((cert) => (
@@ -919,9 +976,10 @@ export function AcademyAchievementsSection({
   );
 }
 
-/* ---------------- 13. NASTAVENIA AKADÉMIE ---------------- */
+/* ---------------- 13. NASTAVENIA AKADÉMIE A ZÁLOHA ---------------- */
 interface SettingsProps {
   v2State: AcademyV2State;
+  progress: UserAcademyProgress;
   storageAllowed: boolean;
   onUpdatePrefs: (
     patch: Partial<{
@@ -930,50 +988,79 @@ interface SettingsProps {
       studyPace: AcademyStudyPace;
       defaultDepth: AcademyDepthLevel;
       gamificationEnabled: boolean;
+      reducedMotion: boolean;
       learnerName: string;
     }>
   ) => void;
+  onImportBackup: (bundle: AcademyProgressBackupBundle) => void;
   onResetAll: () => void;
 }
 
 export function AcademySettingsSection({
   v2State,
+  progress,
   storageAllowed,
   onUpdatePrefs,
+  onImportBackup,
   onResetAll,
 }: SettingsProps) {
   const langs = getAvailableAcademyLanguages();
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+  const [backupMessage, setBackupMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const handleExport = () => {
-    const blob = new Blob([JSON.stringify(v2State, null, 2)], { type: 'application/json' });
+    const bundle = exportAcademyProgressBundle(v2State, progress);
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `akademia-orion-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `orion-academy-zaloha-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    setBackupMessage({ type: 'ok', text: 'Kompletná záloha pokroku a nastavení bola exportovaná do JSON.' });
+  };
+
+  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const raw = await file.text();
+      const res = validateAndParseAcademyBackup(raw);
+      if (!res.valid) {
+        setBackupMessage({ type: 'err', text: res.errorSk });
+        return;
+      }
+      onImportBackup(res.bundle);
+      setBackupMessage({
+        type: 'ok',
+        text: `Záloha bola úspešne obnovená (${res.bundle.progress.completedLessonIds.length} lekcií, ${res.bundle.v2State.certificates.length} certifikátov).`,
+      });
+    } catch {
+      setBackupMessage({ type: 'err', text: 'Súbor sa nepodarilo prečítať.' });
+    }
   };
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="font-headline-md text-2xl text-on-surface">Nastavenia Akadémie Orion</h2>
+        <h2 className="font-headline-md text-2xl text-on-surface">Nastavenia, prístupnosť a záloha pokroku</h2>
         <p className="text-sm text-on-surface-variant mt-1">
-          Prispôsobte si jazyk rozhrania a obsahu, vekovú skupinu, tempo učenia, úroveň podrobnosti a správu súhlasu s lokálnym ukladaním. Akadémia nepoužíva žiadne účty ani Orion ID.
+          Prispôsobte si jazyk, vekovú skupinu, obmedzenie animácií, úroveň podrobnosti a zálohu alebo obnovu údajov. Akadémia nepoužíva žiadne účty ani Orion ID.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-surface-container-low p-6 rounded-2xl border border-outline-variant/25 flex flex-col gap-4">
+        <div className="bg-[#0D1323] p-6 rounded-2xl border border-outline-variant/25 flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-xs font-mono text-on-surface-variant">
             Jazyk Akadémie Orion (rozhranie a študijné texty)
             <select
               aria-label="Jazyk Akadémie Orion"
               value={v2State.language}
               onChange={(e) => onUpdatePrefs({ language: e.target.value })}
-              className="bg-surface-container border border-outline-variant/35 rounded-xl px-3 py-2.5 text-sm text-on-surface"
+              className="bg-[#060913] border border-outline-variant/35 rounded-xl px-3 py-2.5 text-sm text-on-surface"
             >
               {langs.map((l) => (
                 <option key={l.code} value={l.code}>
@@ -988,7 +1075,7 @@ export function AcademySettingsSection({
             <select
               value={v2State.ageGroup}
               onChange={(e) => onUpdatePrefs({ ageGroup: e.target.value as AcademyAgeGroup })}
-              className="bg-surface-container border border-outline-variant/35 rounded-xl px-3 py-2.5 text-sm text-on-surface"
+              className="bg-[#060913] border border-outline-variant/35 rounded-xl px-3 py-2.5 text-sm text-on-surface"
             >
               <option value="kids">Deti (6–11 rokov · hravé prirovnania)</option>
               <option value="youth">Mládež (12–18 rokov · stredná škola)</option>
@@ -1002,7 +1089,7 @@ export function AcademySettingsSection({
             <select
               value={v2State.studyPace}
               onChange={(e) => onUpdatePrefs({ studyPace: e.target.value as AcademyStudyPace })}
-              className="bg-surface-container border border-outline-variant/35 rounded-xl px-3 py-2.5 text-sm text-on-surface"
+              className="bg-[#060913] border border-outline-variant/35 rounded-xl px-3 py-2.5 text-sm text-on-surface"
             >
               <option value="relaxed">Voľné tempo (1–2 lekcie týždenne)</option>
               <option value="standard">Štandardné tempo (3–5 lekcií týždenne)</option>
@@ -1015,32 +1102,58 @@ export function AcademySettingsSection({
             <select
               value={v2State.defaultDepth}
               onChange={(e) => onUpdatePrefs({ defaultDepth: e.target.value as AcademyDepthLevel })}
-              className="bg-surface-container border border-outline-variant/35 rounded-xl px-3 py-2.5 text-sm text-on-surface"
+              className="bg-[#060913] border border-outline-variant/35 rounded-xl px-3 py-2.5 text-sm text-on-surface"
             >
               <option value="basic">Základná úroveň</option>
               <option value="extended">Rozšírená úroveň</option>
               <option value="expert">Odborná úroveň</option>
             </select>
           </label>
+
+          {/* Reduced Motion Toggle */}
+          <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#060913] border border-outline-variant/30 cursor-pointer">
+            <div>
+              <div className="text-xs font-semibold text-on-surface">Obmedziť animácie (Reduced Motion)</div>
+              <div className="text-[11px] text-on-surface-variant">Zastaví plynulé automatické rotácie v 3D Planetáriu a zníži výkonnostnú záťaž.</div>
+            </div>
+            <input
+              type="checkbox"
+              checked={Boolean(v2State.reducedMotion)}
+              onChange={(e) => onUpdatePrefs({ reducedMotion: e.target.checked })}
+              className="accent-primary w-4 h-4 shrink-0"
+            />
+          </label>
         </div>
 
-        <div className="bg-surface-container-low p-6 rounded-2xl border border-outline-variant/25 flex flex-col justify-between gap-4">
+        <div className="bg-[#0D1323] p-6 rounded-2xl border border-outline-variant/25 flex flex-col justify-between gap-4">
           <div className="flex flex-col gap-3">
             <h3 className="font-title-md text-base text-on-surface font-semibold">
-              Ochrana súkromia a lokálne ukladanie
+              Ochrana súkromia a zálohovanie údajov
             </h3>
             <p className="text-xs text-on-surface-variant leading-relaxed">
               {storageAllowed
-                ? 'Súhlas s cookies/úložiskom je AKTÍVNY. Váš študijný pokrok, certifikáty a projekty sa ukladajú iba lokálne v tomto zariadení (bez serverového účtu a bez Orion ID).'
+                ? 'Súhlas s cookies/úložiskom je AKTÍVNY. Váš študijný pokrok, výsledky skúšok, certifikáty a projekty sa automaticky ukladajú lokálne v tomto zariadení (bez účtov a bez Orion ID).'
                 : 'Súhlas s cookies/úložiskom NEBOL UDELENÝ. Akadémia beží v čisto dočasnom režime v pamäti a do prehliadača sa nič neukladá.'}
             </p>
             <button
               type="button"
               onClick={openCookiePreferences}
-              className="w-fit px-4 py-2 rounded-xl bg-surface-container border border-primary/40 text-primary text-xs font-semibold cursor-pointer"
+              className="w-fit px-4 py-2 rounded-xl bg-[#060913] border border-primary/40 text-primary text-xs font-semibold cursor-pointer"
             >
               Zmeniť súhlas s ukladaním (Cookies)
             </button>
+
+            {backupMessage && (
+              <div
+                className={`p-3 rounded-xl text-xs border ${
+                  backupMessage.type === 'ok'
+                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
+                    : 'bg-rose-500/10 border-rose-500/35 text-rose-200'
+                }`}
+              >
+                {backupMessage.text}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-3 pt-4 border-t border-outline-variant/20">
@@ -1049,7 +1162,21 @@ export function AcademySettingsSection({
               onClick={handleExport}
               className="px-4 py-2 rounded-xl bg-electric/15 border border-electric/35 text-electric text-xs font-semibold cursor-pointer"
             >
-              Exportovať moje študijné dáta (JSON)
+              Exportovať zálohu pokroku (JSON)
+            </button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={(e) => void handleFileImport(e)}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => importInputRef.current?.click()}
+              className="px-4 py-2 rounded-xl bg-primary/15 border border-primary/40 text-primary text-xs font-semibold cursor-pointer"
+            >
+              Obnoviť dáta zo zálohy (JSON)
             </button>
             <button
               type="button"

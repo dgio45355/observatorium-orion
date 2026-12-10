@@ -90,6 +90,6 @@ export function calculateQuizScore(
     scorePct,
     correctCount,
     totalCount,
-    passed: scorePct >= 70,
+    passed: scorePct >= 75,
   };
 }

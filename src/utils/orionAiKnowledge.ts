@@ -16,7 +16,8 @@ export interface OrionAiModeMeta {
     | 'calculator'
     | 'observer'
     | 'analyst'
-    | 'encyclopedia';
+    | 'encyclopedia'
+    | 'research';
   labelSk: string;
   shortDescSk: string;
   icon: string;
@@ -75,6 +76,13 @@ export const ORION_AI_MODES: OrionAiModeMeta[] = [
     shortDescSk: 'Vyhľadávanie v 1 006 objektoch, súhvezdiach a prekliky',
     icon: 'menu_book',
     samplePromptSk: 'Nájdi mi galaxie v Andromede a zobraz ich parametre.',
+  },
+  {
+    id: 'research',
+    labelSk: 'Vedecký výskum',
+    shortDescSk: 'Pokročilá astrofyzikálna rešerš, citácie, analýza zdrojov a správy',
+    icon: 'biotech',
+    samplePromptSk: 'Vypracuj vedeckú rešerš o supermasívnych čiernych dierach v jadram galaxií.',
   },
 ];
 

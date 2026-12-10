@@ -274,7 +274,7 @@ export interface QuizResultComputation {
 export function computeNextQuizResult(input: QuizResultComputationInput): QuizResultComputation {
   const rawScore = Number.isFinite(input.scorePct) ? input.scorePct : 0;
   const clampedScore = Math.max(0, Math.min(100, Math.round(rawScore)));
-  const passedThreshold = clampedScore >= 70;
+  const passedThreshold = clampedScore >= 75;
 
   const localBest = Math.max(0, Math.min(100, Math.round(input.localBest || 0)));
   const remoteBest = Math.max(0, Math.min(100, Math.round(input.remoteBest || 0)));

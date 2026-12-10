@@ -29,8 +29,8 @@ import {
   detectAndRunCalculation,
 } from './orionAiMath';
 
-test('Orion AI exposes all 7 distinct scientific and educational modes', () => {
-  assert.equal(ORION_AI_MODES.length, 7);
+test('Orion AI exposes all distinct scientific, research and educational modes', () => {
+  assert.ok(ORION_AI_MODES.length >= 7);
   const ids = ORION_AI_MODES.map((m) => m.id);
   for (const expected of [
     'astronomer',

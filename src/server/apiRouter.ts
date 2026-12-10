@@ -128,6 +128,11 @@ function getModeDirective(mode: OrionMode, depth?: string): string {
         'REŽIM SPRIEVODCA ENCYKLOPÉDIOU:',
         'Pracuj prioritne s objektmi nájdenými v lokálnej Encyklopédii Observatória Orion (1 006 objektov) uvedenými v kontexte. Prezentuj ich parametre (katalógové označenie, súhvezdie, vzdialenosť, magnitúdu, pozorovateľnosť v 130 mm teleskope) a prehľadne v tabuľke alebo zozname. Ak požadovaný pojem v lokálnej encyklopédii nie je (napr. niektoré veľkoškálové štruktúry), jasne to povedz a pridaj vedecky presné vysvetlenie s odkazom na NED/NASA.',
       ].join(' ');
+    case 'research':
+      return [
+        'REŽIM VEDECKÝ VÝSKUM (ORION RESEARCH):',
+        'Spracuj otázku ako profesionálny astronomický výskumník. Rozlož komplexnú tému na metodické kroky (výskumný plán), analyzuj primárne recenzované zdroje (NASA ADS, arXiv, SIMBAD, VizieR, JPL Horizons, ESA, ESO), striktne oddeľuj overené pozorovacie fakty od hypotéz a neistôt, formuluj presné matematické a fyzikálne závery s citáciami a zhrň limity výskumu.',
+      ].join(' ');
     default:
       return [
         'REŽIM ASTRONÓM:',
@@ -278,6 +283,95 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
       res.send(xml);
     } catch (err) {
       handlePersistenceError(err, res, 'Nepodarilo sa vygenerovať mapu stránky magazínu.');
+    }
+  });
+
+  router.post('/orion-ai/stream', async (req: Request, res: Response) => {
+    const clientIp = req.ip || 'local';
+    if (!checkRateLimit(clientIp)) {
+      res.status(429).json({
+        error: 'Príliš veľa požiadaviek za minútu. Skúste to prosím o chvíľu znova.',
+        offlineFallbackRecommended: true,
+      });
+      return;
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    const body = (req.body || {}) as {
+      prompt?: string;
+      mode?: string;
+      depth?: string;
+      context?: string;
+      history?: ChatHistoryTurn[];
+      imageBase64?: string;
+      imageMimeType?: string;
+      enableWebGrounding?: boolean;
+    };
+
+    if (!body.prompt || typeof body.prompt !== 'string' || !body.prompt.trim()) {
+      res.status(400).json({ error: 'Chýba text otázky pre Orion AI.' });
+      return;
+    }
+
+    if (!apiKey) {
+      res.status(200).json({
+        offlineFallbackRecommended: true,
+        reason: 'GEMINI_API_KEY_NOT_CONFIGURED',
+      });
+      return;
+    }
+
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+          headers: { 'User-Agent': 'aistudio-build' },
+        },
+      });
+
+      const mode = (body.mode || 'astronomer') as OrionMode;
+      const systemInstruction = buildSystemInstruction(mode, body.depth);
+      const contents = buildUserContents({
+        prompt: body.prompt,
+        context: body.context,
+        history: body.history,
+        imageBase64: body.imageBase64,
+        imageMimeType: body.imageMimeType,
+      });
+
+      const useGrounding = Boolean(body.enableWebGrounding && !body.imageBase64);
+      const stream = await ai.models.generateContentStream({
+        model: 'gemini-4-hydrogen',
+        contents,
+        config: {
+          systemInstruction,
+          ...(useGrounding ? { tools: [{ googleSearch: {} }] } : {}),
+        },
+      });
+
+      let groundedSources: GroundedSource[] = [];
+      for await (const chunk of stream) {
+        if (chunk.text) {
+          res.write(`data: ${JSON.stringify({ chunk: chunk.text })}\n\n`);
+        }
+        const chunkSources = useGrounding ? extractSafeGroundingSources(chunk) : [];
+        if (chunkSources.length > 0) {
+          groundedSources = chunkSources;
+        }
+      }
+
+      res.write(`data: ${JSON.stringify({ done: true, sources: groundedSources })}\n\n`);
+      res.end();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'AI stream error';
+      console.warn('[Orion AI stream error]:', msg.slice(0, 200));
+      res.write(`data: ${JSON.stringify({ error: 'Nepodarilo sa streamovať odpoveď od Orion AI.' })}\n\n`);
+      res.end();
     }
   });
 

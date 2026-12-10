@@ -210,14 +210,14 @@ test('Academy state respects storage consent, gamification toggle, analytics, an
   assert.equal(analytics.strongFields[0].fieldId, 'slnecna-sustava');
   assert.equal(analytics.weakFields[0].fieldId, 'kozmologia');
 
-  // Certificate requires >= 70% and includes internal disclaimer
+  // Certificate requires >= 75% and includes internal disclaimer
   const deniedCert = issueInternalCertificate(reloaded, {
     holderName: 'Ján Test',
     titleSk: 'Test',
     titleEn: 'Test',
     scopeType: 'academy',
     scopeId: 'comprehensive',
-    scorePct: 60,
+    scorePct: 72,
   });
   assert.equal(deniedCert.certificate, null);
 
