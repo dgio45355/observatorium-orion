@@ -1,161 +1,145 @@
 import { AcademyLanguage, LocalizedText } from '../../types/academy';
 
-export interface AcademyLanguageDefinition {
-  code: AcademyLanguage;
-  nativeName: string;
-  labelSk: string;
-  flagLabel: string;
-  isDefault?: boolean;
-}
-
-const LANGUAGE_REGISTRY: AcademyLanguageDefinition[] = [
-  { code: 'sk', nativeName: 'Slovenčina', labelSk: 'Slovenčina (predvolený)', flagLabel: 'SK', isDefault: true },
-  { code: 'cs', nativeName: 'Čeština', labelSk: 'Čeština', flagLabel: 'CZ' },
-  { code: 'en', nativeName: 'English', labelSk: 'Angličtina', flagLabel: 'EN' },
-  { code: 'de', nativeName: 'Deutsch', labelSk: 'Nemčina', flagLabel: 'DE' },
-  { code: 'pl', nativeName: 'Polski', labelSk: 'Poľština', flagLabel: 'PL' },
-];
-
-export function getAvailableAcademyLanguages(): AcademyLanguageDefinition[] {
-  return [...LANGUAGE_REGISTRY];
-}
-
-export function registerAcademyLanguage(def: AcademyLanguageDefinition): void {
-  if (!LANGUAGE_REGISTRY.some((l) => l.code === def.code)) {
-    LANGUAGE_REGISTRY.push(def);
-  }
-}
-
-export function pickText(text: Partial<LocalizedText> | undefined, lang: AcademyLanguage): string {
-  if (!text) return '';
-  const map = text as Record<string, string | undefined>;
-  return map[lang] || text.sk || text.en || '';
-}
-
-export type AcademyUiDict = Record<string, LocalizedText>;
-
-export const ACADEMY_UI: AcademyUiDict = {
-  academyBrand: {
-    sk: 'AKADÉMIA ORION',
-    cs: 'AKADEMIE ORION',
-    en: 'ORION ACADEMY',
-    de: 'ORION AKADEMIE',
-    pl: 'AKADEMIA ORION',
-  },
-  academySubtitle: {
-    sk: 'Digitálna astronomická škola, virtuálne vedecké laboratórium a študijný systém Observatória Orion – Arnutovce',
-    cs: 'Digitální astronomická škola, virtuální vědecká laboratoř a studijní systém Observatoře Orion – Arnutovce',
-    en: 'Digital astronomy school, virtual science laboratory, and study platform of Orion Observatory – Arnutovce',
-    de: 'Digitale Astronomieschule, virtuelles Wissenschaftslabor und Studienplattform des Observatoriums Orion – Arnutovce',
-    pl: 'Cyfrowa szkoła astronomiczna, wirtualne laboratorium naukowe i system nauki Obserwatorium Orion – Arnutovce',
-  },
+export const ACADEMY_UI: Record<string, LocalizedText> = {
   privacyBannerAccepted: {
-    sk: 'Lokálne ukladanie povolené (bez účtov a bez Orion ID)',
-    cs: 'Lokální ukládání povoleno (bez účtů a bez Orion ID)',
-    en: 'Local device storage enabled (no accounts, no Orion ID)',
-    de: 'Lokale Speicherung aktiviert (ohne Konten und ohne Orion-ID)',
-    pl: 'Lokalny zapis włączony (bez kont i bez Orion ID)',
+    sk: 'Lokálne ukladanie štúdia aktívne',
+    cs: 'Lokální ukládání studia aktivní',
+    en: 'Local study storage active',
+    de: 'Lokaler Studienspeicher aktiv',
+    pl: 'Lokalny zapis postępów aktywny',
   },
   privacyBannerTemporary: {
-    sk: 'Dočasný režim bez ukladania · súhlas s cookies/úložiskom nebol udelený',
-    cs: 'Dočasný režim bez ukládání · souhlas s cookies/úložištěm nebyl udělen',
-    en: 'Temporary session mode · nothing is saved without storage consent',
-    de: 'Temporärer Sitzungsmodus · ohne Einwilligung wird nichts gespeichert',
-    pl: 'Tryb tymczasowy bez zapisu · brak zgody na pamięć lokalną',
+    sk: 'Dočasná relácia (cookies odmietnuté)',
+    cs: 'Dočasná relace (cookies odmítnuty)',
+    en: 'Temporary session (storage declined)',
+    de: 'Temporäre Sitzung (Speicherung abgelehnt)',
+    pl: 'Sesja tymczasowa (brak zgody na zapis)',
   },
-  nav_overview: { sk: 'Prehľad akadémie', cs: 'Přehled akademie', en: 'Academy Overview', de: 'Akademie-Übersicht', pl: 'Przegląd akademii' },
-  nav_planetarium_3d: { sk: 'Digitálne planetárium 3D', cs: 'Digitální planetárium 3D', en: 'Digital Planetarium 3D', de: 'Digitales Planetarium 3D', pl: 'Cyfrowe Planetarium 3D' },
-  nav_knowledge_map: { sk: 'Mapa vedomostí', cs: 'Mapa znalostí', en: 'Knowledge Map', de: 'Wissenskarte', pl: 'Mapa wiedzy' },
-  nav_universe_map: { sk: 'Mapa vesmíru 2D/3D', cs: 'Mapa vesmíru 2D/3D', en: 'Universe Map 2D/3D', de: 'Universum-Karte 2D/3D', pl: 'Mapa wszechświata 2D/3D' },
-  nav_fields: { sk: 'Študijné odbory', cs: 'Studijní obory', en: 'Study Fields', de: 'Studienbereiche', pl: 'Kierunki studiów' },
-  nav_courses: { sk: 'Kurzy a misie', cs: 'Kurzy a mise', en: 'Courses & Missions', de: 'Kurse & Missionen', pl: 'Kursy i misje' },
-  nav_my_study: { sk: 'Moje štúdium', cs: 'Moje studium', en: 'My Study', de: 'Mein Studium', pl: 'Moja nauka' },
-  nav_exams: { sk: 'Testy a skúšky (75 %)', cs: 'Testy a zkoušky (75 %)', en: 'Tests & Exams (75%)', de: 'Tests & Prüfungen (75 %)', pl: 'Testy i egzaminy (75 %)' },
-  nav_lab: { sk: '4 prepojené laboratóriá', cs: '4 propojené laboratoře', en: '4 Connected Labs', de: '4 Verbundene Labore', pl: '4 Połączone laboratoria' },
-  nav_practical: { sk: 'Praktické úlohy', cs: 'Praktické úkoly', en: 'Practical Tasks', de: 'Praktische Aufgaben', pl: 'Zadania praktyczne' },
-  nav_library: { sk: 'Vedecká knižnica', cs: 'Vědecká knihovna', en: 'Science Library', de: 'Wissenschaftliche Bibliothek', pl: 'Biblioteka naukowa' },
-  nav_ai_teacher: { sk: 'Orion AI Učiteľ', cs: 'Orion AI Učitel', en: 'Orion AI Teacher', de: 'Orion KI-Lehrer', pl: 'Nauczyciel Orion AI' },
-  nav_projects: { sk: 'Vedecké projekty', cs: 'Vědecké projekty', en: 'Science Projects', de: 'Forschungsprojekte', pl: 'Projekty naukowe' },
-  nav_certificates: { sk: 'Certifikáty', cs: 'Certifikáty', en: 'Certificates', de: 'Zertifikate', pl: 'Certyfikaty' },
-  nav_achievements: { sk: 'Úspechy a štatistiky', cs: 'Úspěchy a statistiky', en: 'Achievements & Stats', de: 'Erfolge & Statistiken', pl: 'Osiągnięcia i statystyki' },
-  nav_settings: { sk: 'Nastavenia a záloha', cs: 'Nastavení a záloha', en: 'Settings & Backup', de: 'Einstellungen & Backup', pl: 'Ustawienia i kopia' },
-
-  depth_basic: { sk: 'Základná úroveň', cs: 'Základní úroveň', en: 'Basic Level', de: 'Basisstufe', pl: 'Poziom podstawowy' },
-  depth_extended: { sk: 'Rozšírená úroveň', cs: 'Rozšířená úroveň', en: 'Extended Level', de: 'Erweiterte Stufe', pl: 'Poziom rozszerzony' },
-  depth_expert: { sk: 'Odborná úroveň', cs: 'Odborná úroveň', en: 'Expert Level', de: 'Expertenstufe', pl: 'Poziom ekspercki' },
-
-  certificateDisclaimer: {
-    sk: 'Interný vzdelávací certifikát projektu Observatórium Orion – Arnutovce. Nejde o štátom akreditované vzdelanie ani o vysokoškolský titul.',
-    cs: 'Interní vzdělávací certifikát projektu Observatoř Orion – Arnutovce. Nejedná se o státem akreditované vzdělání ani vysokoškolský titul.',
-    en: 'Internal educational certificate of Orion Observatory – Arnutovce. This is not state-accredited education or a university degree.',
-    de: 'Internes Bildungszertifikat des Projekts Observatorium Orion – Arnutovce. Kein staatlich akkreditierter Abschluss oder Hochschulgrad.',
-    pl: 'Wewnętrzny certyfikat edukacyjny projektu Obserwatorium Orion – Arnutovce. Nie jest to wykształcenie akredytowane przez państwo ani stopień naukowy.',
+  academyBrand: {
+    sk: 'Orion Academy',
+    cs: 'Orion Academy',
+    en: 'Orion Academy',
+    de: 'Orion Academy',
+    pl: 'Orion Academy',
+  },
+  academySubtitle: {
+    sk: 'Digitálne astronomické planetárium, 16 odborov, 10 kurzov a 100 lekcií, vedecké laboratórium a osobný lektor.',
+    cs: 'Digitální astronomické planetárium, 16 oborů, 10 kurzů a 100 lekcí, vědecká laboratoř a osobní lektor.',
+    en: 'Digital astronomy academy with 16 fields, 10 courses, 100 lessons, interactive physics lab, and personal AI tutor.',
+    de: 'Digitale Astronomie-Akademie mit 16 Fachbereichen, 10 Kursen, 100 Lektionen und Physiklabor.',
+    pl: 'Cyfrowa akademia astronomii: 16 dziedzin, 10 kursów, 100 lekcji i laboratorium fizyczne.',
   },
   languageBadgePrefix: {
-    sk: 'Jazyk',
-    cs: 'Jazyk',
-    en: 'Language',
-    de: 'Sprache',
-    pl: 'Język',
+    sk: 'JAZYK',
+    cs: 'JAZYK',
+    en: 'LANG',
+    de: 'SPRACHE',
+    pl: 'JĘZYK',
   },
+  nav_overview: { sk: 'Prehľad Akadémie', cs: 'Přehled Akademie', en: 'Academy Overview', de: 'Übersicht', pl: 'Przegląd' },
+  nav_fields: { sk: 'Študijné odbory (16)', cs: 'Studijní obory (16)', en: 'Study Fields (16)', de: 'Fachbereiche (16)', pl: 'Kierunki (16)' },
+  nav_courses: { sk: 'Kurzy a lekcie (100)', cs: 'Kurzy a lekce (100)', en: 'Courses & Lessons (100)', de: 'Kurse & Lektionen (100)', pl: 'Kursy i lekcje (100)' },
+  nav_my_study: { sk: 'Moje štúdium & cesty', cs: 'Moje studium & cesty', en: 'My Study & Paths', de: 'Mein Studium', pl: 'Moja nauka' },
+  nav_exams: { sk: 'Testy a skúšky', cs: 'Testy a zkoušky', en: 'Tests & Exams', de: 'Tests & Prüfungen', pl: 'Testy i egzaminy' },
+  nav_lab: { sk: 'Laboratórium Orion', cs: 'Laboratoř Orion', en: 'Orion Science Lab', de: 'Wissenschaftslabor', pl: 'Laboratorium Orion' },
+  nav_practical: { sk: 'Praktické úlohy (10)', cs: 'Praktické úkoly (10)', en: 'Practical Tasks (10)', de: 'Praxisaufgaben (10)', pl: 'Zadania praktyczne (10)' },
+  nav_library: { sk: 'Digitálna knižnica', cs: 'Digitální knihovna', en: 'Digital Library', de: 'Bibliothek', pl: 'Biblioteka cyfrowa' },
+  nav_ai_teacher: { sk: 'Orion AI učiteľ', cs: 'Orion AI učitel', en: 'Orion AI Tutor', de: 'Orion KI-Lehrer', pl: 'Nauczyciel Orion AI' },
+  nav_projects: { sk: 'Vedecké projekty', cs: 'Vědecké projekty', en: 'Research Projects', de: 'Forschungsprojekte', pl: 'Projekty badawcze' },
+  nav_certificates: { sk: 'Certifikáty', cs: 'Certifikáty', en: 'Certificates', de: 'Zertifikate', pl: 'Certyfikaty' },
+  nav_achievements: { sk: 'Úspechy & odznaky', cs: 'Úspěchy & odznaky', en: 'Achievements & Badges', de: 'Erfolge & Abzeichen', pl: 'Osiągnięcia' },
+  nav_settings: { sk: 'Nastavenia štúdia', cs: 'Nastavení studia', en: 'Study Settings', de: 'Einstellungen', pl: 'Ustawienia' },
   heroTitle: {
-    sk: 'Komplexná astronomická škola a virtuálne vedecké laboratórium',
-    cs: 'Komplexní astronomická škola a virtuální vědecká laboratoř',
-    en: 'Comprehensive Astronomy School & Virtual Science Laboratory',
-    de: 'Umfassende Astronomieschule & Virtuelles Wissenschaftslabor',
-    pl: 'Kompleksowa szkoła astronomiczna i wirtualne laboratorium naukowe',
+    sk: 'Vitajte v riadiacom centre Orion Academy',
+    cs: 'Vítejte v řídicím centru Orion Academy',
+    en: 'Welcome to the Orion Academy Command Hub',
+    de: 'Willkommen im Kontrollzentrum der Orion Academy',
+    pl: 'Witamy w centrum Orion Academy',
   },
   heroDesc: {
-    sk: 'Študujte od úplných základov až po astrofyziku a analýzu dát. Všetky témy podporujú tri úrovne podrobnosti (Základná, Rozšírená, Odborná), interaktívne experimenty v Laboratóriu Orion a priame prepojenie na živú oblohu nad Arnutovcami.',
-    cs: 'Studujte od úplných základů až po astrofyziku a analýzu dat. Všechna témata podporují tři úrovně podrobnosti (Základní, Rozšířená, Odborná), interaktivní experimenty v Laboratoři Orion a přímé propojení s živou oblohou nad Arnutovcemi.',
-    en: 'Study from fundamentals to astrophysics and data analysis. Every topic supports three depth levels (Basic, Extended, Expert), interactive experiments in Orion Lab, and direct integration with live sky tools.',
-    de: 'Lernen Sie von den Grundlagen bis zur Astrophysik und Datenanalyse. Alle Themen bieten drei Tiefenstufen (Basis, Erweitert, Experte), interaktive Experimente im Orion-Labor und direkte Verknüpfung mit dem Live-Himmel.',
-    pl: 'Ucz się od podstaw aż po astrofizykę i analizę danych. Wszystkie tematy obsługują trzy poziomy szczegółowości, interaktywne eksperymenty w Laboratorium Orion i integrację z mapą nieba.',
+    sk: 'Študujte systematicky od orientácie na nočnej oblohe až po astrofyziku čiernych dier, kozmológiu a analýzu fotometrických dát. Každá zo 100 lekcií ponúka 3 úrovne hĺbky, schémy, laboratórne simulácie a testovanie.',
+    cs: 'Studujte systematicky od orientace na noční obloze až po astrofyziku černých děr, kosmologii a analýzu fotometrických dat.',
+    en: 'Study systematically from night-sky orientation to black hole astrophysics, cosmology, and photometric data analysis across 100 three-tier lessons.',
+    de: 'Studieren Sie systematisch von der Orientierung am Nachthimmel bis zur Astrophysik schwarzer Löcher und Kosmologie.',
+    pl: 'Ucz się systematycznie od orientacji na nocnym niebie po astrofizykę czarnych dziur i kosmologię.',
   },
   heroContinueStudy: {
     sk: 'Pokračovať v štúdiu',
     cs: 'Pokračovat ve studiu',
     en: 'Continue Studying',
-    de: 'Studium fortsetzen',
+    de: 'Weiter lernen',
     pl: 'Kontynuuj naukę',
   },
   heroOpenLab: {
-    sk: 'Otvoriť Laboratórium Orion',
-    cs: 'Otevřít Laboratoř Orion',
-    en: 'Open Orion Lab',
-    de: 'Orion-Labor öffnen',
-    pl: 'Otwórz Laboratorium Orion',
+    sk: 'Otvoriť Laboratórium',
+    cs: 'Otevřít Laboratoř',
+    en: 'Open Science Lab',
+    de: 'Labor öffnen',
+    pl: 'Otwórz Laboratorium',
   },
   heroAskAi: {
     sk: 'Spýtať sa AI učiteľa',
     cs: 'Zeptat se AI učitele',
-    en: 'Ask AI Teacher',
+    en: 'Ask AI Tutor',
     de: 'KI-Lehrer fragen',
-    pl: 'Zapytaj Nauczyciela AI',
+    pl: 'Zapytaj nauczyciela AI',
   },
   totalProgressLabel: {
-    sk: 'Celkový pokrok',
-    cs: 'Celkový pokrok',
+    sk: 'Celkový postup',
+    cs: 'Celkový postup',
     en: 'Overall Progress',
     de: 'Gesamtfortschritt',
     pl: 'Ogólny postęp',
   },
   fieldsHeading: {
-    sk: 'Študijné odbory Akadémie Orion (16)',
-    cs: 'Studijní obory Akademie Orion (16)',
-    en: 'Orion Academy Study Fields (16)',
-    de: 'Studienbereiche der Orion Akademie (16)',
-    pl: 'Kierunki studiów Akademii Orion (16)',
+    sk: '16 špecializovaných študijných odborov',
+    cs: '16 specializovaných studijních oborů',
+    en: '16 Specialized Study Fields',
+    de: '16 spezialisierte Fachbereiche',
+    pl: '16 specjalistycznych kierunków',
   },
   examsHeading: {
-    sk: 'Interaktívne testy a skúšky (všetkých 10 typov otázok)',
-    cs: 'Interaktivní testy a zkoušky (všech 10 typů otázek)',
-    en: 'Interactive Tests & Exams (All 10 Question Types)',
-    de: 'Interaktive Tests & Prüfungen (Alle 10 Fragetypen)',
-    pl: 'Interaktywne testy i egzaminy (wszystkie 10 typów pytań)',
+    sk: 'Testy, komplexné skúšky a vyhodnotenie',
+    cs: 'Testy, komplexní zkoušky a vyhodnocení',
+    en: 'Tests, Comprehensive Exams & Diagnostics',
+    de: 'Tests, Prüfungen und Auswertung',
+    pl: 'Testy, egzaminy i diagnostyka',
+  },
+  certificateDisclaimer: {
+    sk: 'Ide o neoficiálny interný vzdelávací certifikát amatérskeho projektu Observatórium Orion – Arnutovce, ktorý nemá charakter akreditovaného štátneho ani univerzitného dokladu.',
+    cs: 'Jde o neoficiální interní vzdělávací certifikát amatérského projektu Observatoř Orion – Arnutovce.',
+    en: 'This is an unofficial internal educational certificate issued by the amateur project Orion Observatory – Arnutovce.',
+    de: 'Dies ist ein inoffizielles internes Bildungszertifikat des Amateurprojekts Orion-Observatorium Arnutovce.',
+    pl: 'To jest nieoficjalny wewnętrzny certyfikat edukacyjny amatorskiego projektu Obserwatorium Orion – Arnutovce.',
   },
 };
 
-export function tUi(key: string, lang: AcademyLanguage): string {
-  return pickText(ACADEMY_UI[key], lang) || key;
+export function pickText(text: LocalizedText | undefined, lang: AcademyLanguage = 'sk'): string {
+  if (!text) return '';
+  const localized = (text as Record<string, string | undefined>)[lang];
+  if (typeof localized === 'string' && localized.trim().length > 0) {
+    return localized;
+  }
+  if (lang === 'cs' && text.sk) return text.sk;
+  return text.sk || text.en || '';
+}
+
+export function tUi(key: string, lang: AcademyLanguage = 'sk'): string {
+  const entry = ACADEMY_UI[key];
+  if (!entry) return key;
+  return pickText(entry, lang);
+}
+
+export function getAvailableAcademyLanguages(): {
+  code: AcademyLanguage;
+  flagLabel: string;
+  nativeName: string;
+}[] {
+  return [
+    { code: 'sk', flagLabel: 'SK', nativeName: 'Slovenčina' },
+    { code: 'cs', flagLabel: 'CZ', nativeName: 'Čeština' },
+    { code: 'en', flagLabel: 'EN', nativeName: 'English' },
+    { code: 'de', flagLabel: 'DE', nativeName: 'Deutsch' },
+    { code: 'pl', flagLabel: 'PL', nativeName: 'Polski' },
+  ];
 }

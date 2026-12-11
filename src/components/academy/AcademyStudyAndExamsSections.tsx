@@ -13,13 +13,12 @@ import {
   AcademyV2State,
   InteractiveQuestion,
 } from '../../types/academy';
-import { ACADEMY_PASS_THRESHOLD, AcademyDashboardStats, getAcademyGrade } from '../../utils/academyLogic';
+import { AcademyDashboardStats, getAcademyGrade } from '../../utils/academyLogic';
 import {
   evaluateInteractiveQuizBatch,
   QuestionResponseValue,
 } from '../../utils/academyQuizEngine';
 import { computeFieldStrengthsAndWeaknesses } from '../../utils/academyState';
-import { evaluateExamAntiGuessing, ExamQuestionTiming } from '../../utils/orionExamSecurity';
 import { InteractiveQuestionCard } from './InteractiveQuestionCard';
 
 interface MyStudyProps {
@@ -257,24 +256,12 @@ interface AcademyExamsProps {
     exam: AcademyExam;
     scorePct: number;
     passed: boolean;
-    startedAtIso: string;
-    totalDurationMs: number;
-    correctCount: number;
-    incorrectCount: number;
-    totalQuestions: number;
-    validAttempt: boolean;
-    invalidationReasons: string[];
-    questionTimings: ExamQuestionTiming[];
   }) => void;
 }
 
 export function AcademyExamsSection({ lang, v2State, onSubmitExamResult }: AcademyExamsProps) {
   const [selectedExamId, setSelectedExamId] = useState<string>('exam-comprehensive');
   const [answers, setAnswers] = useState<Record<string, QuestionResponseValue>>({});
-  const [startedAtMs, setStartedAtMs] = useState<number>(() => Date.now());
-  const [lastInteractionMs, setLastInteractionMs] = useState<number>(() => Date.now());
-  const [questionTimings, setQuestionTimings] = useState<ExamQuestionTiming[]>([]);
-  const [securityReport, setSecurityReport] = useState<ReturnType<typeof evaluateExamAntiGuessing> | null>(null);
   const [evaluated, setEvaluated] = useState<ReturnType<typeof evaluateInteractiveQuizBatch> | null>(null);
 
   const selectedExam = ACADEMY_EXAMS_V2.find((e) => e.id === selectedExamId) || ACADEMY_EXAMS_V2[0];
@@ -294,64 +281,19 @@ export function AcademyExamsSection({ lang, v2State, onSubmitExamResult }: Acade
     }));
   }, [selectedExam]);
 
-  const handleRecordAnswer = (questionId: string, val: QuestionResponseValue) => {
-    const now = Date.now();
-    const durationMs = Math.max(10, now - lastInteractionMs);
-    setLastInteractionMs(now);
-    setAnswers((prev) => ({ ...prev, [questionId]: val }));
-    setQuestionTimings((prev) => {
-      const rest = prev.filter((item) => item.questionId !== questionId);
-      return [...rest, { questionId, answeredAtMs: now, durationMs }];
-    });
-  };
-
   const handleEvaluate = () => {
-    const now = Date.now();
     const res = evaluateInteractiveQuizBatch(activeQuestions, answers, lang);
-    const singleChoiceSelections = activeQuestions
-      .filter((q) => q.type === 'single-choice' && typeof answers[q.id] === 'number')
-      .map((q) => answers[q.id] as number);
-
-    const security = evaluateExamAntiGuessing({
-      totalQuestions: activeQuestions.length,
-      answeredCount: Object.keys(answers).length,
-      correctCount: res.correctCount,
-      startedAtMs,
-      submittedAtMs: now,
-      questionTimings,
-      singleChoiceSelections,
-    });
-
-    const finalPassed = security.validAttempt && res.scorePct >= ACADEMY_PASS_THRESHOLD;
-    setSecurityReport(security);
-    setEvaluated({
-      ...res,
-      passed: finalPassed,
-    });
-
+    setEvaluated(res);
     onSubmitExamResult({
       exam: selectedExam,
       scorePct: res.scorePct,
-      passed: finalPassed,
-      startedAtIso: new Date(startedAtMs).toISOString(),
-      totalDurationMs: security.totalDurationMs,
-      correctCount: res.correctCount,
-      incorrectCount: security.incorrectCount,
-      totalQuestions: activeQuestions.length,
-      validAttempt: security.validAttempt,
-      invalidationReasons: security.reasonsSk,
-      questionTimings,
+      passed: res.passed,
     });
   };
 
   const handleReset = (nextId?: string) => {
     if (nextId) setSelectedExamId(nextId);
-    const now = Date.now();
     setAnswers({});
-    setQuestionTimings([]);
-    setStartedAtMs(now);
-    setLastInteractionMs(now);
-    setSecurityReport(null);
     setEvaluated(null);
   };
 
@@ -360,10 +302,10 @@ export function AcademyExamsSection({ lang, v2State, onSubmitExamResult }: Acade
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-headline-md text-2xl text-on-surface">
-            {tUi('examsHeading', lang)} · Minimum {ACADEMY_PASS_THRESHOLD} %
+            {tUi('examsHeading', lang)}
           </h2>
           <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
-            Vyberte si komplexnú skúšku, skúšku úrovne alebo skúšku konkrétneho kurzu. Vyhodnotenie zaznamenáva presné časy odpovedí a chráni objektivitu skúšky proti náhodnému tipovaniu.
+            Vyberte si komplexnú skúšku (obsahujúcu všetkých 10 typov otázok) alebo skúšku konkrétneho kurzu. Po vyhodnotení uvidíte presné vysvetlenie chýb aj správny postup riešenia.
           </p>
         </div>
 
@@ -371,67 +313,50 @@ export function AcademyExamsSection({ lang, v2State, onSubmitExamResult }: Acade
           aria-label="Výber skúšky"
           value={selectedExamId}
           onChange={(e) => handleReset(e.target.value)}
-          className="bg-[#0D1323] border border-outline-variant/35 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-on-surface max-w-full"
+          className="bg-surface-container border border-outline-variant/35 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-on-surface max-w-full"
         >
           <option value="exam-comprehensive">
-            Komplexná skúška Akadémie Orion (všetkých 10 typov otázok · min. {ACADEMY_PASS_THRESHOLD} %)
+            Komplexná skúška Akadémie Orion (všetkých 10 typov otázok)
           </option>
           {ACADEMY_EXAMS_V2.filter((e) => e.id !== 'exam-comprehensive').map((ex) => (
             <option key={ex.id} value={ex.id}>
-              {ex.title.sk} (min. {ACADEMY_PASS_THRESHOLD} %)
+              {ex.title.sk}
             </option>
           ))}
         </select>
       </div>
 
       {selectedExamId === 'exam-comprehensive' && (
-        <div className="bg-[#0D1323] p-4 rounded-xl border border-electric/25 text-xs text-on-surface-variant">
-          Tento test priamo demonštruje všetkých <strong className="text-primary">{TEN_QUESTION_TYPES_SHOWCASE.length} typov otázok</strong>: výber jednej aj viacerých odpovedí, pravda/nepravda, dopĺňanie slov, priraďovanie pojmov, priraďovanie schém, astronomické výpočty, otvorené odpovede, vedecký problém a simulačnú otázku. Na zloženie je potrebných aspoň <strong className="text-emerald-300">{ACADEMY_PASS_THRESHOLD} %</strong>.
+        <div className="bg-surface-container p-4 rounded-xl border border-electric/25 text-xs text-on-surface-variant">
+          Tento test priamo demonštruje všetkých <strong className="text-primary">{TEN_QUESTION_TYPES_SHOWCASE.length} typov otázok</strong>: výber jednej aj viacerých odpovedí, pravda/nepravda, dopĺňanie slov, priraďovanie pojmov, priraďovanie schém, astronomické výpočty, otvorené odpovede, vedecký problém a simulačnú otázku.
         </div>
       )}
 
-      {evaluated && securityReport && (
+      {evaluated && (
         <div
-          className={`p-5 rounded-2xl border flex flex-col gap-3 ${
+          className={`p-5 rounded-2xl border flex flex-wrap items-center justify-between gap-4 ${
             evaluated.passed
               ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
               : 'bg-rose-500/15 border-rose-500/40 text-rose-200'
           }`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="text-sm font-mono font-bold tabular-nums">
-                Výsledok: {evaluated.scorePct} % · Známka {getAcademyGrade(evaluated.scorePct).letter} ({evaluated.correctCount}/{evaluated.totalCount} správne, {securityReport.incorrectCount} nesprávne)
-              </div>
-              <div className="text-xs font-mono opacity-85 mt-0.5 tabular-nums">
-                Čas riešenia: {(securityReport.totalDurationMs / 1000).toFixed(1)} s · Priemer na otázku: {(securityReport.meanQuestionMs / 1000).toFixed(1)} s
-              </div>
+          <div>
+            <div className="text-sm font-mono font-bold tabular-nums">
+              Výsledok: {evaluated.scorePct} % · Známka {getAcademyGrade(evaluated.scorePct).letter} ({evaluated.correctCount}/{evaluated.totalCount} presne správne)
             </div>
-            <button
-              type="button"
-              onClick={() => handleReset()}
-              className="px-4 py-2 rounded-xl bg-[#0D1323] text-on-surface text-xs font-semibold border border-outline-variant/30 cursor-pointer"
-            >
-              Opakovať skúšku
-            </button>
-          </div>
-
-          {!securityReport.validAttempt ? (
-            <div className="p-3 rounded-xl bg-rose-950/70 border border-rose-400/40 text-xs text-rose-100 flex flex-col gap-1">
-              <strong className="font-semibold">Pokus označený ako neplatný (viaczložková ochrana pred tipovaním):</strong>
-              <ul className="list-disc list-inside space-y-0.5">
-                {securityReport.reasonsSk.map((r, i) => (
-                  <li key={i}>{r}</li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="text-xs">
+            <p className="text-xs mt-1">
               {evaluated.passed
-                ? `Skúšku ste úspešne zložili nad hranicou ${ACADEMY_PASS_THRESHOLD} %! Výsledok bol zapísaný vrátane časovej telemetrie a môžete si vygenerovať interný certifikát.`
-                : `Pre zloženie je potrebných ≥ ${ACADEMY_PASS_THRESHOLD} %. Nižšie nájdete rozbor každej nesprávnej odpovede a správne riešenie.`}
+                ? 'Skúšku ste úspešne zložili nad hranicou 70 %! Výsledok bol zapísaný a môžete si vygenerovať interný certifikát.'
+                : 'Pre zloženie je potrebných ≥ 70 %. Nižšie nájdete rozbor každej nesprávnej odpovede a správne riešenie.'}
             </p>
-          )}
+          </div>
+          <button
+            type="button"
+            onClick={() => handleReset()}
+            className="px-4 py-2 rounded-xl bg-surface-container text-on-surface text-xs font-semibold border border-outline-variant/30 cursor-pointer"
+          >
+            Opakovať skúšku
+          </button>
         </div>
       )}
 
@@ -445,7 +370,7 @@ export function AcademyExamsSection({ lang, v2State, onSubmitExamResult }: Acade
             value={answers[q.id]}
             evaluation={evaluated?.results[q.id]}
             disabled={Boolean(evaluated)}
-            onChange={(val) => handleRecordAnswer(q.id, val)}
+            onChange={(val) => setAnswers((prev) => ({ ...prev, [q.id]: val }))}
           />
         ))}
       </div>
@@ -465,28 +390,14 @@ export function AcademyExamsSection({ lang, v2State, onSubmitExamResult }: Acade
         </div>
       )}
 
-      {/* History summary with full timing telemetry */}
+      {/* History summary */}
       {v2State.examHistory.length > 0 && (
-        <div className="bg-[#0D1323] p-5 rounded-2xl border border-outline-variant/25 flex flex-col gap-3">
-          <h3 className="text-xs font-mono text-primary uppercase">História pokusov a časová telemetria</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            {v2State.examHistory.slice(0, 6).map((item) => (
-              <div key={item.id} className="bg-[#060913] px-3.5 py-2.5 rounded-xl border border-outline-variant/20 text-xs font-mono tabular-nums flex flex-col gap-1">
-                <div className="flex justify-between items-center gap-2">
-                  <span className="text-on-surface truncate">{item.title}</span>
-                  <strong className={item.passed ? 'text-emerald-400' : 'text-rose-400'}>
-                    {item.scorePct}% ({item.grade})
-                  </strong>
-                </div>
-                <div className="flex justify-between text-[10px] text-on-surface-variant">
-                  <span>
-                    {item.totalDurationMs !== undefined ? `Čas: ${(item.totalDurationMs / 1000).toFixed(1)} s` : 'Bez časomiery'}
-                    {item.correctCount !== undefined && item.totalQuestions !== undefined
-                      ? ` · ${item.correctCount}/${item.totalQuestions} správne`
-                      : ''}
-                  </span>
-                  <span>{item.validAttempt === false ? 'Neplatný pokus' : item.passed ? 'Splnená' : 'Nesplnená'}</span>
-                </div>
+        <div className="bg-surface-container-low p-5 rounded-2xl border border-outline-variant/25 flex flex-col gap-2">
+          <h3 className="text-xs font-mono text-primary uppercase">Posledné pokusy skúšok</h3>
+          <div className="flex flex-wrap gap-3">
+            {v2State.examHistory.slice(0, 4).map((item) => (
+              <div key={item.id} className="bg-surface-container px-3 py-2 rounded-lg text-xs font-mono tabular-nums">
+                {item.title}: <strong>{item.scorePct}%</strong> ({item.grade})
               </div>
             ))}
           </div>

@@ -1,3 +1,5 @@
+import type { AcademySectionId } from './academy';
+
 export type MainPageId =
   | 'domov'
   | 'aktualne-na-oblohe'
@@ -9,11 +11,11 @@ export type MainPageId =
   | 'galeria'
   | 'encyklopedia'
   | 'magazin'
+  | 'orion-academy'
+  | 'lesson-detail'
   | 'pravidla'
   | 'rezervacie'
   | 'kontakt'
-  | 'orion-academy'
-  | 'lesson-detail'
   | 'profil'
   | 'komunita-profilov';
 
@@ -65,6 +67,8 @@ export interface NavigateOptions {
   skySection?: SkySubSection;
   observingSection?: ObservingSubSection;
   communitySection?: CommunitySubSection;
+  academySection?: AcademySectionId;
+  lessonId?: number;
   program?: ProgramId;
   encyclopediaCategory?: string;
   encyclopediaArticleId?: string;
@@ -74,7 +78,6 @@ export interface NavigateOptions {
   magazineCategorySlug?: string;
   magazineEventSlug?: string;
   skyTargetArticleId?: string;
-  lessonId?: number;
   username?: string;
   authMode?: 'login' | 'register' | 'forgot' | 'recovery';
   scrollToTop?: boolean;

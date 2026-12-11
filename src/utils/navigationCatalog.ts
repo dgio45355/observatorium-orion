@@ -1,3 +1,4 @@
+import { AcademySectionId } from '../types/academy';
 import {
   CommunitySubSection,
   MainPageId,
@@ -43,10 +44,11 @@ export interface BreadcrumbInput {
   skySection?: SkySubSection;
   observingSection?: ObservingSubSection;
   communitySection?: CommunitySubSection;
+  academySection?: AcademySectionId;
+  lessonId?: number;
   encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
   encyclopediaCategory?: string;
   encyclopediaArticleId?: string;
-  lessonId?: number;
   profileUsername?: string;
   magazineView?: NavigateOptions['magazineView'];
   magazineCategoryTitle?: string;
@@ -105,19 +107,10 @@ export const NAV_PAGE_CATALOG: NavPageEntry[] = [
     id: 'orion-academy',
     label: 'Akadémia Orion',
     shortLabel: 'Akadémia',
-    description: '100 štruktúrovaných lekcií astronómie od základov po astrofyziku',
+    description: '10 astronomických kurzov, 100 lekcií, vedecké laboratórium a Orion AI učiteľ',
     icon: 'school',
     group: 'explore',
-    keywords: ['lekcie', 'kurz', 'ucenie', 'vzdelavanie', 'kviz'],
-  },
-  {
-    id: 'lesson-detail',
-    label: 'Lekcia akadémie',
-    shortLabel: 'Lekcia',
-    description: 'Detailná lekcia Akadémie Orion s testom vedomostí',
-    icon: 'auto_stories',
-    group: 'explore',
-    keywords: ['lekcia', 'studium', 'akademia'],
+    keywords: ['akademia', 'orion academy', 'kurzy', 'lekcie', 'laboratorium', 'testy', 'certifikaty'],
   },
   {
     id: 'komunita',
@@ -217,6 +210,15 @@ export const PAGE_ENTRY_MAP: Record<MainPageId, NavPageEntry> = NAV_PAGE_CATALOG
       group: 'observatory',
       keywords: ['rezervacia', 'kontakt'],
     },
+    'lesson-detail': {
+      id: 'lesson-detail',
+      label: 'Štúdium lekcie Akadémie Orion',
+      shortLabel: 'Lekcia',
+      description: 'Podrobný výklad lekcie v troch úrovniach, interaktívna schéma a test',
+      icon: 'menu_book',
+      group: 'explore',
+      keywords: ['lekcia', 'studium', 'test'],
+    },
   } as Record<MainPageId, NavPageEntry>
 );
 
@@ -285,7 +287,7 @@ const COMMUNITY_SUBSECTION_LABELS: Record<
 };
 
 export const ALL_NAV_SEARCH_TARGETS: NavSearchTarget[] = [
-  ...NAV_PAGE_CATALOG.filter((p) => p.id !== 'lesson-detail').map<NavSearchTarget>((p) => ({
+  ...NAV_PAGE_CATALOG.map<NavSearchTarget>((p) => ({
     id: `page:${p.id}`,
     label: p.label,
     breadcrumbLabel: p.shortLabel,
@@ -390,6 +392,50 @@ export const ALL_NAV_SEARCH_TARGETS: NavSearchTarget[] = [
     keywords: ['admin', 'administracia', 'redakcia', 'magazin'],
   },
   {
+    id: 'academy:courses',
+    label: 'Akadémia · 10 kurzov a 100 lekcií',
+    breadcrumbLabel: 'Akadémia · Kurzy a lekcie',
+    description: 'Kompletný študijný program od základov oblohy po relativitu',
+    icon: 'menu_book',
+    kind: 'subsection',
+    page: 'orion-academy',
+    options: { academySection: 'courses' },
+    keywords: ['kurzy', 'lekcie', 'akademia', 'studium'],
+  },
+  {
+    id: 'academy:lab',
+    label: 'Akadémia · Laboratórium Orion',
+    breadcrumbLabel: 'Akadémia · Laboratórium',
+    description: 'Interaktívne fyzikálne simulácie dráh, optiky, exoplanét a čiernych dier',
+    icon: 'science',
+    kind: 'subsection',
+    page: 'orion-academy',
+    options: { academySection: 'lab' },
+    keywords: ['laboratorium', 'simulacie', 'kepler', 'optika', 'kalkulacka'],
+  },
+  {
+    id: 'academy:exams',
+    label: 'Akadémia · Skúšky a testy',
+    breadcrumbLabel: 'Akadémia · Skúšky',
+    description: 'Záverečná skúška akadémie s 10 typmi úloh a kurzové testy',
+    icon: 'quiz',
+    kind: 'subsection',
+    page: 'orion-academy',
+    options: { academySection: 'exams' },
+    keywords: ['skusky', 'testy', 'kviz', 'certifikat'],
+  },
+  {
+    id: 'academy:ai-teacher',
+    label: 'Akadémia · Orion AI učiteľ',
+    breadcrumbLabel: 'Akadémia · AI Učiteľ',
+    description: 'Individuálne vysvetľovanie astrofyziky, postupov a kontrola riešení',
+    icon: 'auto_awesome',
+    kind: 'subsection',
+    page: 'orion-academy',
+    options: { academySection: 'ai-teacher' },
+    keywords: ['ai ucitel', 'tutor', 'pomoc', 'orion ai'],
+  },
+  {
     id: 'action:open-ai',
     label: 'Spustiť Orion AI asistenta',
     breadcrumbLabel: 'Nástroj · Orion AI',
@@ -479,14 +525,6 @@ export function buildBreadcrumbs(input: BreadcrumbInput): BreadcrumbItem[] {
 
   const trail: BreadcrumbItem[] = [{ label: 'Domov', page: 'domov' }];
 
-  if (input.currentPage === 'lesson-detail') {
-    trail.push({ label: 'Akadémia Orion', page: 'orion-academy' });
-    trail.push({
-      label: `Lekcia ${input.lessonId || 1}`,
-      isCurrent: true,
-    });
-    return trail;
-  }
 
   if (input.currentPage === 'komunita-profilov') {
     trail.push({ label: 'Komunita', page: 'komunita' });
@@ -645,6 +683,36 @@ export function buildBreadcrumbs(input: BreadcrumbInput): BreadcrumbItem[] {
     }
   }
 
+  if (input.currentPage === 'orion-academy' && input.academySection) {
+    const ACADEMY_SECTION_LABELS: Record<AcademySectionId, string> = {
+      overview: 'Centrum Akadémie',
+      fields: 'Odbory astronómie',
+      courses: 'Kurzy a lekcie',
+      'my-study': 'Moje štúdium',
+      exams: 'Skúšky a testy',
+      lab: 'Laboratórium Orion',
+      practical: 'Praktické úlohy',
+      library: 'Knižnica & Zbierka',
+      'ai-teacher': 'Orion AI učiteľ',
+      projects: 'Vedecké projekty',
+      certificates: 'Certifikáty',
+      achievements: 'Úspechy & odznaky',
+      settings: 'Nastavenia & Export',
+    };
+    trail.push({ label: baseLabel, page: 'orion-academy' });
+    trail.push({
+      label: ACADEMY_SECTION_LABELS[input.academySection] || input.academySection,
+      isCurrent: true,
+    });
+    return trail;
+  }
+
+  if (input.currentPage === 'lesson-detail') {
+    trail.push({ label: 'Akadémia Orion', page: 'orion-academy', options: { academySection: 'courses' } });
+    trail.push({ label: `Lekcia ${input.lessonId ?? 1}`, isCurrent: true });
+    return trail;
+  }
+
   if (input.currentPage === 'profil' && input.profileUsername) {
     trail.push({ label: baseLabel, page: 'profil' });
     trail.push({ label: `@${input.profileUsername}`, isCurrent: true });
@@ -659,12 +727,6 @@ export function getAdjacentFlowPages(currentPage: MainPageId): {
   prev?: NavPageEntry;
   next?: NavPageEntry;
 } {
-  if (currentPage === 'lesson-detail') {
-    return {
-      prev: PAGE_ENTRY_MAP['orion-academy'],
-      next: PAGE_ENTRY_MAP['komunita'],
-    };
-  }
   if (currentPage === 'komunita-profilov') {
     return {
       prev: PAGE_ENTRY_MAP['komunita'],

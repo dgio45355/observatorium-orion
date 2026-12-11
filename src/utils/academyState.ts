@@ -49,7 +49,6 @@ export function createInitialAcademyV2State(): AcademyV2State {
     ageGroup: 'adult',
     studyPace: 'standard',
     defaultDepth: 'extended',
-    reducedMotion: false,
     activeStudyPaths: ['free', 'sequential'],
     selectedFieldIds: ['slnecna-sustava', 'pozorovacia-astronomia'],
     learnerName: 'Pozorovateľ oblohy',
@@ -202,11 +201,11 @@ export function issueInternalCertificate(
     scorePct: number;
   }
 ): { state: AcademyV2State; certificate: AcademyCertificateRecord | null; reason?: string } {
-  if (params.scorePct < 75) {
+  if (params.scorePct < 70) {
     return {
       state,
       certificate: null,
-      reason: 'Na vydanie interného certifikátu je potrebné dosiahnuť aspoň 75 % v záverečnej skúške.',
+      reason: 'Na vydanie interného certifikátu je potrebné dosiahnuť aspoň 70 % v záverečnej skúške.',
     };
   }
 
@@ -263,7 +262,6 @@ export function setAcademyPreferences(
     ageGroup: AcademyAgeGroup;
     studyPace: AcademyStudyPace;
     defaultDepth: AcademyDepthLevel;
-    reducedMotion: boolean;
     activeStudyPaths: AcademyStudyPathId[];
     selectedFieldIds: string[];
     learnerName: string;

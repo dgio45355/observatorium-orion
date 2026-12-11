@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   BRESSER_130_CONFIG,
-  buildBresserEyepieceMatrix,
   calculateAstrophotographyRule500,
   calculateCosmicDistances,
   calculateLightGraspingPower,
@@ -46,7 +45,6 @@ export function OrionAstronomyLabCalculator() {
     [lensFocalMm, cropFactor]
   );
   const guides = useMemo(() => getNightSkyOrientationGuides(), []);
-  const eyepieceMatrix = useMemo(() => buildBresserEyepieceMatrix(), []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -81,22 +79,6 @@ export function OrionAstronomyLabCalculator() {
                 {ep} mm okulár
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setApertureMm(130);
-                setFocalLengthMm(650);
-                setEyepieceMm(10);
-                setBarlow(2.0);
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer ${
-                barlow === 2.0 && eyepieceMm === 10
-                  ? 'bg-electric text-on-primary border-electric font-semibold'
-                  : 'bg-surface-container border-outline-variant/25 text-electric hover:border-electric/50'
-              }`}
-            >
-              10 mm + 2× Barlow
-            </button>
             <button
               type="button"
               onClick={() => {
@@ -224,37 +206,6 @@ export function OrionAstronomyLabCalculator() {
             </div>
             <p className="text-[11px] text-on-surface-variant leading-snug">{limMagRes.skyDescriptionSk}</p>
           </div>
-        </div>
-
-        {/* Comparison Table: 20/10/4 mm x 1x/2x/3x Barlow */}
-        <div className="pt-3 border-t border-outline-variant/20 overflow-x-auto">
-          <div className="text-xs font-mono text-on-surface-variant mb-2">
-            Porovnanie okulárov Bresser Spica 130/650 EQ3 (1× · 2× Barlow · 3× Barlow)
-          </div>
-          <table className="w-full text-left text-xs font-mono border-collapse">
-            <thead>
-              <tr className="border-b border-outline-variant/25 text-on-surface-variant">
-                <th className="py-1.5 pr-3">Zostava</th>
-                <th className="py-1.5 pr-3">Zväčšenie</th>
-                <th className="py-1.5 pr-3">Pupila</th>
-                <th className="py-1.5 pr-3">Zorné pole</th>
-                <th className="py-1.5">Využitie</th>
-              </tr>
-            </thead>
-            <tbody>
-              {eyepieceMatrix.map((row) => (
-                <tr key={row.labelSk} className="border-b border-outline-variant/15">
-                  <td className="py-1.5 pr-3 text-on-surface">{row.labelSk}</td>
-                  <td className={`py-1.5 pr-3 tabular-nums font-semibold ${row.isOverUsefulLimit ? 'text-rose-300' : 'text-primary'}`}>
-                    {row.magnification}×
-                  </td>
-                  <td className="py-1.5 pr-3 tabular-nums text-on-surface-variant">{row.exitPupilMm} mm</td>
-                  <td className="py-1.5 pr-3 tabular-nums text-electric">{row.tfovDeg}°</td>
-                  <td className="py-1.5 text-on-surface-variant font-sans">{row.idealTargetSk}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </div>
 

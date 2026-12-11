@@ -1,4 +1,4 @@
-import { UserProfile } from '../types/academy';
+import { UserProfile } from '../types/user';
 import { getSupabaseClient, isSupabaseConfigured } from './supabaseClient';
 
 export interface AuthActionResult<T = unknown> {

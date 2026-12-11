@@ -1,5 +1,5 @@
 import { BilingualText } from './encyclopedia';
-import { MainPageId, ObservingSubSection, SkySubSection } from './navigation';
+import { CommunitySubSection, MainPageId, ObservingSubSection, SkySubSection } from './navigation';
 
 export type AcademyGradeLetter = 'A' | 'B' | 'C' | 'D';
 
@@ -26,9 +26,6 @@ export type AcademyStudyPathId =
 
 export type AcademySectionId =
   | 'overview'
-  | 'planetarium-3d'
-  | 'knowledge-map'
-  | 'universe-map'
   | 'fields'
   | 'courses'
   | 'my-study'
@@ -171,6 +168,7 @@ export interface AcademyPracticalTarget {
   label: BilingualText;
   skySection?: SkySubSection;
   observingSection?: ObservingSubSection;
+  communitySection?: CommunitySubSection;
   encyclopediaCategory?: string;
   encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
   academySection?: AcademySectionId;
@@ -297,7 +295,6 @@ export interface AcademyV2State {
   ageGroup: AcademyAgeGroup;
   studyPace: AcademyStudyPace;
   defaultDepth: AcademyDepthLevel;
-  reducedMotion?: boolean;
   activeStudyPaths: AcademyStudyPathId[];
   selectedFieldIds: string[];
   learnerName: string;
@@ -319,14 +316,6 @@ export interface AcademyV2State {
     passed: boolean;
     grade: AcademyGradeLetter;
     timestampIso: string;
-    startedAtIso?: string;
-    totalDurationMs?: number;
-    correctCount?: number;
-    incorrectCount?: number;
-    totalQuestions?: number;
-    validAttempt?: boolean;
-    invalidationReasons?: string[];
-    questionTimings?: { questionId: string; answeredAtMs: number; durationMs: number }[];
   }[];
 }
 

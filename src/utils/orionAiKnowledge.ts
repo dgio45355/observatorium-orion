@@ -1,8 +1,8 @@
+import { ACADEMY_STUDY_FIELDS } from '../data/academy/fields';
+import { ACADEMY_LESSONS } from '../data/academyData';
 import { CONSTELLATIONS_88 } from '../data/constellations88';
 import { ENCYCLOPEDIA_ARTICLES, ENCYCLOPEDIA_CATEGORIES } from '../data/encyclopediaDatabase';
 import { CALENDAR_EVENTS, OBSERVATION_SPOTS, PROGRAMS_LIST, WeatherState } from '../data/observatoryData';
-import { ACADEMY_STUDY_FIELDS } from '../data/academy/fields';
-import { ACADEMY_LESSONS } from '../data/academyData';
 import { EncyclopediaArticle, EncyclopediaCategoryId } from '../types/encyclopedia';
 import { MainPageId, NavigateOptions } from '../types/navigation';
 import { ARNUTOVCE_COORDS, computeAstronomicalSnapshot } from './astronomy';
@@ -319,21 +319,53 @@ export function searchAcademyContext(query: string): {
   matchedLessons: { id: number; titleSk: string; summarySk: string }[];
 } {
   const norm = normalizeTextForSearch(query);
-  const tokens = norm.split(' ').filter((t) => t.length >= 3 && !STOP_WORDS.has(t));
+  const tokens = norm.split(' ').filter((t) => t.length >= 2 && !STOP_WORDS.has(t));
+  if (tokens.length === 0) {
+    return { matchedFields: [], matchedLessons: [] };
+  }
 
-  const matchedFields = ACADEMY_STUDY_FIELDS.filter((f) =>
-    tokens.some((t) => normalizeTextForSearch(f.title.sk + ' ' + f.description.sk).includes(t))
-  )
-    .slice(0, 3)
+  const matchedFields = ACADEMY_STUDY_FIELDS.filter((field) => {
+    const hay = normalizeTextForSearch(
+      `${field.title.sk} ${field.subtitle.sk} ${field.description.sk}`
+    );
+    return tokens.some((tok) => hay.includes(tok));
+  })
+    .slice(0, 4)
     .map((f) => ({ id: f.id, titleSk: f.title.sk }));
 
-  const matchedLessons = ACADEMY_LESSONS.filter((l) =>
-    tokens.some((t) => normalizeTextForSearch(l.title.sk + ' ' + l.summary.sk).includes(t))
-  )
-    .slice(0, 3)
-    .map((l) => ({ id: l.id, titleSk: l.title.sk, summarySk: l.summary.sk }));
+  const scoredLessons: { id: number; titleSk: string; summarySk: string; score: number }[] = [];
+  for (const lesson of ACADEMY_LESSONS) {
+    const titleNorm = normalizeTextForSearch(lesson.title.sk);
+    const summaryNorm = normalizeTextForSearch(lesson.summary.sk);
+    const introNorm = normalizeTextForSearch(lesson.intro.sk);
+    const termsNorm = normalizeTextForSearch(lesson.terms.map((t) => t.term.sk).join(' '));
+    let score = 0;
+    for (const tok of tokens) {
+      if (titleNorm.includes(tok)) score += 20;
+      if (termsNorm.includes(tok)) score += 14;
+      if (summaryNorm.includes(tok)) score += 8;
+      if (introNorm.includes(tok)) score += 4;
+    }
+    if (score > 0) {
+      scoredLessons.push({
+        id: lesson.id,
+        titleSk: lesson.title.sk,
+        summarySk: lesson.summary.sk,
+        score,
+      });
+    }
+  }
 
-  return { matchedFields, matchedLessons };
+  scoredLessons.sort((a, b) => b.score - a.score || a.id - b.id);
+
+  return {
+    matchedFields,
+    matchedLessons: scoredLessons.slice(0, 5).map(({ id, titleSk, summarySk }) => ({
+      id,
+      titleSk,
+      summarySk,
+    })),
+  };
 }
 
 export interface LiveObservatorySnapshotText {
@@ -427,10 +459,10 @@ export function deriveNavigationSuggestions(
     });
   }
 
-  if (mode === 'teacher' || /lekci|ucit|kurz|skusk|akademia/.test(norm)) {
+  if (/clanok|magazin|novink|udalost/.test(norm)) {
     links.push({
-      label: 'Akadémia Orion',
-      page: 'orion-academy',
+      label: 'Astronomický magazín',
+      page: 'magazin',
     });
   }
 
@@ -445,6 +477,14 @@ export function deriveNavigationSuggestions(
     links.push({
       label: 'Pozorovacie programy',
       page: 'program',
+    });
+  }
+
+  if (mode === 'teacher' || /akademia|kurz|lekci|skusk|test|laborator|kepler/.test(norm)) {
+    links.push({
+      label: 'Orion Academy · Kurzy & Laboratórium',
+      page: 'orion-academy',
+      options: { academySection: /laborator|kepler|simulac/.test(norm) ? 'lab' : 'courses' },
     });
   }
 

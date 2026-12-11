@@ -372,25 +372,25 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.99 }}
             transition={{ duration: 0.16, ease: OPTIC_EASE }}
-            onClick={() => onNavigate('orion-academy')}
+            onClick={() => onNavigate('magazin')}
             className="text-left bg-surface-container border border-outline-variant/45 hover:border-celestial-gold/60 rounded-xl p-6 flex flex-col justify-between gap-5 cursor-pointer transition-colors group shadow-md"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="w-11 h-11 rounded-xl bg-primary/15 border border-celestial-gold/35 text-primary flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl" aria-hidden="true">school</span>
+                <span className="material-symbols-outlined text-2xl" aria-hidden="true">newspaper</span>
               </div>
-              <span className="text-[11px] font-mono text-primary uppercase">16 odborov</span>
+              <span className="text-[11px] font-mono text-primary uppercase">Články &amp; Udalosti</span>
             </div>
             <div className="flex flex-col gap-1.5">
               <h3 className="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
-                Akadémia Orion
+                Astronomický magazín
               </h3>
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                100 lekcií v 3 úrovniach hĺbky, interaktívne testy, virtuálne laboratórium a certifikáty.
+                Odborné články, najnovšie objavy z kozmu, kalendár úkazov a astrofotografie.
               </p>
             </div>
             <span className="inline-flex items-center gap-1 text-xs font-title-md text-primary">
-              <span>Vstúpiť do akadémie</span>
+              <span>Čítať magazín</span>
               <span className="material-symbols-outlined text-[16px] group-hover:translate-x-0.5 transition-transform" aria-hidden="true">arrow_forward</span>
             </span>
           </motion.button>
@@ -451,6 +451,43 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
             </span>
           </motion.button>
         </div>
+
+        <motion.button
+          type="button"
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.99 }}
+          transition={{ duration: 0.16, ease: OPTIC_EASE }}
+          onClick={() => onNavigate('orion-academy')}
+          className="mt-gutter w-full text-left bg-gradient-to-r from-[#091229] via-[#0D1631] to-[#131F40] border border-amber-500/40 hover:border-amber-400 rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 cursor-pointer transition-colors group shadow-lg"
+        >
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-400 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-3xl" aria-hidden="true">school</span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400">
+                  DIGITÁLNE PLANETÁRIUM &amp; AKADÉMIA
+                </span>
+                <span className="text-[11px] font-mono text-electric">
+                  10 kurzov · 100 lekcií · Laboratórium
+                </span>
+              </div>
+              <h3 className="font-headline-sm text-lg sm:text-xl text-white group-hover:text-amber-300 transition-colors">
+                Orion Academy – Vesmír bez hraníc
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                Interaktívna astronomická akadémia so simuláciami dráh, optiky teleskopu a exoplanét, 10 typmi testových úloh a Orion AI učiteľom.
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-2 bg-amber-500 text-[#060913] font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full shrink-0 self-start md:self-center shadow-md group-hover:bg-amber-400 transition-colors whitespace-nowrap">
+            <span>Vstúpiť do Akadémie</span>
+            <span className="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform" aria-hidden="true">
+              arrow_forward
+            </span>
+          </span>
+        </motion.button>
       </Reveal>
 
       {/* 3. Bento Grid: Objekty, ktoré stoja za spoznanie */}

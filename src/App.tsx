@@ -19,6 +19,7 @@ import {
   fetchOpenMeteoWeather,
   WEATHER_AUTO_REFRESH_MS,
 } from './utils/weather';
+import { AcademySectionId } from './types/academy';
 import {
   CommunitySubSection,
   MainPageId,
@@ -70,12 +71,6 @@ const KontaktPage = lazy(() =>
 const PravidlaPage = lazy(() =>
   import('./pages/PravidlaPage').then((m) => ({ default: m.PravidlaPage }))
 );
-const OrionAcademyPage = lazy(() =>
-  import('./pages/OrionAcademyPage').then((m) => ({ default: m.OrionAcademyPage }))
-);
-const LessonDetailPage = lazy(() =>
-  import('./pages/LessonDetailPage').then((m) => ({ default: m.LessonDetailPage }))
-);
 const ProfilePage = lazy(() =>
   import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
 );
@@ -84,6 +79,12 @@ const CommunityProfilesPage = lazy(() =>
 );
 const MagazinPage = lazy(() =>
   import('./pages/MagazinPage').then((m) => ({ default: m.MagazinPage }))
+);
+const OrionAcademyPage = lazy(() =>
+  import('./pages/OrionAcademyPage').then((m) => ({ default: m.OrionAcademyPage }))
+);
+const LessonDetailPage = lazy(() =>
+  import('./pages/LessonDetailPage').then((m) => ({ default: m.LessonDetailPage }))
 );
 
 function PageLoader() {
@@ -116,10 +117,10 @@ const VALID_PAGES: MainPageId[] = [
   'galeria',
   'encyklopedia',
   'magazin',
-  'pravidla',
-  'kontakt',
   'orion-academy',
   'lesson-detail',
+  'pravidla',
+  'kontakt',
   'profil',
   'komunita-profilov',
 ];
@@ -135,11 +136,11 @@ const PAGE_TITLES: Record<MainPageId, string> = {
   galeria: 'Galéria',
   encyklopedia: 'Vesmírna encyklopédia',
   magazin: 'Astronomický magazín',
+  'orion-academy': 'Orion Academy',
+  'lesson-detail': 'Lekcia Akadémie Orion',
   pravidla: 'Pravidlá pre návštevníkov',
   rezervacie: 'Kontakt',
   kontakt: 'Kontakt',
-  'orion-academy': 'Akadémia Orion',
-  'lesson-detail': 'Lekcia akadémie',
   profil: 'Používateľský profil',
   'komunita-profilov': 'Astronomická komunita',
 };
@@ -157,6 +158,10 @@ export function App() {
   const [communitySection, setCommunitySection] = useState<CommunitySubSection>(
     initialRoute.communitySection || 'prehlad'
   );
+  const [academySection, setAcademySection] = useState<AcademySectionId | undefined>(
+    initialRoute.academySection
+  );
+  const [lessonId, setLessonId] = useState<number | undefined>(initialRoute.lessonId);
   const [encyclopediaArticleId, setEncyclopediaArticleId] = useState<string | undefined>(
     initialRoute.encyclopediaArticleId
   );
@@ -172,7 +177,6 @@ export function App() {
   const [selectedProgram, setSelectedProgram] = useState<ProgramId | undefined>(
     initialRoute.program
   );
-  const [lessonId, setLessonId] = useState<number | undefined>(initialRoute.lessonId);
   const [profileUsername, setProfileUsername] = useState<string | undefined>(initialRoute.username);
   const [magazineView, setMagazineView] = useState<MagazineViewMode | undefined>(
     initialRoute.magazineView
@@ -201,11 +205,12 @@ export function App() {
       skyTargetArticleId: initialRoute.skyTargetArticleId,
       observingSection: initialRoute.observingSection,
       communitySection: initialRoute.communitySection,
+      academySection: initialRoute.academySection,
+      lessonId: initialRoute.lessonId,
       encyclopediaArticleId: initialRoute.encyclopediaArticleId,
       encyclopediaHubMode: initialRoute.encyclopediaHubMode,
       encyclopediaCategory: initialRoute.encyclopediaCategory,
       program: initialRoute.program,
-      lessonId: initialRoute.lessonId,
       username: initialRoute.username,
       magazineView: initialRoute.magazineView,
       magazineSlug: initialRoute.magazineSlug,
@@ -370,11 +375,12 @@ export function App() {
       setSkyTargetArticleId(route.skyTargetArticleId);
       setObservingSection(route.observingSection || 'prehlad');
       setCommunitySection(route.communitySection || 'prehlad');
+      setAcademySection(route.academySection);
+      setLessonId(route.lessonId);
       setEncyclopediaArticleId(route.encyclopediaArticleId);
       setEncyclopediaHubMode(route.encyclopediaHubMode);
       setEncyclopediaCategory(route.encyclopediaCategory);
       setSelectedProgram(route.program);
-      setLessonId(route.lessonId);
       setProfileUsername(route.username);
       setMagazineView(route.magazineView);
       setMagazineSlug(route.magazineSlug);
@@ -435,6 +441,18 @@ export function App() {
         setCommunitySection('prehlad');
       }
 
+      if (page === 'orion-academy') {
+        setAcademySection(options?.academySection);
+      } else {
+        setAcademySection(undefined);
+      }
+
+      if (page === 'lesson-detail') {
+        setLessonId(options?.lessonId ?? 1);
+      } else {
+        setLessonId(undefined);
+      }
+
       if (page === 'encyklopedia') {
         setEncyclopediaArticleId(options?.encyclopediaArticleId);
         setEncyclopediaHubMode(options?.encyclopediaHubMode);
@@ -445,11 +463,6 @@ export function App() {
         setEncyclopediaCategory(undefined);
       }
 
-      if (page === 'lesson-detail') {
-        setLessonId(options?.lessonId || 1);
-      } else {
-        setLessonId(undefined);
-      }
 
       if (page === 'profil') {
         setProfileUsername(options?.username);
@@ -495,6 +508,14 @@ export function App() {
     }
   }, []);
 
+  const handleSelectAcademySection = useCallback((section?: AcademySectionId) => {
+    setAcademySection(section);
+    const nextHash = buildAppHash('orion-academy', section ? { academySection: section } : undefined);
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }, []);
+
   const handleSyncEncyclopediaRoute = useCallback(
     (opts: {
       encyclopediaArticleId?: string;
@@ -519,10 +540,11 @@ export function App() {
         skySection,
         observingSection,
         communitySection,
+        academySection,
+        lessonId,
         encyclopediaHubMode,
         encyclopediaCategory,
         encyclopediaArticleId,
-        lessonId,
         profileUsername,
         magazineView,
         magazineCategoryTitle: activeMagCategory?.title,
@@ -535,10 +557,11 @@ export function App() {
       skySection,
       observingSection,
       communitySection,
+      academySection,
+      lessonId,
       encyclopediaHubMode,
       encyclopediaCategory,
       encyclopediaArticleId,
-      lessonId,
       profileUsername,
       magazineView,
       activeMagCategory?.title,
@@ -608,7 +631,7 @@ export function App() {
           </div>
 
           <AnimatePresence>
-            {currentPage !== 'domov' && (
+            {currentPage !== 'domov' && !(currentPage === 'orion-academy' && !academySection) && (
               <BreadcrumbContextBar
                 breadcrumbs={breadcrumbs}
                 canGoBackInHistory={navHistory.length > 0}
@@ -689,19 +712,23 @@ export function App() {
                     }}
                   />
                 )}
-                {currentPage === 'pravidla' && <PravidlaPage onNavigate={handleNavigate} />}
-                {currentPage === 'kontakt' && (
-                  <KontaktPage initialProgram={selectedProgram} onNavigate={handleNavigate} />
-                )}
                 {currentPage === 'orion-academy' && (
                   <OrionAcademyPage
                     onNavigate={handleNavigate}
-                    onOpenLesson={(id) => handleNavigate('lesson-detail', { lessonId: id })}
+                    initialSection={academySection}
+                    onSelectSection={handleSelectAcademySection}
                     weather={weather}
                   />
                 )}
                 {currentPage === 'lesson-detail' && (
-                  <LessonDetailPage lessonId={lessonId} onNavigate={handleNavigate} />
+                  <LessonDetailPage
+                    lessonId={lessonId}
+                    onNavigate={handleNavigate}
+                  />
+                )}
+                {currentPage === 'pravidla' && <PravidlaPage onNavigate={handleNavigate} />}
+                {currentPage === 'kontakt' && (
+                  <KontaktPage initialProgram={selectedProgram} onNavigate={handleNavigate} />
                 )}
                 {currentPage === 'profil' && (
                   <ProfilePage username={profileUsername} onNavigate={handleNavigate} />

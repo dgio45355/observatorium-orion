@@ -17,8 +17,8 @@ interface HeaderProps {
 const PRIMARY_NAV_ITEMS: { id: MainPageId; label: string }[] = [
   { id: 'domov', label: 'Domov' },
   { id: 'aktualne-na-oblohe', label: 'Obloha dnes' },
-  { id: 'magazin', label: 'Magazín' },
   { id: 'orion-academy', label: 'Akadémia' },
+  { id: 'magazin', label: 'Magazín' },
   { id: 'encyklopedia', label: 'Encyklopédia' },
   { id: 'pozorovanie-astrofotografia', label: 'Pozorovanie' },
 ];

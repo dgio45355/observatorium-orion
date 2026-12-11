@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Lang } from '../types/encyclopedia';
 import { NavigateFn } from '../types/navigation';
 import { useAuth } from '../context/AuthContext';
-import { getLocalAcademyProgress } from '../utils/academySyncService';
 import { loadJournalEntries, saveJournalEntries } from '../utils/journalCatalog';
 import { isStorageAllowed, openCookiePreferences } from '../utils/cookieConsent';
 import { useCookieConsentStatus } from '../components/CookieConsentBanner';
@@ -28,16 +27,8 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
-  // Academy & Journal Stats
-  const academyProgress = getLocalAcademyProgress();
-  const completedCount = academyProgress.completedLessonIds.length;
+  // Journal Stats
   const journalEntries = loadJournalEntries();
-
-  // Calculate average quiz score
-  const quizScoresList = Object.values(academyProgress.quizScores);
-  const avgQuizScore = quizScoresList.length > 0
-    ? Math.round(quizScoresList.reduce((a, b) => a + b, 0) / quizScoresList.length)
-    : 0;
 
   useEffect(() => {
     if (currentUser) {
@@ -79,7 +70,6 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
       version: 1,
       exportedAt: new Date().toISOString(),
       profile: currentUser,
-      academyProgress: getLocalAcademyProgress(),
       journalEntries: loadJournalEntries(),
     };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -103,10 +93,6 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
         if (data && typeof data === 'object') {
           if (data.profile) {
             void updateCurrentProfile(data.profile);
-          }
-          if (isStorageAllowed() && data.academyProgress && Array.isArray(data.academyProgress.completedLessonIds)) {
-            localStorage.setItem('orion_academy_completed', JSON.stringify(data.academyProgress.completedLessonIds));
-            localStorage.setItem('orion_academy_quiz_scores', JSON.stringify(data.academyProgress.quizScores || {}));
           }
           if (data.journalEntries && Array.isArray(data.journalEntries)) {
             saveJournalEntries(data.journalEntries);
@@ -163,11 +149,11 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
               </span>
             </div>
             <h1 className="font-headline-lg text-3xl sm:text-4xl text-on-surface">
-              {lang === 'sk' ? 'Môj osobný vzdelávací a pozorovateľský panel' : 'My Personal Observatory & Learning Dashboard'}
+              {lang === 'sk' ? 'Môj osobný pozorovateľský panel' : 'My Personal Observatory Dashboard'}
             </h1>
             <p className="font-body-md text-on-surface-variant max-w-3xl leading-relaxed">
               {storageAllowed
-                ? 'Všetky vaše údaje, pokrok v 100 lekciách Orion Academy a záznamy astronomických denníkov sú uložené výhradne vo vašom zariadení (localStorage). Nevyžaduje sa žiadne prihlasovanie ani účet.'
+                ? 'Všetky vaše používateľské nastavenia a záznamy astronomických denníkov sú uložené výhradne vo vašom zariadení (localStorage). Nevyžaduje sa žiadne zložité prihlasovanie.'
                 : 'Keďže ste neudelili súhlas s cookies a lokálnym ukladaním, aplikácia do vášho prehliadača neukladá vôbec nič. Všetky úpravy existujú len v dočasnej pamäti do obnovenia alebo zatvorenia stránky.'}
             </p>
           </div>
@@ -189,7 +175,7 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
                 <p className="text-on-surface-variant leading-relaxed">
                   {storageAllowed
                     ? 'Vaše údaje sú uložené iba v aktuálnom webovom prehliadači. Pri manuálnom vymazaní dát prehliadača sa môžu lokálne údaje stratiť. Odporúčame si pravidelne stiahnuť zálohu.'
-                    : 'Do cookies, localStorage ani sessionStorage sa nič nezapisuje. Ak chcete, aby sa váš pokrok a denníky uložili medzi návštevami, môžete súhlas kedykoľvek povoliť.'}
+                    : 'Do cookies, localStorage ani sessionStorage sa nič nezapisuje. Ak chcete, aby sa vaše denníky a nastavenia uložili medzi návštevami, môžete súhlas kedykoľvek povoliť.'}
                 </p>
               </div>
             </div>
@@ -212,27 +198,27 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-          {/* 1. Moja Orion Academy */}
+          {/* 1. Plánovač pozorovania */}
           <div
-            onClick={() => onNavigate('orion-academy')}
+            onClick={() => onNavigate('pozorovanie-astrofotografia', { observingSection: 'planovac' })}
             className="group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
           >
             <div className="flex items-start justify-between">
               <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                <span className="material-symbols-outlined text-2xl">school</span>
+                <span className="material-symbols-outlined text-2xl">event_upcoming</span>
               </div>
-              <span className="text-xs font-mono text-primary font-bold">{completedCount}/100</span>
+              <span className="text-xs font-mono text-primary font-bold">Plánovač</span>
             </div>
             <div>
               <h3 className="font-title-md text-on-surface group-hover:text-primary transition-colors">
-                Moja Orion Academy
+                Plánovač pozorovania
               </h3>
               <p className="text-xs text-on-surface-variant mt-1">
-                10 kurzov, 100 lekcií, interaktívne testy a praktické pozorovacie úlohy.
+                Interaktívny výber termínu, lokality a cieľových vesmírnych objektov noci.
               </p>
             </div>
             <div className="flex items-center text-xs text-primary font-medium gap-1">
-              <span>Otvoriť akadémiu</span>
+              <span>Otvoriť plánovač</span>
               <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
             </div>
           </div>
@@ -262,27 +248,27 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
             </div>
           </div>
 
-          {/* 3. Môj pokrok */}
+          {/* 3. Komunita pozorovateľov */}
           <div
-            onClick={() => onNavigate('orion-academy')}
+            onClick={() => onNavigate('komunita-profilov')}
             className="group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
           >
             <div className="flex items-start justify-between">
               <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-                <span className="material-symbols-outlined text-2xl">insights</span>
+                <span className="material-symbols-outlined text-2xl">groups</span>
               </div>
-              <span className="text-xs font-mono text-amber-400 font-bold">{Math.round((completedCount / 100) * 100)} %</span>
+              <span className="text-xs font-mono text-amber-400 font-bold">Komunita</span>
             </div>
             <div>
               <h3 className="font-title-md text-on-surface group-hover:text-amber-300 transition-colors">
-                Môj pokrok v štúdiu
+                Astronomická komunita
               </h3>
               <p className="text-xs text-on-surface-variant mt-1">
-                Priemerná úspešnosť testov: {avgQuizScore} %. Získané odznaky a úrovne.
+                Sieť pozorovateľov, profily amatérskych astronómov a spoločné zážitky.
               </p>
             </div>
             <div className="flex items-center text-xs text-amber-400 font-medium gap-1">
-              <span>Zobraziť detaily</span>
+              <span>Zobraziť komunitu</span>
               <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
             </div>
           </div>

@@ -1,898 +1,468 @@
-import { ACADEMY_LESSONS, ACADEMY_COURSES } from '../academyData';
 import {
   AcademyAgeGroup,
   AcademyDepthLevel,
-  AcademyDiagramType,
   AcademyExam,
   AcademyLesson,
+  AcademyPracticalTarget,
   AcademyStudyPathId,
   InteractiveQuestion,
+  InteractiveQuestionType,
   LessonDepthLayer,
   LocalizedText,
 } from '../../types/academy';
-import { ACADEMY_STUDY_FIELDS } from './fields';
+import { ACADEMY_COURSES } from '../academyCoursesMeta';
 
-export interface StudyPathDefinition {
-  id: AcademyStudyPathId;
-  title: LocalizedText;
-  description: LocalizedText;
-  badgeText: LocalizedText;
-  recommendedFor: LocalizedText;
-  suggestedFieldIds: string[];
-}
-
-export const ACADEMY_STUDY_PATHS: StudyPathDefinition[] = [
-  {
-    id: 'free',
-    title: {
-      sk: 'Voľné štúdium',
-      cs: 'Volné studium',
-      en: 'Free Exploration',
-      de: 'Freies Studium',
-      pl: 'Swobodna nauka',
-    },
-    description: {
-      sk: 'Študujte ľubovoľné témy, odbory a experimenty bez pevného poradia podľa vašej aktuálnej zvedavosti.',
-      en: 'Explore any topics, fields, and lab simulations freely without a fixed order.',
-    },
-    badgeText: { sk: 'Flexibilné tempo', en: 'Flexible pace' },
-    recommendedFor: { sk: 'Zvedaví pozorovatelia a všetky vekové skupiny', en: 'Curious observers of all ages' },
-    suggestedFieldIds: ['slnecna-sustava', 'pozorovacia-astronomia', 'exoplanety'],
-  },
-  {
-    id: 'sequential',
-    title: {
-      sk: 'Postupné kurzy',
-      cs: 'Postupné kurzy',
-      en: 'Sequential Courses',
-      de: 'Aufbaukurse',
-      pl: 'Kursy sekwencyjne',
-    },
-    description: {
-      sk: 'Systematická cesta od základov astronómie a nočnej oblohy cez hviezdy až po kozmológiu a extrémny vesmír (Kurzy 1–10).',
-      en: 'Step-by-step progression from basics and night sky through stars to cosmology (Courses 1–10).',
-    },
-    badgeText: { sk: '100 lekcií v nadväznosti', en: '100 sequential lessons' },
-    recommendedFor: { sk: 'Začiatočníci až pokročilí študenti', en: 'Beginners to advanced learners' },
-    suggestedFieldIds: ['slnecna-sustava', 'hviezdna-astronomia', 'galakticka-astronomia', 'kozmologia'],
-  },
-  {
-    id: 'thematic',
-    title: {
-      sk: 'Tematické študijné cesty',
-      cs: 'Tematické studijní cesty',
-      en: 'Thematic Tracks',
-      de: 'Thematische Pfade',
-      pl: 'Ścieżki tematyczne',
-    },
-    description: {
-      sk: 'Zamerajte sa na konkrétny okruh – napríklad Hľadanie exoplanét a života, Pozorovanie a astrofotografia, alebo Extrémna fyzika.',
-      en: 'Focus on curated tracks such as Exoplanets & Life, Observing & Astrophotography, or Extreme Physics.',
-    },
-    badgeText: { sk: 'Tematické bloky', en: 'Focused themes' },
-    recommendedFor: { sk: 'Študenti so špecifickým záujmom', en: 'Interest-driven learners' },
-    suggestedFieldIds: ['astrobiologia', 'exoplanety', 'cierne-diery', 'astronomicka-fotografia'],
-  },
-  {
-    id: 'individual',
-    title: {
-      sk: 'Individuálny študijný plán',
-      cs: 'Individuální studijní plán',
-      en: 'Individual Study Plan',
-      de: 'Individueller Studienplan',
-      pl: 'Indywidualny plan nauki',
-    },
-    description: {
-      sk: 'Vlastný výber odborov, osobných cieľov, vekového prispôsobenia a požadovanej hĺbky výkladu.',
-      en: 'Custom selection of fields, personal targets, age adaptation, and lesson depth.',
-    },
-    badgeText: { sk: 'Plne prispôsobiteľné', en: 'Fully customizable' },
-    recommendedFor: { sk: 'Dlhodobý osobný rozvoj a projekty', en: 'Long-term personal goals' },
-    suggestedFieldIds: ['matematika-vypoctova', 'vedecky-vyskum', 'analyza-dat'],
-  },
-  {
-    id: 'specialized',
-    title: {
-      sk: 'Odborné študijné programy',
-      cs: 'Odborné studijní programy',
-      en: 'Specialized Programs',
-      de: 'Fachprogramme',
-      pl: 'Programy specjalistyczne',
-    },
-    description: {
-      sk: 'Hĺbkový program na odbornej úrovni s fyzikálnymi zákonmi, matematickým aparátom, prácou s dátami a vedeckým projektom.',
-      en: 'Deep university-style program with physical laws, derivations, data analysis, and research.',
-    },
-    badgeText: { sk: 'Odborná úroveň', en: 'Expert track' },
-    recommendedFor: { sk: 'Olympionici, vysokoškoláci a výskumníci', en: 'Olympiad & university level' },
-    suggestedFieldIds: ['astrofyzika', 'kozmologia', 'cierne-diery', 'analyza-dat'],
-  },
-  {
-    id: 'preparatory',
-    title: {
-      sk: 'Prípravné programy',
-      cs: 'Přípravné programy',
-      en: 'Preparatory Programs',
-      de: 'Vorbereitungsprogramme',
-      pl: 'Programy przygotowawcze',
-    },
-    description: {
-      sk: 'Premostenie matematiky, jednotiek, sférických súradníc a základov fyziky pred vstupom do astrofyziky a kozmológie.',
-      en: 'Bridge program covering astronomy math, units, spherical coordinates, and physics before astrophysics.',
-    },
-    badgeText: { sk: 'Príprava na náročnejšie štúdium', en: 'Bridge to advanced study' },
-    recommendedFor: { sk: 'Mládež a budúci študenti odbornej úrovne', en: 'Youth & bridge learners' },
-    suggestedFieldIds: ['matematika-vypoctova', 'pozorovacia-astronomia', 'astronomicka-technika'],
-  },
-];
-
-export interface PracticalTaskItem {
-  id: string;
-  title: LocalizedText;
-  fieldId: string;
-  difficulty: 'Základná' | 'Rozšírená' | 'Odborná';
-  summary: LocalizedText;
-  steps: string[];
-  linkedPageLabel: LocalizedText;
-  target: {
-    page: 'aktualne-na-oblohe' | 'pozorovanie-astrofotografia' | 'encyklopedia' | 'technika' | 'orion-academy';
-    skySection?: 'prehlad' | 'planety-mesiac' | 'hviezdy-suhvezdia' | 'podmienky-pocasie';
-    observingSection?: 'prehlad' | 'dennik' | 'galeria-astro' | 'planovac' | 'katalog';
-    academySection?: 'lab' | 'projects';
-  };
-}
-
-export const ACADEMY_PRACTICAL_TASKS: PracticalTaskItem[] = [
-  {
-    id: 'prac-constellations',
-    title: { sk: 'Rozpoznávanie súhvezdí na oblohe nad Arnutovcami', en: 'Constellation Recognition over Arnutovce' },
-    fieldId: 'pozorovacia-astronomia',
-    difficulty: 'Základná',
-    summary: { sk: 'Identifikujte hlavné sezónne súhvezdia pomocou hviezdnej mapy v reálnom čase (alt-azimutálna projekcia).', en: 'Identify major seasonal constellations using the real-time sky map.' },
-    steps: [
-      'Otvorte sekciu Obloha dnes → Hviezdna mapa a nastavte dnešný čas po zotmení.',
-      'Nájdite Polárku v Malom voze pomocou ukazovateľov Veľkého voza (Dubhe a Merak).',
-      'Zapíšte do denníka aspoň 3 súhvezdia viditeľné nad južným obzorom.',
-    ],
-    linkedPageLabel: { sk: 'Otvoriť mapu oblohy', en: 'Open Sky Map' },
-    target: { page: 'aktualne-na-oblohe', skySection: 'hviezdy-suhvezdia' },
-  },
-  {
-    id: 'prac-planets',
-    title: { sk: 'Vyhľadávanie planét a výpočet ich elongácie', en: 'Planet Finding and Elongation' },
-    fieldId: 'slnecna-sustava',
-    difficulty: 'Základná',
-    summary: { sk: 'Zistite aktuálnu polohu viditeľných planét a porovnajte ich jasnosť s hviezdami 1. magnitúdy.', en: 'Check currently visible planets and compare their brightness to 1st-magnitude stars.' },
-    steps: [
-      'Skontrolujte sekciu Planéty a Mesiac na dnešný večer.',
-      'V Laboratóriu Orion porovnajte obežné dráhy Zeme, Marsu a Jupitera.',
-      'Určte, či je planéta pred opozíciou alebo po nej.',
-    ],
-    linkedPageLabel: { sk: 'Otvoriť planéty a Mesiac', en: 'Open Planets & Moon' },
-    target: { page: 'aktualne-na-oblohe', skySection: 'planety-mesiac' },
-  },
-  {
-    id: 'prac-moon-phase',
-    title: { sk: 'Určovanie fáz Mesiaca a pozorovanie terminátora', en: 'Determining Lunar Phases and Terminator Relief' },
-    fieldId: 'planetarna-veda',
-    difficulty: 'Základná',
-    summary: { sk: 'Vyhodnoťte aktuálnu fázu Mesiaca, uhol Slnko-Zem-Mesiac a vplyv na pozorovanie hlbokého vesmíru.', en: 'Evaluate current Moon phase, phase angle, and impact on deep-sky observing.' },
-    steps: [
-      'Overte aktuálny vek a osvetlenie Mesiaca v sekcii Obloha dnes.',
-      'Ak svieti Mesiac medzi 30 % a 70 %, zamerajte sa na krátery pozdĺž terminátora.',
-      'Ak má Mesiac nad 80 %, prejdite v plánovači na jasné dvojhviezdy a planéty.',
-    ],
-    linkedPageLabel: { sk: 'Zobraziť fázu Mesiaca', en: 'View Moon Phase' },
-    target: { page: 'aktualne-na-oblohe', skySection: 'planety-mesiac' },
-  },
-  {
-    id: 'prac-obs-plan',
-    title: { sk: 'Plánovanie nočného pozorovania podľa počasia a seeingu', en: 'Observation Night Planning with Weather & Seeing' },
-    fieldId: 'pozorovacia-astronomia',
-    difficulty: 'Rozšírená',
-    summary: { sk: 'Zostavte pozorovací plán na základe živých dát Open-Meteo (oblačnosť, rosný bod, vietor, fáza Mesiaca).', en: 'Build an observing session plan using live weather, dew point, wind, and Moon phase.' },
-    steps: [
-      'Skontrolujte aktuálnu oblačnosť a rozdiel medzi teplotou a rosným bodom.',
-      'Vyberte 4 objekty zo sekcie Katalóg objektov viditeľné v 130 mm teleskope.',
-      'Uložte poznámku z pozorovania do Pozorovacieho denníka.',
-    ],
-    linkedPageLabel: { sk: 'Otvoriť plánovač pozorovania', en: 'Open Observation Planner' },
-    target: { page: 'pozorovanie-astrofotografia', observingSection: 'planovac' },
-  },
-  {
-    id: 'prac-virtual-scope',
-    title: { sk: 'Práca s virtuálnym teleskopom (Bresser Spica 130/650)', en: 'Virtual Telescope Simulation (130/650)' },
-    fieldId: 'astronomicka-technika',
-    difficulty: 'Rozšírená',
-    summary: { sk: 'Vyskúšajte rôzne ohniská okulárov (20 mm, 10 mm, 4 mm) a 3× Barlow v Laboratóriu Orion.', en: 'Test different eyepieces and a 3x Barlow lens in the Virtual Lab.' },
-    steps: [
-      'Otvorte sekciu Virtuálne laboratórium → Optika teleskopu.',
-      'Overte, pri akom okulári dosahuje výstupná pupila optimálnych 1–2 mm pre planéty.',
-      'Skontrolujte, či 4 mm + 3× Barlow neprekračuje užitočné maximálne zväčšenie (≈ 2D).',
-    ],
-    linkedPageLabel: { sk: 'Otvoriť optický simulátor', en: 'Open Optics Lab' },
-    target: { page: 'orion-academy', academySection: 'lab' },
-  },
-  {
-    id: 'prac-astrophoto',
-    title: { sk: 'Spracovanie a analýza astronomických fotografií', en: 'Astrophotography Analysis and Calibration' },
-    fieldId: 'astronomicka-fotografia',
-    difficulty: 'Rozšírená',
-    summary: { sk: 'Analyzujte histogram, zisk signálu k šumu (SNR), bias/dark/flat snímky a svetelnosť optiky.', en: 'Analyze image histograms, SNR gain with stacking, and calibration frames.' },
-    steps: [
-      'Prejdite do sekcie Pozorovanie a astrofotografia.',
-      'Nahrajte testovaciu nočnú fotografiu alebo skontrolujte odporúčaný expozičný čas podľa pravidla NPF.',
-      'Vypočítajte zlepšenie SNR pri zložení 25 rovnakých expozícií oproti 1 snímke.',
-    ],
-    linkedPageLabel: { sk: 'Otvoriť astrofotografiu', en: 'Open Astrophotography' },
-    target: { page: 'pozorovanie-astrofotografia', observingSection: 'galeria-astro' },
-  },
-  {
-    id: 'prac-angular-dist',
-    title: { sk: 'Meranie uhlových vzdialeností na nebeskej sfére', en: 'Measuring Angular Separations on the Sky' },
-    fieldId: 'matematika-vypoctova',
-    difficulty: 'Rozšírená',
-    summary: { sk: 'Použite sférickú kosínusovú vetu na určenie uhlovej vzdialenosti dvoch jasných hviezd (napr. Betelgeuze a Rigel).', en: 'Use spherical trigonometry to compute angular separation between bright stars.' },
-    steps: [
-      'Vyhľadajte v Encyklopédii súradnice RA a Dec pre Betelgeuze a Rigel.',
-      'Zadajte hodnoty do Astronomickej kalkulačky v Laboratóriu Orion.',
-      'Porovnajte výsledok so šírkou zorného poľa vášho okulára.',
-    ],
-    linkedPageLabel: { sk: 'Otvoriť výpočtové laboratórium', en: 'Open Calculation Lab' },
-    target: { page: 'orion-academy', academySection: 'lab' },
-  },
-  {
-    id: 'prac-size-distance',
-    title: { sk: 'Výpočty vzdialeností a skutočných rozmerov telies', en: 'Calculating Cosmic Distances & Physical Sizes' },
-    fieldId: 'astrofyzika',
-    difficulty: 'Odborná',
-    summary: { sk: 'Z uhlového priemeru planéty alebo krátera a známej vzdialenosti vypočítajte fyzický priemer telesa.', en: 'Convert apparent angular diameter and distance into true physical size.' },
-    steps: [
-      'Zmerajte uhlový priemer Jupitera (≈ 45" pri opozícii) alebo krátera Tycho (≈ 45").',
-      'V Laboratóriu vypočítajte d = θ(rad) · D a skontrolujte výsledok v km.',
-    ],
-    linkedPageLabel: { sk: 'Otvoriť kalkulačku v Lab', en: 'Open Lab Calculators' },
-    target: { page: 'orion-academy', academySection: 'lab' },
-  },
-  {
-    id: 'prac-data-analysis',
-    title: { sk: 'Analýza tranzitnej svetelnej krivky exoplanéty', en: 'Exoplanet Transit Light Curve Analysis' },
-    fieldId: 'analyza-dat',
-    difficulty: 'Odborná',
-    summary: { sk: 'Z poklesu jasnosti hviezdy ΔF/F odvodíte polomer tranzitujúcej exoplanéty vzhľadom na materskú hviezdu.', en: 'Derive exoplanet radius ratio Rp/R★ from transit light-curve flux drop.' },
-    steps: [
-      'Spustite simuláciu Exoplanéty v Laboratóriu Orion.',
-      'Nastavte rôzne pomery R_p / R_★ a odčítajte hĺbku poklesu jasnosti v percentách aj ppm.',
-      'Zapíšte záver o tom, prečo horúce Jupitery vytvárajú hlbší signál než kamenné planéty.',
-    ],
-    linkedPageLabel: { sk: 'Otvoriť simulátor exoplanét', en: 'Open Exoplanet Simulator' },
-    target: { page: 'orion-academy', academySection: 'lab' },
-  },
-  {
-    id: 'prac-own-project',
-    title: { sk: 'Vlastný vedecký miniprojekt observatória', en: 'Personal Observatory Research Project' },
-    fieldId: 'vedecky-vyskum',
-    difficulty: 'Odborná',
-    summary: { sk: 'Navrhnite a zdokumentujte vlastný pozorovací alebo simulačný výskum s hypotézou, meraniami a záverom.', en: 'Design and document a personal observational or simulation research project.' },
-    steps: [
-      'Otvorte sekciu Vedecké projekty v Akadémii Orion.',
-      'Formulujte testovateľnú hypotézu a metódu zberu dát.',
-      'Zaznamenajte reálne namerané alebo vypočítané údaje a zhodnoťte chyby merania.',
-    ],
-    linkedPageLabel: { sk: 'Otvoriť Vedecké projekty', en: 'Open Science Projects' },
-    target: { page: 'orion-academy', academySection: 'projects' },
-  },
-];
-
-const COURSE_TO_FIELD_MAP: Record<number, string> = {
-  1: 'astrofyzika',
-  2: 'pozorovacia-astronomia',
+export const COURSE_FIELD_MAP: Record<number, string> = {
+  1: 'pozorovacia-astronomia',
+  2: 'optika-a-pristroje',
   3: 'slnecna-sustava',
-  4: 'slnecna-sustava',
-  5: 'hviezdna-astronomia',
-  6: 'galakticka-astronomia',
-  7: 'kozmologia',
-  8: 'cierne-diery',
-  9: 'astronomicka-technika',
-  10: 'vesmirne-technologie',
+  4: 'hviezdna-evolucia',
+  5: 'galaxie-a-vesmir',
+  6: 'kozmologia',
+  7: 'exoplanety',
+  8: 'astrofotografia',
+  9: 'kozmicky-vyskum',
+  10: 'vedecky-vyskum',
 };
-
-const COURSE_TO_DIAGRAM: Record<number, AcademyDiagramType> = {
-  1: 'spectrum',
-  2: 'orbit',
-  3: 'orbit',
-  4: 'eclipse',
-  5: 'hr-diagram',
-  6: 'spectrum',
-  7: 'expansion',
-  8: 'black-hole',
-  9: 'telescope-optics',
-  10: 'orbit',
-};
-
-export function getFieldForCourse(courseId: number): string {
-  return COURSE_TO_FIELD_MAP[courseId] || 'astrofyzika';
-}
 
 export function getFieldForLesson(lesson: AcademyLesson): string {
   if (lesson.fieldId) return lesson.fieldId;
-  // Finer-grained assignment inside shared courses
-  if (lesson.courseId === 3 && (lesson.id === 24 || lesson.id === 25 || lesson.id === 26)) {
-    return 'planetarna-veda';
-  }
-  if (lesson.courseId === 8 && (lesson.id === 76 || lesson.id === 77)) return 'exoplanety';
-  if (lesson.courseId === 8 && (lesson.id === 78 || lesson.id === 79 || lesson.id === 80)) return 'astrobiologia';
-  if (lesson.courseId === 9 && (lesson.id === 88 || lesson.id === 89 || lesson.id === 90)) return 'astronomicka-fotografia';
-  if (lesson.courseId === 1 && (lesson.id === 9 || lesson.id === 10)) return 'matematika-vypoctova';
-  if (lesson.courseId === 10 && lesson.id === 99) return 'vedecky-vyskum';
-  if (lesson.courseId === 10 && lesson.id === 100) return 'analyza-dat';
-  return getFieldForCourse(lesson.courseId);
+  return COURSE_FIELD_MAP[lesson.courseId] || 'pozorovacia-astronomia';
 }
 
-const DIAGRAM_CAPTIONS: Record<AcademyDiagramType, LocalizedText> = {
-  orbit: {
-    sk: 'Schéma eliptickej dráhy (Keplerove zákony): ohnisko F, perihélium, afélium a vektor rýchlosti.',
-    en: 'Elliptical orbit schematic (Kepler’s laws): focus F, perihelion, aphelion, and orbital velocity vector.',
-  },
-  spectrum: {
-    sk: 'Porovnanie spojitého Planckovho spektra, emisných čiar a absorpčných Fraunhoferových čiar.',
-    en: 'Comparison of continuous Planck spectrum, emission lines, and absorption lines.',
-  },
-  'hr-diagram': {
-    sk: 'Hertzsprungov-Russellov diagram: hlavná postupnosť (O–M), obri, veľobri a bieli trpaslíci.',
-    en: 'Hertzsprung-Russell diagram: main sequence (O–M), giants, supergiants, and white dwarfs.',
-  },
-  eclipse: {
-    sk: 'Geometria zatmenia: tieň (umbra) a polotieň (penumbra) pri zoradení Slnko–Mesiac–Zem.',
-    en: 'Eclipse geometry: umbra and penumbra cones during Sun–Moon–Earth syzygy.',
-  },
-  'telescope-optics': {
-    sk: 'Chod lúčov Newtonovým reflektorom (primárne parabolické zrkadlo, sekundárne rovinné zrkadlo a okulár).',
-    en: 'Newtonian reflector ray path: parabolic primary mirror, secondary flat, and eyepiece focus.',
-  },
-  'black-hole': {
-    sk: 'Relativistický profil čiernej diery: horizont udalostí Rs, fotónová sféra 1.5 Rs a akréčny disk.',
-    en: 'Relativistic black hole profile: event horizon Rs, photon sphere 1.5 Rs, and accretion disk.',
-  },
-  transit: {
-    sk: 'Svetelná krivka tranzitu exoplanéty: pokles jasnosti ΔF/F = (Rp / R★)² počas prechodu pred kotúčom hviezdy.',
-    en: 'Exoplanet transit light curve: brightness dip ΔF/F = (Rp / R★)² during stellar disk crossing.',
-  },
-  expansion: {
-    sk: 'Kozmologické rozpínanie a Hubblov zákon v = H₀ · d spolu s červeným posunom spektrálnych čiar.',
-    en: 'Cosmological expansion and Hubble law v = H₀ · d with redshift of spectral lines.',
-  },
-};
-
-function getDepthQuestionsForLesson(lesson: AcademyLesson, fieldId: string): InteractiveQuestion[] {
-  const field = ACADEMY_STUDY_FIELDS.find((f) => f.id === fieldId) || ACADEMY_STUDY_FIELDS[0];
-  const diagramType = COURSE_TO_DIAGRAM[lesson.courseId] || 'orbit';
-
-  const baseQuestions: InteractiveQuestion[] = lesson.quiz.map((q, idx) => ({
-    id: `L${lesson.id}-Q${idx + 1}`,
-    type: idx === 2 ? 'scientific-problem' : 'single-choice',
-    fieldId,
-    depth: idx === 0 ? 'basic' : 'extended',
-    prompt: q.question,
-    options: q.options,
-    correctIndex: q.correctIndex,
-    explanation: q.explanation,
-    wrongHint: {
-      sk: `Skontrolujte základný pojem v lekcii „${lesson.title.sk}“ a porovnajte fyzikálnu príčinu s ostatnými možnosťami.`,
-      en: `Review the core concept in "${lesson.title.en}" and compare physical causes.`,
-    },
-  }));
-
-  // Add rich varied interactive question types suited to the lesson's field
-  const firstTerm = lesson.terms[0];
-  const secondTerm = lesson.terms[1] || lesson.terms[0];
-
-  const extraQuestions: InteractiveQuestion[] = [
-    {
-      id: `L${lesson.id}-TF`,
-      type: 'true-false',
-      fieldId,
-      depth: 'basic',
-      prompt: {
-        sk: 'Overte pravdivosť astronomického tvrdenia:',
-        en: 'Verify whether this astronomical statement is true or false:',
-      },
-      statement: lesson.isSolarSafetyRequired
-        ? {
-            sk: 'Slnko je bezpečné pozorovať cez bežný hľadáčik alebo slnečné okuliare, pokiaľ obraz nie je príliš ostrý.',
-            en: 'The Sun is safe to view through a standard finder scope or sunglasses if defocused.',
-          }
-        : {
-            sk: `Téma „${lesson.title.sk}“ patrí v rámci Akadémie Orion primárne do študijného odboru ${field.title.sk}.`,
-            en: `The topic "${lesson.title.en}" belongs primarily to the field ${field.title.en}.`,
-          },
-      correctAnswer: !lesson.isSolarSafetyRequired,
-      explanation: lesson.isSolarSafetyRequired
-        ? {
-            sk: 'Nikdy sa nepozerajte na Slnko bez certifikovaného slnečného filtra upevneného pred objektívom! Bežné slnečné okuliare nezastavia infračervené ani UV žiarenie sústredené optikou a okamžite poškodia zrak.',
-            en: 'Never observe the Sun without a certified front-aperture solar filter.',
-          }
-        : {
-            sk: `Správne: lekcia „${lesson.title.sk}“ priamo rozvíja kompetencie v odbore ${field.title.sk}.`,
-            en: `Correct: this lesson directly builds mastery in ${field.title.en}.`,
-          },
-    },
-  ];
-
-  if (firstTerm && secondTerm) {
-    extraQuestions.push({
-      id: `L${lesson.id}-MATCH`,
-      type: 'term-match',
-      fieldId,
-      depth: 'extended',
-      prompt: {
-        sk: 'Priraďte odborné pojmy k ich správnej definícii:',
-        en: 'Match the scientific terms to their definitions:',
-      },
-      pairs: [
-        { id: 'p1', left: firstTerm.term, right: firstTerm.definition },
-        ...(lesson.terms.length > 1
-          ? [{ id: 'p2', left: secondTerm.term, right: secondTerm.definition }]
-          : [
-              {
-                id: 'p2',
-                left: { sk: field.title.sk, en: field.title.en },
-                right: { sk: field.subtitle.sk, en: field.subtitle.en },
-              },
-            ]),
-      ],
-      explanation: {
-        sk: 'Presné rozlíšenie pojmov tvorí základ odbornej astronomickej terminológie.',
-        en: 'Accurate terminology distinction is essential in scientific astronomy.',
-      },
-    });
-  }
-
-  // Add a domain-accurate calculation or simulation question on expert level
-  const calcMap: Record<string, InteractiveQuestion> = {
-    'astronomicka-technika': {
-      id: `L${lesson.id}-CALC`,
-      type: 'calculation',
-      fieldId,
-      depth: 'expert',
-      prompt: {
-        sk: 'Ďalekohľad Bresser Spica má ohniskovú vzdialenosť f = 650 mm. Aké zväčšenie dosiahnete s 10 mm okulárom a 3× Barlow šošovkou?',
-        en: 'The Bresser Spica telescope has f = 650 mm. What magnification is achieved with a 10 mm eyepiece and a 3x Barlow?',
-      },
-      formulaHint: 'M = (f_obj × Barlow) / f_ok',
-      unit: '×',
-      expectedValue: 195,
-      tolerancePercent: 2,
-      stepsSk: '1. Efektívne ohnisko = 650 mm × 3 = 1950 mm. 2. Zväčšenie M = 1950 mm / 10 mm = 195×.',
-      stepsEn: '1. Effective focal length = 650 × 3 = 1950 mm. 2. Magnification M = 1950 / 10 = 195x.',
-      explanation: {
-        sk: '3× Barlow predlžuje efektívne ohnisko sústavy na 1950 mm, čo s 10 mm okulárom dáva zväčšenie 195×.',
-        en: 'A 3x Barlow yields 1950 mm effective focal length; 1950 / 10 = 195x.',
-      },
-    },
-    'slnecna-sustava': {
-      id: `L${lesson.id}-CALC`,
-      type: 'calculation',
-      fieldId,
-      depth: 'expert',
-      prompt: {
-        sk: 'Podľa 3. Keplerovho zákona T² = a³ (pre M ≈ 1 M☉): aká je obežná doba T (v rokoch) planétky vo vzdialenosti a = 4 AU?',
-        en: 'By Kepler’s 3rd Law T² = a³ around 1 M☉: what is the orbital period T (in years) at a = 4 AU?',
-      },
-      formulaHint: 'T = √(a³)',
-      unit: 'rokov',
-      expectedValue: 8,
-      tolerancePercent: 2,
-      stepsSk: '1. Vypočítame a³ = 4³ = 64. 2. Odmocníme: T = √64 = 8 rokov.',
-      stepsEn: '1. Compute a³ = 4³ = 64. 2. Square root: T = √64 = 8 years.',
-      explanation: {
-        sk: 'Teleso vo vzdialenosti 4 AU obieha okolo Slnka raz za √(4³) = 8 rokov.',
-        en: 'An object at 4 AU orbits the Sun once every √64 = 8 years.',
-      },
-    },
-    'cierne-diery': {
-      id: `L${lesson.id}-CALC`,
-      type: 'calculation',
-      fieldId,
-      depth: 'expert',
-      prompt: {
-        sk: 'Približný Schwarzschildov polomer pre 1 hmotnosť Slnka je 2.95 km. Aký je polomer horizontu udalostí (v km) pre čiernu dieru s hmotnosťou 10 M☉?',
-        en: 'With Rs ≈ 2.95 km per solar mass, what is the Schwarzschild radius (in km) for a 10 M☉ black hole?',
-      },
-      formulaHint: 'R_s ≈ 2.95 km × (M / M☉)',
-      unit: 'km',
-      expectedValue: 29.5,
-      tolerancePercent: 3,
-      stepsSk: 'Schwarzschildov polomer rastie lineárne s hmotnosťou: 2.95 km × 10 = 29.5 km.',
-      stepsEn: 'Rs scales linearly with mass: 2.95 × 10 = 29.5 km.',
-      explanation: {
-        sk: 'Keďže R_s = 2GM/c², desaťnásobok hmotnosti Slnka znamená 29.5 km polomer horizontu udalostí.',
-        en: 'Because Rs = 2GM/c², 10 solar masses gives 29.5 km.',
-      },
-    },
-  };
-
-  extraQuestions.push(
-    calcMap[fieldId] || {
-      id: `L${lesson.id}-SIM`,
-      type: 'simulation-based',
-      fieldId,
-      depth: 'expert',
-      prompt: {
-        sk: 'Na základe fyzikálneho modelu v Laboratóriu Orion: ak zdvojnásobíte vzdialenosť r medzi dvoma telesami, ako sa zmení gravitačná sila F?',
-        en: 'Based on Newton’s gravity model in the Lab: if you double distance r between two masses, what happens to force F?',
-      },
-      simulationContext: {
-        sk: 'Otvorte si Laboratórium Orion → Gravitácia a overte si závislosť 1/r².',
-        en: 'Check in Virtual Lab → Gravity simulator.',
-      },
-      options: [
-        { sk: 'Klesne na štvrtinu (1/4 pôvodnej sily)', en: 'Drops to one quarter (1/4)' },
-        { sk: 'Klesne na polovicu (1/2)', en: 'Drops by half (1/2)' },
-        { sk: 'Zostane rovnaká', en: 'Remains unchanged' },
-        { sk: 'Zdvojnásobí sa', en: 'Doubles' },
-      ],
-      correctIndex: 0,
-      explanation: {
-        sk: 'Gravitácia klesá so štvorcom vzdialenosti (F = G m₁ m₂ / r²). Pri r → 2r klesne sila 2² = 4-krát.',
-        en: 'Gravity obeys an inverse-square law (1/r²), so doubling distance reduces force by 4x.',
-      },
-    }
-  );
-
-  extraQuestions.push({
-    id: `L${lesson.id}-OPEN`,
-    type: 'open-ended',
-    fieldId,
-    depth: 'expert',
-    prompt: {
-      sk: `Vlastnými slovami zhrňte hlavný fyzikálny alebo pozorovací princíp lekcie „${lesson.title.sk}“ a uveďte jeden reálny príklad.`,
-      en: `Summarize the key physical or observational principle of "${lesson.title.en}" and provide one real example.`,
-    },
-    rubricKeywords: lesson.terms.slice(0, 2).map((t) => t.term.sk.toLowerCase()),
-    sampleAnswer: lesson.summary,
-    explanation: {
-      sk: 'Pri otvorených odpovediach porovnajte svoju formuláciu so vzorovým vedeckým zhrnutím a uistite sa, že ste použili presné pojmy.',
-      en: 'Compare your open explanation with the scientific summary and check key terms.',
-    },
-  });
-
-  // Also include image/diagram match question
-  extraQuestions.push({
-    id: `L${lesson.id}-IMG`,
-    type: 'image-match',
-    fieldId,
-    depth: 'extended',
-    prompt: {
-      sk: 'Ktorá vedecká schéma najlepšie ilustruje fyzikálny jav tejto témy?',
-      en: 'Which scientific schematic best illustrates this topic?',
-    },
-    targetDescription: DIAGRAM_CAPTIONS[diagramType],
-    correctItemId: diagramType,
-    items: [
-      { id: 'orbit', visualKind: 'orbit', label: { sk: 'Keplerova orbita', en: 'Keplerian Orbit' }, caption: DIAGRAM_CAPTIONS.orbit },
-      { id: 'spectrum', visualKind: 'spectrum', label: { sk: 'Spektrálne čiary', en: 'Spectral Lines' }, caption: DIAGRAM_CAPTIONS.spectrum },
-      { id: 'hr-diagram', visualKind: 'hr-diagram', label: { sk: 'H-R diagram', en: 'H-R Diagram' }, caption: DIAGRAM_CAPTIONS['hr-diagram'] },
-      { id: 'telescope-optics', visualKind: 'telescope-optics', label: { sk: 'Optika Newtona', en: 'Newtonian Optics' }, caption: DIAGRAM_CAPTIONS['telescope-optics'] },
-    ].some((i) => i.id === diagramType)
-      ? [
-          { id: 'orbit', visualKind: 'orbit', label: { sk: 'Keplerova orbita', en: 'Keplerian Orbit' }, caption: DIAGRAM_CAPTIONS.orbit },
-          { id: 'spectrum', visualKind: 'spectrum', label: { sk: 'Spektrálne čiary', en: 'Spectral Lines' }, caption: DIAGRAM_CAPTIONS.spectrum },
-          { id: 'hr-diagram', visualKind: 'hr-diagram', label: { sk: 'H-R diagram', en: 'H-R Diagram' }, caption: DIAGRAM_CAPTIONS['hr-diagram'] },
-          { id: 'telescope-optics', visualKind: 'telescope-optics', label: { sk: 'Optika Newtona', en: 'Newtonian Optics' }, caption: DIAGRAM_CAPTIONS['telescope-optics'] },
-        ]
-      : [
-          { id: diagramType, visualKind: diagramType, label: { sk: 'Aktuálna schéma témy', en: 'Topic Schematic' }, caption: DIAGRAM_CAPTIONS[diagramType] },
-          { id: 'orbit', visualKind: 'orbit', label: { sk: 'Keplerova orbita', en: 'Keplerian Orbit' }, caption: DIAGRAM_CAPTIONS.orbit },
-          { id: 'spectrum', visualKind: 'spectrum', label: { sk: 'Spektrálne čiary', en: 'Spectral Lines' }, caption: DIAGRAM_CAPTIONS.spectrum },
-          { id: 'telescope-optics', visualKind: 'telescope-optics', label: { sk: 'Optika Newtona', en: 'Newtonian Optics' }, caption: DIAGRAM_CAPTIONS['telescope-optics'] },
-        ],
-    explanation: {
-      sk: DIAGRAM_CAPTIONS[diagramType].sk,
-      en: DIAGRAM_CAPTIONS[diagramType].en,
-    },
-  });
-
-  return [...baseQuestions, ...extraQuestions];
+export interface AcademyStudyPathMeta {
+  id: AcademyStudyPathId;
+  badgeText: LocalizedText;
+  title: LocalizedText;
+  description: LocalizedText;
+  recommendedFor: LocalizedText;
 }
+
+export const ACADEMY_STUDY_PATHS: AcademyStudyPathMeta[] = [
+  {
+    id: 'free',
+    badgeText: { sk: 'FLEXIBILNÁ', en: 'FLEXIBLE' },
+    title: { sk: 'Voľné objavovanie tém', en: 'Free Topic Exploration' },
+    description: {
+      sk: 'Študujte ľubovoľnú zo 100 lekcií alebo 13 experimentov v ľubovoľnom poradí podľa toho, čo vás dnes zaujíma.',
+      en: 'Jump straight into any lesson or lab simulation in any order.',
+    },
+    recommendedFor: { sk: 'Zvedaví pozorovatelia', en: 'Curious observers' },
+  },
+  {
+    id: 'sequential',
+    badgeText: { sk: 'ODPORÚČANÁ', en: 'RECOMMENDED' },
+    title: { sk: 'Systematická postupnosť (1 → 100)', en: 'Sequential Path (1 → 100)' },
+    description: {
+      sk: 'Nadväzujúce lekcie od základov oblohy cez prácu s ďalekohľadom až po relavistickú astrofyziku a dátovú analýzu.',
+      en: 'Structured progression from basic skywatching to astrophysics and data science.',
+    },
+    recommendedFor: { sk: 'Kompletné štúdium', en: 'Full curriculum' },
+  },
+  {
+    id: 'thematic',
+    badgeText: { sk: 'ŠPECIALIZÁCIA', en: 'THEMATIC' },
+    title: { sk: 'Tematická cesta podľa odborov', en: 'Thematic Field Focus' },
+    description: {
+      sk: 'Zamerajte sa cielene na vybrané odbory ako Exoplanéty, Astrofotografia alebo Relativita.',
+      en: 'Focus deeply on chosen fields like Exoplanets, Astrophotography, or Relativity.',
+    },
+    recommendedFor: { sk: 'Hlbšie zameranie', en: 'Focused specialists' },
+  },
+  {
+    id: 'individual',
+    badgeText: { sk: 'VLASTNÉ TEMPO', en: 'SELF-PACED' },
+    title: { sk: 'Individuálny študijný plán', en: 'Individual Study Plan' },
+    description: {
+      sk: 'Prispôsobte si ciele, preferovanú hĺbku výkladu (Základná / Rozšírená / Odborná) aj osobný profil obtiažnosti.',
+      en: 'Customize your goals, explanation depth, and weekly study pace.',
+    },
+    recommendedFor: { sk: 'Samoukovia', en: 'Independent learners' },
+  },
+  {
+    id: 'specialized',
+    badgeText: { sk: 'TERÉN & OPTIKA', en: 'PRACTICAL' },
+    title: { sk: 'Pozorovateľská a experimentálna dráha', en: 'Observer & Lab Track' },
+    description: {
+      sk: 'Prepojenie lekcií priamo s Laboratóriom Orion, plánovaním nocí v Arnutovciach a teleskopom 130/650.',
+      en: 'Connects lessons directly to Orion Lab simulations and real telescope planning.',
+    },
+    recommendedFor: { sk: 'Majitelia ďalekohľadov', en: 'Telescope users' },
+  },
+  {
+    id: 'preparatory',
+    badgeText: { sk: 'SKÚŠKY & OLYMPIÁDA', en: 'EXAM PREP' },
+    title: { sk: 'Príprava na komplexné skúšky', en: 'Comprehensive Exam Prep' },
+    description: {
+      sk: 'Dôraz na výpočtové úlohy, 10 typov interaktívnych otázok, overovanie chybných predpokladov a certifikát.',
+      en: 'Emphasizes physics calculations, multi-format problem solving, and final certification.',
+    },
+    recommendedFor: { sk: 'Študenti & olympiády', en: 'Students & olympiad prep' },
+  },
+];
+
+export const TEN_QUESTION_TYPES_SHOWCASE: { type: InteractiveQuestionType; labelSk: string }[] = [
+  { type: 'single-choice', labelSk: '1. Výber jednej odpovede' },
+  { type: 'multi-select', labelSk: '2. Výber viacerých odpovedí' },
+  { type: 'true-false', labelSk: '3. Pravda / Nepravda' },
+  { type: 'fill-blank', labelSk: '4. Dopĺňanie chýbajúceho pojmu' },
+  { type: 'term-match', labelSk: '5. Priraďovanie pojmov k definíciám' },
+  { type: 'image-match', labelSk: '6. Priraďovanie astronomickej schémy' },
+  { type: 'calculation', labelSk: '7. Astronomický numerický výpočet' },
+  { type: 'open-ended', labelSk: '8. Otvorená odpoveď s kľúčovými pojmami' },
+  { type: 'scientific-problem', labelSk: '9. Vedecký pozorovací problém' },
+  { type: 'simulation-based', labelSk: '10. Úloha zo simulačného modelu' },
+];
 
 export function buildLessonDepthLayers(
   lesson: AcademyLesson,
   ageGroup: AcademyAgeGroup = 'adult'
 ): Record<AcademyDepthLevel, LessonDepthLayer> {
-  const fieldId = getFieldForLesson(lesson);
-  const field = ACADEMY_STUDY_FIELDS.find((f) => f.id === fieldId) || ACADEMY_STUDY_FIELDS[0];
-  const diagramType = COURSE_TO_DIAGRAM[lesson.courseId] || 'orbit';
-  const allQuestions = getDepthQuestionsForLesson(lesson, fieldId);
+  const course = ACADEMY_COURSES.find((c) => c.id === lesson.courseId);
+  const diagramMap: Record<number, LessonDepthLayer['diagramType']> = {
+    1: 'orbit',
+    2: 'telescope-optics',
+    3: 'eclipse',
+    4: 'hr-diagram',
+    5: 'spectrum',
+    6: 'black-hole',
+    7: 'transit',
+    8: 'telescope-optics',
+    9: 'orbit',
+    10: 'expansion',
+  };
+  const diagramType = diagramMap[lesson.courseId] || 'orbit';
 
   const ageToneSk =
     ageGroup === 'kids'
-      ? 'Jednoduché prirovnanie pre mladých objaviteľov: '
+      ? 'Predstavte si to ako veľký vesmírny príbeh: '
       : ageGroup === 'youth'
-      ? 'Prehľadný výklad pre žiakov a študentov: '
+      ? 'Na úrovni stredoškolskej fyziky a pozorovania platí: '
+      : ageGroup === 'researcher'
+      ? 'Z pohľadu modernej pozorovacej astrofyziky a meraní: '
       : '';
+
+  const firstTerm = lesson.terms[0];
+  const firstFact = lesson.facts[0];
+
+  const practiceBasic: InteractiveQuestion[] = [
+    {
+      id: `l-${lesson.id}-b1`,
+      type: 'true-false',
+      prompt: { sk: 'Overte základné tvrdenie k lekcii:', en: 'Verify the core statement:' },
+      statement: firstFact || lesson.summary,
+      correctAnswer: true,
+      explanation: lesson.summary,
+    },
+    ...(lesson.quiz[0]
+      ? [
+          {
+            id: `l-${lesson.id}-b2`,
+            type: 'single-choice' as const,
+            prompt: lesson.quiz[0].question,
+            options: lesson.quiz[0].options,
+            correctIndex: lesson.quiz[0].correctIndex,
+            explanation: lesson.quiz[0].explanation,
+          },
+        ]
+      : []),
+  ];
+
+  const practiceExtended: InteractiveQuestion[] = [
+    ...practiceBasic,
+    {
+      id: `l-${lesson.id}-e1`,
+      type: 'term-match',
+      prompt: { sk: 'Priraďte odborné pojmy z tejto lekcie k ich definíciám:', en: 'Match the lesson terms to definitions:' },
+      pairs: (lesson.terms.length >= 2
+        ? lesson.terms.slice(0, 3)
+        : [
+            { term: { sk: 'Astronomická jednotka (AU)', en: 'Astronomical Unit' }, definition: { sk: 'Stredná vzdialenosť Zeme od Slnka (~149.6 mil. km).', en: 'Mean Earth–Sun distance.' } },
+            { term: { sk: 'Magnitúda', en: 'Magnitude' }, definition: { sk: 'Logaritmická stupnica jasnosti nebeských telies.', en: 'Logarithmic brightness scale.' } },
+          ]
+      ).map((t, idx) => ({ id: `p-${idx}`, left: t.term, right: t.definition })),
+      explanation: {
+        sk: 'Presné rozlišovanie odborných pojmov zabraňuje omylom pri plánovaní pozorovaní aj čítaní máp.',
+        en: 'Precise terminology prevents errors during observing and sky-chart reading.',
+      },
+    },
+  ];
+
+  const practiceExpert: InteractiveQuestion[] = [
+    ...practiceExtended,
+    {
+      id: `l-${lesson.id}-x1`,
+      type: 'open-ended',
+      prompt: {
+        sk: `Stručne vlastnými slovami vysvetlite, aký fyzikálny princíp alebo pozorovacie obmedzenie je kľúčové v téme „${lesson.title.sk}“.`,
+        en: `Explain in your own words the key physical principle behind "${lesson.title.en}".`,
+      },
+      rubricKeywords: firstTerm ? [firstTerm.term.sk.split(' ')[0].toLowerCase(), 'svetlo', 'vesmír'] : ['fyzik', 'pozorovan'],
+      sampleAnswer: lesson.summary,
+      explanation: lesson.summary,
+    },
+  ];
 
   return {
     basic: {
       level: 'basic',
-      estimatedMinutes: 5,
+      estimatedMinutes: 10,
       explanation: {
-        sk: `${ageToneSk}${lesson.intro.sk}\n\nHlavná myšlienka: ${lesson.summary.sk}\n\nKľúčový poznatok: ${lesson.facts[0]?.sk || lesson.content.sk}`,
-        en: `${lesson.intro.en}\n\nCore takeaway: ${lesson.summary.en}`,
+        sk: `${ageToneSk}${lesson.intro.sk}\n\n${lesson.facts.map((f) => `• ${f.sk}`).join('\n')}\n\nZhrnutie: ${lesson.summary.sk}`,
+        en: `${lesson.intro.en}\n\n${lesson.facts.map((f) => `• ${f.en}`).join('\n')}\n\nSummary: ${lesson.summary.en}`,
       },
       diagramType,
-      diagramCaption: DIAGRAM_CAPTIONS[diagramType],
-      realExamples: [
-        {
-          sk: `Pozorovateľný jav z Arnutoviec: ${lesson.practicalTask.sk}`,
-          en: `Observable phenomenon: ${lesson.practicalTask.en}`,
-        },
-      ],
-      practiceQuestions: allQuestions.filter((q) => q.depth === 'basic' || q.type === 'true-false').slice(0, 3),
+      diagramCaption: {
+        sk: `Schéma k lekcii ${lesson.id}: ${lesson.title.sk}`,
+        en: `Diagram for Lesson ${lesson.id}: ${lesson.title.en}`,
+      },
+      realExamples: lesson.facts.slice(0, 2),
+      practiceQuestions: practiceBasic,
     },
     extended: {
       level: 'extended',
-      estimatedMinutes: 12,
+      estimatedMinutes: 15,
       explanation: {
-        sk: `${lesson.content.sk}\n\nPrepojenie s reálnou astronómiou:\n${lesson.facts.map((f) => `• ${f.sk}`).join('\n')}`,
-        en: `${lesson.content.en}\n\nReal astronomy notes:\n${lesson.facts.map((f) => `• ${f.en}`).join('\n')}`,
+        sk: `${ageToneSk}${lesson.content.sk}\n\n${lesson.uncertaintyNote ? `Poznámka k neistotám merania: ${lesson.uncertaintyNote.sk}` : ''}`,
+        en: `${lesson.content.en}\n\n${lesson.uncertaintyNote ? `Measurement note: ${lesson.uncertaintyNote.en}` : ''}`,
       },
       diagramType,
-      diagramCaption: DIAGRAM_CAPTIONS[diagramType],
-      realExamples: [
-        {
-          sk: `Príklad praxe: ${lesson.practicalTask.sk}`,
-          en: `Practical example: ${lesson.practicalTask.en}`,
-        },
-        ...(lesson.facts.map((f) => ({ sk: f.sk, en: f.en }))),
-      ],
-      practiceQuestions: allQuestions.filter((q) => q.type !== 'calculation' && q.type !== 'open-ended').slice(0, 5),
+      diagramCaption: {
+        sk: `Detailná vizualizácia javu (${course?.title.sk || 'Astronómia'})`,
+        en: `Detailed visualization (${course?.title.en || 'Astronomy'})`,
+      },
+      realExamples: lesson.facts,
+      practiceQuestions: practiceExtended,
     },
     expert: {
       level: 'expert',
-      estimatedMinutes: 22,
+      estimatedMinutes: 25,
       explanation: {
-        sk: `${lesson.content.sk}\n\nOdborný astrofyzikálny rámec (${field.title.sk}):\nTento modul sa opiera o overené fyzikálne princípy a kvantitatívne merania. ${
-          lesson.uncertaintyNote ? `\n\nPoznámka o vedeckej neistote a limitoch poznania: ${lesson.uncertaintyNote.sk}` : ''
-        }`,
-        en: `${lesson.content.en}\n\nScientific & astrophysical framework (${field.title.en}): Quantitative analysis with verified physical laws.${
-          lesson.uncertaintyNote ? `\n\nScientific uncertainty note: ${lesson.uncertaintyNote.en}` : ''
-        }`,
+        sk: `${lesson.content.sk}\n\n[Odborný kontext]: Pri vyhodnocovaní pozorovaní v Arnutovciach (48.99° N, 20.53° E, Bortle 4) alebo pri redukcii vedeckých dát treba dôsledne odlíšiť inštrumentálne limity (difrakcia, seeing, šum detektora) od fyzikálnej reality zdroja. ${lesson.nextConnection?.sk || ''}`,
+        en: `${lesson.content.en}\n\n[Expert Context]: Distinguish instrumental limits (diffraction, atmospheric seeing, detector noise) from intrinsic source astrophysics. ${lesson.nextConnection?.en || ''}`,
       },
       physicalLaws: [
-        field.id === 'kozmologia'
-          ? 'Hubblov-Lemaîtrov zákon expanzie a všeobecná relativita (metrika FLRW)'
-          : field.id === 'cierne-diery'
-          ? 'Einsteinove rovnice poľa a Schwarzschildova metrika'
-          : field.id === 'astrofyzika' || field.id === 'hviezdna-astronomia'
-          ? 'Planckov zákon žiarenia, Stefanov-Boltzmannov zákon a hydrostatická rovnováha'
-          : 'Newtonov gravitačný zákon a Keplerove zákony pohybu telies',
+        'Zákon zachovania energie a momentu hybnosti v centrálnom gravitačnom poli',
+        'Planckov zákon vyžarovania absolútne čierneho telesa a Dopplerov posun spektier',
+        'Vlnová optika a Rayleighovo kritérium rozlíšenia apertúry teleskopu',
       ],
-      formulas: field.keyFormulas.map((expr, idx) => ({
-        name: {
-          sk: `Kľúčový vzťah ${idx + 1} (${field.title.sk})`,
-          en: `Key equation ${idx + 1} (${field.title.en})`,
-        },
-        expression: expr,
-        variables: {
-          sk: 'Jednotky v sústave SI alebo astronomických jednotkách (AU, pc, M☉) — overiteľné v Laboratóriu Orion.',
-          en: 'SI or astronomical units (AU, pc, M☉) — verifiable in Virtual Lab.',
-        },
-      })),
-      diagramType,
-      diagramCaption: DIAGRAM_CAPTIONS[diagramType],
-      realExamples: [
-        ...(lesson.facts.map((f) => ({ sk: f.sk, en: f.en }))),
+      formulas: [
         {
-          sk: `Vedecká nadväznosť: ${lesson.nextConnection?.sk || 'Aplikujte získané vzťahy v sekcii Virtuálne laboratórium a Vedecké projekty.'}`,
-          en: `Research continuation: ${lesson.nextConnection?.en || 'Apply these equations in Virtual Lab and Science Projects.'}`,
+          name: { sk: 'Optické rozlíšenie (Dawesov limit)', en: 'Dawes Resolving Limit' },
+          expression: 'θ = 116" / D_mm',
+          variables: { sk: 'D_mm = priemer objektívu v mm (pre Bresser 130 mm → 0.89")', en: 'D_mm = aperture in mm' },
+        },
+        {
+          name: { sk: '3. Keplerov zákon', en: 'Kepler’s Third Law' },
+          expression: 'T² = a³ / M_★',
+          variables: { sk: 'T [roky], a [AU], M_★ [M☉]', en: 'T [yr], a [AU], M_star [M_sun]' },
+        },
+      ],
+      diagramType,
+      diagramCaption: {
+        sk: `Vedecká schéma javu a vzťahov k téme „${lesson.title.sk}“`,
+        en: `Scientific diagram for "${lesson.title.en}"`,
+      },
+      realExamples: [
+        ...lesson.facts,
+        {
+          sk: `Aplikácia v teréne: ${lesson.practicalTask.sk}`,
+          en: `Field application: ${lesson.practicalTask.en}`,
         },
       ],
       scientificSources: [
-        { label: 'NASA Science Portal', url: 'https://science.nasa.gov/universe/' },
-        { label: 'ESA Science & Exploration', url: 'https://www.esa.int/directorates/about-us/directorates/science' },
-        { label: 'ESO Educational & Science Archive', url: 'https://www.eso.org/public/' },
+        { label: 'NASA Science', url: 'https://science.nasa.gov/' },
+        { label: 'ESA Space Science', url: 'https://www.esa.int/directorates/about-us/directorates/science' },
+        { label: 'SIMBAD Database', url: 'https://simbad.cds.unistra.fr/' },
       ],
-      practiceQuestions: allQuestions,
+      practiceQuestions: practiceExpert,
     },
   };
 }
 
-/**
- * Banka všetkých 10 typov interaktívnych otázok pre sekciu Testy a skúšky
- */
-export const TEN_QUESTION_TYPES_SHOWCASE: InteractiveQuestion[] = [
+const COMPREHENSIVE_10_QUESTIONS: InteractiveQuestion[] = [
   {
-    id: 'showcase-single',
+    id: 'comp-q1',
     type: 'single-choice',
-    fieldId: 'astronomicka-technika',
-    prompt: {
-      sk: '1. [Výber jednej odpovede] Aké zväčšenie dosiahnete na ďalekohľade 130/650 s 20 mm okulárom?',
-      en: '1. [Single Choice] What magnification does a 650 mm telescope give with a 20 mm eyepiece?',
-    },
-    options: [
-      { sk: '32.5×', en: '32.5x' },
-      { sk: '65×', en: '65x' },
-      { sk: '130×', en: '130x' },
-      { sk: '13×', en: '13x' },
-    ],
-    correctIndex: 0,
-    explanation: {
-      sk: 'Zväčšenie M = f_obj / f_ok = 650 / 20 = 32.5×. Ostatné hodnoty by vyžadovali 10 mm, 5 mm alebo 50 mm okulár.',
-      en: 'Magnification M = 650 / 20 = 32.5x.',
-    },
-  },
-  {
-    id: 'showcase-multi',
-    type: 'multi-select',
-    fieldId: 'slnecna-sustava',
-    prompt: {
-      sk: '2. [Výber viacerých odpovedí] Ktoré z nasledujúcich telies sú ľadoví obri Slnečnej sústavy?',
-      en: '2. [Multiple Select] Which of the following are ice giants in the Solar System?',
-    },
-    options: [
-      { sk: 'Urán', en: 'Uranus' },
-      { sk: 'Jupiter', en: 'Jupiter' },
-      { sk: 'Neptún', en: 'Neptune' },
-      { sk: 'Saturn', en: 'Saturn' },
-    ],
-    correctIndices: [0, 2],
-    explanation: {
-      sk: 'Urán a Neptún sú ľadoví obri (bohatí na vodu, amoniak a metán). Jupiter a Saturn sú plynní obri tvorení prevažne vodíkom a héliom.',
-      en: 'Uranus and Neptune are ice giants; Jupiter and Saturn are gas giants.',
-    },
-  },
-  {
-    id: 'showcase-tf',
-    type: 'true-false',
-    fieldId: 'hviezdna-astronomia',
-    prompt: { sk: '3. [Pravda / Nepravda] Posúďte výrok o hmotnosti a životnosti hviezd:', en: '3. [True / False] Evaluate star mass vs lifetime:' },
-    statement: {
-      sk: 'Hmotnejšie hviezdy (napr. triedy O a B) žiaria oveľa silnejšie, a preto svoj vodík v jadre spália rýchlejšie než červené trpaslíky.',
-      en: 'More massive stars (O/B) shine much more luminously and therefore exhaust their core hydrogen faster than red dwarfs.',
-    },
-    correctAnswer: true,
-    explanation: {
-      sk: 'Pravda! Keďže svietivosť rastie zhruba ako M^3.5, životnosť na hlavnej postupnosti klesá ako M^-2.5.',
-      en: 'True! Luminosity scales roughly as M^3.5, so lifetime scales inversely as M^-2.5.',
-    },
-  },
-  {
-    id: 'showcase-fill',
-    type: 'fill-blank',
     fieldId: 'pozorovacia-astronomia',
     prompt: {
-      sk: '4. [Dopĺňanie slov] Doplňte chýbajúci odborný pojem:',
-      en: '4. [Fill in the Blank] Complete the astronomical term:',
+      sk: 'Ktorá hviezda je skutočne najjasnejšou hviezdou na nočnej oblohe pri pohľade zo Zeme (nie Polárka)?',
+      en: 'Which star is the brightest star in Earth’s night sky?',
     },
+    options: [
+      { sk: 'Polárka (α UMi)', en: 'Polaris' },
+      { sk: 'Sírius (α CMa)', en: 'Sirius' },
+      { sk: 'Vega (α Lyr)', en: 'Vega' },
+      { sk: 'Betelgeuse (α Ori)', en: 'Betelgeuse' },
+    ],
+    correctIndex: 1,
+    explanation: {
+      sk: 'Sírius vo Veľkom psovi má zdanlivú magnitúdu −1.46 mag; Polárka je až okolo 48. miesta (+1.98 mag), no leží blízko severného svetového pólu.',
+      en: 'Sirius shines at magnitude -1.46, far brighter than Polaris (+1.98).',
+    },
+  },
+  {
+    id: 'comp-q2',
+    type: 'multi-select',
+    fieldId: 'slnecna-fyzika',
+    prompt: {
+      sk: 'Označte VŠETKY bezpečné postupy pri pozorovaní Slnka ďalekohľadom (vyberte viac možností):',
+      en: 'Select ALL safe solar observing practices:',
+    },
+    options: [
+      { sk: 'Použiť certifikovaný predný fóliový filter AstroSolar OD 5.0 pred objektívom', en: 'Use a certified front-aperture AstroSolar OD 5.0 filter' },
+      { sk: 'Zakryť alebo sňať optický hľadáčik', en: 'Cap or remove the optical finderscope' },
+      { sk: 'Použiť malý skrutkovací okulárový filter „Sun“ za okulárom', en: 'Use a screw-in eyepiece Sun filter' },
+      { sk: 'Použiť nepriamu projekciu obrazu na tienidlo bez pozerania do okulára', en: 'Use indirect solar projection onto a screen' },
+    ],
+    correctIndices: [0, 1, 3],
+    explanation: {
+      sk: 'Malé okulárové filtre v ohnisku praskajú teplom v zlomku sekundy. Bezpečný je výhradne certifikovaný predný filter pred celým objektívom (a zakrytý hľadáčik) alebo projekcia.',
+      en: 'Eyepiece solar filters can shatter under focused heat; always filter at the front aperture.',
+    },
+  },
+  {
+    id: 'comp-q3',
+    type: 'true-false',
+    fieldId: 'pozorovacia-astronomia',
+    prompt: { sk: 'Posúďte pravdivosť nasledujúceho tvrdenia:', en: 'True or false:' },
+    statement: {
+      sk: 'Svetelný rok (ly) je astronomická jednotka času, ktorá udáva trvanie obehu Zeme okolo stredu galaxie.',
+      en: 'A light-year is a unit of time.',
+    },
+    correctAnswer: false,
+    explanation: {
+      sk: 'Svetelný rok je jednotka VZDIALENOSTI (~9.461 × 10¹² km), ktorú svetlo vo vákuu prejde za jeden rok.',
+      en: 'A light-year is a unit of distance (~9.461 trillion km), not time.',
+    },
+  },
+  {
+    id: 'comp-q4',
+    type: 'fill-blank',
+    fieldId: 'hviezdna-evolucia',
+    prompt: { sk: 'Doplňte chýbajúci odborný názov diagramu:', en: 'Fill in the missing term:' },
     templateText: {
-      sk: 'Hranica medzi osvetlenou a neosvetlenou časťou Mesiaca, pozdĺž ktorej vrhajú krátery najdlhšie tiene, sa nazýva ____.',
-      en: 'The boundary between the lit and dark sides of the Moon, where craters cast crisp shadows, is called the ____.',
+      sk: 'Závislosť medzi svietivosťou hviezd a ich povrchovou teplotou (spektrálnou triedou) zobrazuje ____ diagram.',
+      en: 'The graph plotting stellar luminosity versus temperature is the ____ diagram.',
     },
-    acceptedAnswers: ['terminátor', 'terminator'],
+    acceptedAnswers: ['H-R', 'HR', 'Hertzsprungov-Russellov', 'Hertzsprung-Russell'],
     explanation: {
-      sk: 'Správny pojem je terminátor (z lat. terminus – hranica). Práve pozdĺž terminátora je reliéf krátera najlepšie viditeľný.',
-      en: 'The correct term is terminator.',
+      sk: 'Hertzsprungov-Russellov (H-R) diagram je základným nástrojom na sledovanie vývoja hviezd od hlavnej postupnosti po biele trpaslíky.',
+      en: 'The Hertzsprung-Russell (H-R) diagram maps stellar evolution.',
     },
   },
   {
-    id: 'showcase-match',
+    id: 'comp-q5',
     type: 'term-match',
-    fieldId: 'kozmologia',
-    prompt: {
-      sk: '5. [Priraďovanie pojmov] Spojte kozmologický alebo optický pojem s jeho významom:',
-      en: '5. [Term Matching] Pair each concept with its meaning:',
-    },
+    fieldId: 'optika-a-pristroje',
+    prompt: { sk: 'Priraďte astronomické veličiny k ich fyzikálnemu významu:', en: 'Match terms to definitions:' },
     pairs: [
-      { id: 'c1', left: { sk: 'Červený posun (z)', en: 'Redshift (z)' }, right: { sk: 'Predĺženie vlnovej dĺžky svetla vzďaľujúcej sa galaxie', en: 'Stretching of wavelength due to cosmic expansion' } },
-      { id: 'c2', left: { sk: 'Schwarzschildov polomer', en: 'Schwarzschild radius' }, right: { sk: 'Polomer horizontu udalostí nerotujúcej čiernej diery', en: 'Event horizon radius of a non-rotating black hole' } },
-      { id: 'c3', left: { sk: 'Svetelný rok (ly)', en: 'Light-year (ly)' }, right: { sk: 'Vzdialenosť, ktorú prejde svetlo vo vákuu za jeden juliánsky rok', en: 'Distance traveled by light in vacuum in one Julian year' } },
+      { id: 'tm-1', left: { sk: 'Perihélium', en: 'Perihelion' }, right: { sk: 'Bod eliptickej dráhy najbližší k Slnku', en: 'Closest point to the Sun' } },
+      { id: 'tm-2', left: { sk: 'Seeing', en: 'Seeing' }, right: { sk: 'Pokojnosť a stabilita obrazu v atmosfére', en: 'Atmospheric steadiness' } },
+      { id: 'tm-3', left: { sk: 'Výstupná pupila', en: 'Exit pupil' }, right: { sk: 'Priemer svetelného lúča z okulára (D / M)', en: 'Beam width leaving eyepiece' } },
     ],
     explanation: {
-      sk: 'Červený posun meria expanziu, Rs určuje hranicu čiernej diery a svetelný rok je jednotka vzdialenosti (nie času!).',
-      en: 'Redshift tracks expansion, Rs marks the event horizon, and light-year is a unit of distance.',
+      sk: 'V perihéliu sa planéta pohybuje najrýchlejšie; pokojný seeing umožňuje vysoké zväčšenia; výstupná pupila určuje jas obrazu.',
+      en: 'Orbit geometry, atmospheric turbulence, and eyepiece optics all shape telescope performance.',
     },
   },
   {
-    id: 'showcase-img',
+    id: 'comp-q6',
     type: 'image-match',
-    fieldId: 'exoplanety',
-    prompt: {
-      sk: '6. [Priraďovanie obrázkov/schém] Ktorá schéma zobrazuje metódu detekcie exoplanéty meraním poklesu jasnosti hviezdy?',
-      en: '6. [Diagram Matching] Which schematic shows exoplanet detection via stellar brightness dip?',
-    },
-    targetDescription: DIAGRAM_CAPTIONS.transit,
-    correctItemId: 'transit',
+    fieldId: 'relativisticka-astrofyzika',
+    prompt: { sk: 'Vyberte schému, ktorá zobrazuje Schwarzschildovu čiernu dieru a fotónovú sféru:', en: 'Select the black hole & photon sphere diagram:' },
+    targetDescription: { sk: 'Horizont udalostí, fotónová sféra a akrečné zakrivenie časopriestoru', en: 'Event horizon & photon sphere' },
     items: [
-      { id: 'orbit', visualKind: 'orbit', label: { sk: 'Eliptická dráha', en: 'Elliptical orbit' }, caption: DIAGRAM_CAPTIONS.orbit },
-      { id: 'transit', visualKind: 'transit', label: { sk: 'Tranzitná krivka', en: 'Transit light curve' }, caption: DIAGRAM_CAPTIONS.transit },
-      { id: 'eclipse', visualKind: 'eclipse', label: { sk: 'Tieň zatmenia', en: 'Eclipse shadow' }, caption: DIAGRAM_CAPTIONS.eclipse },
-      { id: 'black-hole', visualKind: 'black-hole', label: { sk: 'Čierna diera', en: 'Black hole' }, caption: DIAGRAM_CAPTIONS['black-hole'] },
+      { id: 'img-orbit', visualKind: 'orbit', label: { sk: 'Eliptická Keplerova dráha', en: 'Elliptical orbit' }, caption: { sk: 'Ohnisko a perihélium', en: 'Focus & perihelion' } },
+      { id: 'img-bh', visualKind: 'black-hole', label: { sk: 'Horizont udalostí & fotónová sféra', en: 'Event horizon & photon sphere' }, caption: { sk: 'R_s = 2GM/c²', en: 'R_s = 2GM/c²' } },
+      { id: 'img-spec', visualKind: 'spectrum', label: { sk: 'Spojité a absorpčné spektrum', en: 'Optical spectrum' }, caption: { sk: '380–740 nm', en: '380–740 nm' } },
+      { id: 'img-trans', visualKind: 'transit', label: { sk: 'Svetelná krivka tranzitu', en: 'Transit light curve' }, caption: { sk: 'ΔF/F', en: 'Flux dip' } },
     ],
+    correctItemId: 'img-bh',
     explanation: {
-      sk: 'Tranzitná krivka ukazuje charakteristický plochý pokles jasnosti hviezdy ΔF/F = (Rp/R★)² počas prechodu planéty.',
-      en: 'The transit light curve displays the characteristic brightness dip during disk crossing.',
+      sk: 'Okolo horizontu udalostí (R_s = 2GM/c²) leží vo vzdialenosti 1.5 R_s fotónová sféra a okolo nej akrečný disk.',
+      en: 'A non-rotating black hole features an event horizon at R_s and photon sphere at 1.5 R_s.',
     },
   },
   {
-    id: 'showcase-calc',
+    id: 'comp-q7',
     type: 'calculation',
-    fieldId: 'exoplanety',
+    fieldId: 'optika-a-pristroje',
     prompt: {
-      sk: '7. [Astronomický výpočet] Exoplanéta má polomer Rp = 0.10 R★. O koľko percent klesne jasnosť hviezdy počas jej tranzitu? (Zadajte číslo v %)',
-      en: '7. [Calculation] An exoplanet has Rp = 0.10 R★. By what percentage does stellar brightness drop during transit?',
+      sk: 'Vypočítajte zväčšenie ďalekohľadu Bresser Spica 130/650 EQ3 (ohnisko f = 650 mm), ak použijete 10 mm okulár (bez Barlow):',
+      en: 'Calculate magnification for a 650 mm telescope with a 10 mm eyepiece:',
     },
-    formulaHint: 'ΔF / F (%) = (Rp / R★)² × 100',
-    unit: '%',
-    expectedValue: 1,
-    tolerancePercent: 5,
-    stepsSk: '(0.10)² = 0.01 = 1 % pokles jasnosti.',
-    stepsEn: '(0.10)² = 0.01 = 1% flux drop.',
+    formulaHint: 'M = f_objektívu / f_okulára',
+    unit: '×',
+    expectedValue: 65,
+    tolerancePercent: 1,
+    stepsSk: 'M = 650 mm / 10 mm = 65×',
+    stepsEn: 'M = 650 / 10 = 65x',
     explanation: {
-      sk: 'Hĺbka tranzitu závisí od štvorca pomeru polomerov: (0.10)² = 0.01 = 1 %.',
-      en: 'Transit depth scales with area ratio (Rp/R★)² = 1%.',
+      sk: 'Ohnisko 650 mm vydelíme ohniskom 10 mm okulára a dostaneme zväčšenie 65× (výstupná pupila 130/65 = 2.0 mm).',
+      en: 'Dividing 650 mm by 10 mm yields 65x magnification.',
     },
   },
   {
-    id: 'showcase-open',
+    id: 'comp-q8',
     type: 'open-ended',
-    fieldId: 'astronomicka-fotografia',
+    fieldId: 'galaxie-a-vesmir',
     prompt: {
-      sk: '8. [Otvorená odpoveď] Vysvetlite, prečo astrofotografi skladajú desiatky kratších expozícií a snímajú aj dark/flat kalibračné snímky.',
-      en: '8. [Open Ended] Explain why astrophotographers stack multiple exposures and capture dark/flat calibration frames.',
+      sk: 'Vlastnými slovami vysvetlite hlavný rozdiel medzi hmlovinou (napr. M42 v Orióne) a galaxiou (napr. M31 Andromeda).',
+      en: 'Explain the key difference between a nebula and a galaxy.',
     },
-    rubricKeywords: ['šum', 'snr', 'signál', 'kalibr', 'dark', 'flat', 'vinět', 'vinet'],
+    rubricKeywords: ['plyn', 'prach', 'hviezdy', 'galaxi'],
     sampleAnswer: {
-      sk: 'Skladanie N snímok zvyšuje pomer signálu k šumu (SNR ∝ √N). Dark snímky odstraňujú tepelný prúd senzora a flat snímky korigujú vinetáciu a prach v optike.',
-      en: 'Stacking improves SNR by √N, dark frames subtract thermal dark current, and flat frames correct vignetting and dust shadows.',
+      sk: 'Hmlovina je oblak medzihviezdneho plynu a prachu vnútri našej galaxie, zatiaľ čo galaxia je samostatný obrovský gravitačný systém miliárd hviezd, plynu, prachu a tmavej hmoty.',
+      en: 'A nebula is an interstellar gas and dust cloud inside a galaxy, while a galaxy is an entire gravitationally bound system of billions of stars and dark matter.',
     },
     explanation: {
-      sk: 'Dobrá odpoveď spomenie zlepšenie SNR pri skladaní a úlohu tepelného/optického čistenia cez dark a flat snímky.',
-      en: 'Key concepts: SNR improvement via stacking plus thermal/optical calibration.',
+      sk: 'Hmloviny majú rozmery rádovo jednotky až stovky svetelných rokov vnútri galaxie; galaxie majú desiatky až stovky tisíc svetelných rokov.',
+      en: 'Nebulae exist inside galaxies; galaxies contain billions of stars and vast dark matter halos.',
     },
   },
   {
-    id: 'showcase-problem',
+    id: 'comp-q9',
     type: 'scientific-problem',
     fieldId: 'vedecky-vyskum',
     prompt: {
-      sk: '9. [Riešenie vedeckého problému] Počas pozorovania v Arnutovciach klesla teplota na +4 °C a rosný bod je +3.8 °C. Obraz v teleskope náhle zoslabol a stratil kontrast. Čo je najpravdepodobnejšia príčina a riešenie?',
-      en: '9. [Scientific Problem Solving] At +4°C air temperature and +3.8°C dew point, telescope images suddenly dim and lose contrast. What happened?',
+      sk: 'Pozorujete v Arnutovciach (Bortle 4) nízko nad obzorom slabú galaxiu cez 4 mm okulár (162.5×) a obraz je príliš tmavý a rozmazaný. Aký postup zlepší pozorovanie?',
+      en: 'A faint galaxy looks too dim and blurry at 162.5x. Which scientific adjustment fixes this?',
     },
     options: [
-      { sk: 'Na sekundárnom zrkadle alebo okulári kondenzuje rosa (teplota ≈ rosný bod); treba použiť rosnicu alebo jemný ohrev.', en: 'Dew condensed on optics because temp ≈ dew point; use a dew shield or heater.' },
-      { sk: 'Zem sa v tej chvíli otočila mimo galaxie.', en: 'Earth rotated outside the galaxy.' },
-      { sk: 'Slnko náhle vyhaslo.', en: 'The Sun went dark.' },
-      { sk: 'Zväčšenie okulára sa spontánne zmenšilo na polovicu.', en: 'Eyepiece focal length halved spontaneously.' },
+      { sk: 'Pridať ešte 3× Barlow na 487.5×', en: 'Add a 3x Barlow for 487.5x' },
+      { sk: 'Prepnúť na 20 mm okulár (32.5×, výstupná pupila 4 mm) pre vyšší plošný jas a počkať na vyššiu výšku nad obzorom', en: 'Switch to 20 mm eyepiece (32.5x, 4 mm exit pupil) and wait for higher altitude' },
+      { sk: 'Zatvoriť hľadáčik a použiť farebný červený filter', en: 'Use a dark red filter' },
+      { sk: 'Pozorovať počas splnu pri zapnutom bielom svetle', en: 'Observe during full moon with white light' },
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation: {
-      sk: 'Keď teplota klesne k rosnému bodu (rozdiel < 1 °C), vodná para kondenzuje na chladnej optike, rozptyľuje svetlo a ničí kontrast.',
-      en: 'When temperature reaches dew point, moisture condenses on optical surfaces and scatters light.',
+      sk: 'Slabé plošné objekty vyžadujú nízke zväčšenie s väčšou výstupnou pupilou (3–5 mm) a čistejší vzduch vyššie nad obzorom (nižšia vzdušná hmota).',
+      en: 'Faint extended deep-sky objects need larger exit pupils and lower airmass higher above the horizon.',
     },
   },
   {
-    id: 'showcase-sim',
+    id: 'comp-q10',
     type: 'simulation-based',
-    fieldId: 'astrofyzika',
+    fieldId: 'exoplanety',
     prompt: {
-      sk: '10. [Otázka zo simulácie] V experimente Spektrum svetla zvýšte povrchovú teplotu hviezdy z 3 500 K na 10 000 K. Kam sa posunie maximum žiarenia λ_max?',
-      en: '10. [Simulation-Based] In the Light Spectrum experiment, raise stellar temperature from 3,500 K to 10,000 K. Where does the peak λ_max shift?',
+      sk: 'V Laboratóriu Orion nastavíte veľkosť exoplanéty na 1 R_Jup (~11.2 R_Zeme) pred hviezdou veľkosti Slnka (1 R☉). Čo uvidíte na simulovanej tranzitnej svetelnej krivke?',
+      en: 'In the exoplanet transit simulator with a Jupiter-sized planet around a solar-sized star, what happens to the light curve?',
     },
     simulationContext: {
-      sk: 'Overte v Laboratóriu Orion → Experiment so spektrom svetla (Wienov posunovací zákon).',
-      en: 'Verify in Virtual Lab → Light Spectrum simulator.',
+      sk: 'Simulácia tranzitu: R_p = 11.2 R⊕ (~0.10 R☉), R_★ = 1.00 R☉ → (R_p / R_★)² ≈ 0.01',
+      en: 'Transit simulation context: Rp/R★ ≈ 0.10',
     },
     options: [
-      { sk: 'Kratšie vlnové dĺžky (z infračervenej/červenej do modrej až UV)', en: 'Shorter wavelengths (from IR/red toward blue/UV)' },
-      { sk: 'Dlhšie vlnové dĺžky (do rádiového pásma)', en: 'Longer wavelengths (into radio bands)' },
-      { sk: 'Maximum zostane presne na 656 nm', en: 'Peak remains fixed at 656 nm' },
-      { sk: 'Spektrum úplne zmizne', en: 'Spectrum disappears' },
+      { sk: 'Jas hviezdy stúpne o 10 % počas prechodu', en: 'Star brightness increases by 10%' },
+      { sk: 'Jas hviezdy dočasne klesne približne o 1 % (10 000 ppm) v tvare symetrického priehlbu', en: 'Flux dips symmetrically by ~1% (10,000 ppm)' },
+      { sk: 'Tranzit nie je merateľný žiadnym fotometrom', en: 'Transit cannot be measured' },
+      { sk: 'Hviezda úplne zhasne na niekoľko dní', en: 'Star goes completely dark for days' },
     ],
-    correctIndex: 0,
+    correctIndex: 1,
     explanation: {
-      sk: 'Podľa Wienovho posunovacieho zákona λ_max = b / T: čím je hviezda horúcejšia, tým kratšiu vlnovú dĺžku má maximum jej vyžarovania (modrobiele hviezdy).',
-      en: 'By Wien’s Law λ_max = b/T, hotter stars peak at shorter, bluer wavelengths.',
+      sk: 'Pomer plôch kotúčov (0.10)² = 0.01 znamená 1 % pokles jasnosti, ktorý spoľahlivo detegujú aj amatérske CCD/CMOS kamery pri sledovaní tranzitov horúcich Jupiterov.',
+      en: 'Because (0.10)² = 0.01, a Jupiter-sized planet produces a clean ~1% transit dip.',
     },
   },
 ];
@@ -900,35 +470,222 @@ export const TEN_QUESTION_TYPES_SHOWCASE: InteractiveQuestion[] = [
 export const ACADEMY_EXAMS_V2: AcademyExam[] = [
   {
     id: 'exam-comprehensive',
-    title: {
-      sk: 'Komplexná maturitná / univerzitná skúška Akadémie Orion',
-      en: 'Orion Academy Comprehensive Exam',
-    },
+    title: { sk: 'Komplexná skúška Akadémie Orion (všetkých 10 typov otázok)', en: 'Comprehensive Orion Academy Exam (10 Question Types)' },
     description: {
-      sk: 'Overuje všetkých 10 typov interaktívnych otázok naprieč hlavnými odbormi (limit pre zloženie: 75 %).',
-      en: 'Covers all 10 interactive question types across core astronomy fields (75% pass threshold).',
+      sk: 'Oficiálna záverečná previerka vedomostí naprieč všetkými odbormi Akadémie Orion obsahujúca všetkých 10 typov interaktívnych úloh.',
+      en: 'Comprehensive assessment covering all 10 interactive question types across the academy.',
     },
-    passThreshold: 75,
+    passThreshold: 70,
     questions: [],
-    interactiveQuestions: TEN_QUESTION_TYPES_SHOWCASE,
+    interactiveQuestions: COMPREHENSIVE_10_QUESTIONS,
   },
-  ...ACADEMY_COURSES.map((course) => {
-    const courseLessons = ACADEMY_LESSONS.filter((l) => l.courseId === course.id);
-    const questions = courseLessons.map((l) => l.quiz[0]).filter(Boolean);
-    return {
-      id: `exam-course-${course.id}`,
-      courseId: course.id,
-      fieldId: getFieldForCourse(course.id),
-      title: {
-        sk: `Záverečná skúška kurzu ${course.id}: ${course.title.sk}`,
-        en: `Course ${course.id} Final Exam: ${course.title.en}`,
+  ...ACADEMY_COURSES.map<AcademyExam>((c) => ({
+    id: `exam-course-${c.id}`,
+    courseId: c.id,
+    fieldId: c.fieldId,
+    title: { sk: `Skúška ku kurzu ${c.id}: ${c.title.sk}`, en: `Course ${c.id} Exam: ${c.title.en}` },
+    description: c.description,
+    passThreshold: 70,
+    questions: [],
+    interactiveQuestions: [
+      {
+        id: `c${c.id}-q1`,
+        type: 'single-choice',
+        fieldId: c.fieldId,
+        prompt: {
+          sk: `Ktorá charakteristika najlepšie vystihuje zameranie kurzu „${c.title.sk}“?`,
+          en: `Which statement best summarizes "${c.title.en}"?`,
+        },
+        options: [
+          c.description,
+          { sk: 'Iba astrologická predpoveď bez fyzikálnych zákonov.', en: 'Non-scientific horoscopes.' },
+          { sk: 'Náhodné hádanie bez meraní a pozorovaní.', en: 'Random guessing without evidence.' },
+          { sk: 'Pozorovanie Slnka priamo cez okulár bez filtra.', en: 'Unfiltered solar viewing.' },
+        ],
+        correctIndex: 0,
+        explanation: { sk: `Kurz ${c.id} je systematicky postavený na overených astronomických princípoch: ${c.description.sk}`, en: c.description.en },
       },
-      description: {
-        sk: `10 otázok z celého kurzu „${course.title.sk}“. Úspešnosť ≥ 75 % odomyká certifikát kurzu.`,
-        en: `10 questions covering "${course.title.en}". Scoring ≥ 75% unlocks the course certificate.`,
+      {
+        id: `c${c.id}-q2`,
+        type: 'true-false',
+        fieldId: c.fieldId,
+        prompt: { sk: 'Overte vedecký princíp kurzu:', en: 'Verify the scientific principle:' },
+        statement: {
+          sk: `Pozorovania aj výpočty v odbore „${c.title.sk}“ musia brať do úvahy meracie neistoty, limity optiky a vplyv atmosféry.`,
+          en: `Observations in "${c.title.en}" require accounting for uncertainties and optical limits.`,
+        },
+        correctAnswer: true,
+        explanation: {
+          sk: 'Každé seriózne astronomické meranie uvádza chyby merania a podmienky pozorovania.',
+          en: 'Scientific astronomy always quantifies uncertainty and instrumental conditions.',
+        },
       },
-      passThreshold: 75,
-      questions,
-    };
-  }),
+      {
+        id: `c${c.id}-q3`,
+        type: 'open-ended',
+        fieldId: c.fieldId,
+        prompt: {
+          sk: `Popíšte vlastnými slovami jeden praktický poznatok z kurzu „${c.title.sk}“, ktorý využijete v praxi.`,
+          en: `Describe one practical takeaway from "${c.title.en}".`,
+        },
+        rubricKeywords: ['vesmír', 'pozorovan', 'hviezdy', 'teleskop', 'meran', 'fyzik', 'dráh', 'svetl'],
+        sampleAnswer: c.description,
+        explanation: c.description,
+      },
+    ],
+  })),
+];
+
+export interface AcademyPracticalTaskItem {
+  id: string;
+  fieldId: string;
+  difficulty: 'začiatočník' | 'pokročilý' | 'expert';
+  title: LocalizedText;
+  summary: LocalizedText;
+  steps: string[];
+  target: AcademyPracticalTarget;
+  linkedPageLabel: LocalizedText;
+}
+
+export const ACADEMY_PRACTICAL_TASKS: AcademyPracticalTaskItem[] = [
+  {
+    id: 'task-01-polaris',
+    fieldId: 'pozorovacia-astronomia',
+    difficulty: 'začiatočník',
+    title: { sk: 'Nájdenie Polárky a orientácia podľa Veľkého voza', en: 'Locate Polaris via the Big Dipper' },
+    summary: { sk: 'Overte výšku severného svetového pólu v Arnutovciach (~49°) priamo na virtuálnej mape oblohy.', en: 'Locate Polaris on the interactive sky chart.' },
+    steps: [
+      'Otvorte sekciu Obloha dnes a nastavte pohľad na sever.',
+      'Nájdite zadné dve hviezdy Veľkého voza (Merak a Dubhe) a predĺžte ich spojnicu 5×.',
+      'Overte výšku Polárky pre zemepisnú šírku Arnutoviec (48.99° N).',
+    ],
+    target: { page: 'aktualne-na-oblohe', skySection: 'hviezdy-suhvezdia', label: { sk: 'Obloha dnes', en: 'Sky Tonight' } },
+    linkedPageLabel: { sk: 'Otvoriť mapu oblohy', en: 'Open Sky Map' },
+  },
+  {
+    id: 'task-02-optics',
+    fieldId: 'optika-a-pristroje',
+    difficulty: 'začiatočník',
+    title: { sk: 'Výpočet optiky teleskopu Bresser Spica 130/650 EQ3', en: 'Calculate 130/650 Telescope Optics' },
+    summary: { sk: 'Otestujte kombinácie okulárov 20 mm, 10 mm, 4 mm a 3× Barlow šošovky pre dnešný seeing.', en: 'Test eyepiece and Barlow combinations in Orion Lab.' },
+    steps: [
+      'Prejdite do Laboratória Orion na modul ORION ASTRONOMY LAB.',
+      'Vypočítajte zväčšenie a výstupnú pupilu pre 20 mm a 10 mm okulár.',
+      'Skontrolujte, kedy 4 mm + 3× Barlow prekračuje limit 2×D (260×).',
+    ],
+    target: { page: 'orion-academy', academySection: 'lab', label: { sk: 'Laboratórium', en: 'Lab' } },
+    linkedPageLabel: { sk: 'Spustiť Laboratórium', en: 'Open Science Lab' },
+  },
+  {
+    id: 'task-03-moon-phase',
+    fieldId: 'slnecna-sustava',
+    difficulty: 'začiatočník',
+    title: { sk: 'Analýza dnešnej fázy Mesiaca a terminátora', en: 'Analyze Tonight’s Moon Phase' },
+    summary: { sk: 'Zistite aktuálne percento osvetlenia Mesiaca a vyberte ideálny čas na pozorovanie kráterov.', en: 'Inspect Moon illumination and lunar craters.' },
+    steps: [
+      'Otvorte podsekciu Planéty a Mesiac na stránke Obloha dnes.',
+      'Odčítajte fázu, osvetlenie a výšku Mesiaca nad obzorom.',
+      'Pri štvrtiach zamerajte 10 mm okulár na kráterové tiene pri terminátore.',
+    ],
+    target: { page: 'aktualne-na-oblohe', skySection: 'planety-mesiac', label: { sk: 'Planéty a Mesiac', en: 'Planets & Moon' } },
+    linkedPageLabel: { sk: 'Pozrieť Mesiac dnes', en: 'View Moon Tonight' },
+  },
+  {
+    id: 'task-04-m42',
+    fieldId: 'galaxie-a-vesmir',
+    difficulty: 'pokročilý',
+    title: { sk: 'Štúdium Veľkej hmloviny v Orióne (M42) v encyklopédii', en: 'Study M42 Orion Nebula in Encyclopedia' },
+    summary: { sk: 'Preskúmajte fyzikálne parametre, vzdialenosť a viditeľnosť hmloviny M42 pre 130 mm teleskop.', en: 'Inspect M42 catalog card and observing notes.' },
+    steps: [
+      'Otvorte Vesmírnu encyklopédiu s 1 006 objektmi.',
+      'Vyhľadajte M42 alebo kategóriu Hmloviny a zistite vzdialenosť v ly.',
+      'Porovnajte ju s galaxiou M31 Andromeda z hľadiska veľkosti a polohy.',
+    ],
+    target: { page: 'encyklopedia', encyclopediaCategory: 'hmloviny', label: { sk: 'Encyklopédia', en: 'Encyclopedia' } },
+    linkedPageLabel: { sk: 'Otvoriť Encyklopédiu', en: 'Open Encyclopedia' },
+  },
+  {
+    id: 'task-05-weather',
+    fieldId: 'pozorovacia-astronomia',
+    difficulty: 'začiatočník',
+    title: { sk: 'Vyhodnotenie reálnej oblačnosti a rosného bodu v Arnutovciach', en: 'Evaluate Live Cloud Cover & Dew Point' },
+    summary: { sk: 'Rozhodnite na základe živých dát Open-Meteo, či má dnes zmysel vykladať techniku na dvor.', en: 'Assess seeing, clouds, and dew point.' },
+    steps: [
+      'Prejdite do Plánovača pozorovania alebo sekcie Podmienky a počasie.',
+      'Skontrolujte oblačnosť pod 30 % a rozdiel teploty voči rosnému bodu.',
+      'Pripravte si vyhrievací pásik alebo rosnicu, ak je rozdiel < 2 °C.',
+    ],
+    target: { page: 'pozorovanie-astrofotografia', observingSection: 'planovac', label: { sk: 'Plánovač', en: 'Planner' } },
+    linkedPageLabel: { sk: 'Otvoriť Plánovač noci', en: 'Open Night Planner' },
+  },
+  {
+    id: 'task-06-astro500',
+    fieldId: 'astrofotografia',
+    difficulty: 'pokročilý',
+    title: { sk: 'Plánovanie širokouhlej expozície Mliečnej cesty (Pravidlo 500)', en: 'Plan Milky Way Exposure (Rule of 500)' },
+    summary: { sk: 'Vypočítajte maximálnu dĺžku expozície bez rozmazania hviezd pre objektív 24 mm a 50 mm.', en: 'Compute maximum untrailed exposure times.' },
+    steps: [
+      'V Laboratóriu Orion otvorte kalkulačku pravidla 500.',
+      'Zadajte ohnisko 24 mm a crop faktor 1.5 (APS-C).',
+      'Zaznamenajte bezpečný expozičný čas (~13.8 s) do pozorovacieho denníka.',
+    ],
+    target: { page: 'pozorovanie-astrofotografia', observingSection: 'sprievodca', label: { sk: 'Astrofoto', en: 'Astrophoto' } },
+    linkedPageLabel: { sk: 'Sprievodca astrofoto', en: 'Astrophoto Guide' },
+  },
+  {
+    id: 'task-07-kepler',
+    fieldId: 'nebeska-mechanika',
+    difficulty: 'pokročilý',
+    title: { sk: 'Overenie 2. a 3. Keplerovho zákona pre kométu', en: 'Verify Kepler’s 2nd & 3rd Laws for Comets' },
+    summary: { sk: 'Vyskúšajte excentricitu e = 0.75 v Keplerovej simulácii a sledujte pomer rýchlosti v perihéliu vs. aféliu.', en: 'Test high-eccentricity orbits in the simulator.' },
+    steps: [
+      'V Laboratóriu Orion vyberte simuláciu Pohyb planét / Obežné dráhy.',
+      'Nastavte e = 0.75 a a = 3.0 AU.',
+      'Porovnajte rýchlosť v najbližšom a najvzdialenejšom bode dráhy.',
+    ],
+    target: { page: 'orion-academy', academySection: 'lab', label: { sk: 'Simulátor', en: 'Simulator' } },
+    linkedPageLabel: { sk: 'Spustiť simuláciu dráh', en: 'Launch Orbit Simulator' },
+  },
+  {
+    id: 'task-08-solar-safety',
+    fieldId: 'slnecna-fyzika',
+    difficulty: 'začiatočník',
+    title: { sk: 'Bezpečnostný protokol pred denným pozorovaním Slnka', en: 'Pre-Observation Solar Safety Checklist' },
+    summary: { sk: 'Prejdite všetky povinné kroky kontroly slnečného filtra AstroSolar OD 5.0 a hľadáčika.', en: 'Review mandatory solar filter safety procedures.' },
+    steps: [
+      'Skontrolujte fóliu AstroSolar proti svetlu na prípadné dierky alebo trhliny.',
+      'Pevne zaistite objímku filtra na predný koniec tubusu Bresser 130/650.',
+      'Zložte alebo zakryte optický hľadáčik skôr, než namierite tubus k Slnku.',
+    ],
+    target: { page: 'pravidla', label: { sk: 'Pravidlá', en: 'Rules' } },
+    linkedPageLabel: { sk: 'Otvoriť bezpečnostné pravidlá', en: 'Open Safety Rules' },
+  },
+  {
+    id: 'task-09-exoplanet',
+    fieldId: 'exoplanety',
+    difficulty: 'expert',
+    title: { sk: 'Modelovanie tranzitnej svetelnej krivky exoplanéty', en: 'Model an Exoplanet Transit Curve' },
+    summary: { sk: 'Odvoďte veľkosť exoplanéty z hĺbky poklesu jasnosti hviezdy a skontrolujte jej obývateľnú zónu.', en: 'Derive planet radius from simulated flux dips.' },
+    steps: [
+      'Spustite experiment Exoplanéty v Laboratóriu Orion.',
+      'Nastavte polomer planéty na 1 R⊕ a porovnajte signál so super-Zemou (2.5 R⊕).',
+      'Zistite, pri akej vzdialenosti AU sa teplota drží v konzervatívnej obývateľnej zóne.',
+    ],
+    target: { page: 'orion-academy', academySection: 'lab', label: { sk: 'Exoplanéty Lab', en: 'Exoplanets Lab' } },
+    linkedPageLabel: { sk: 'Otvoriť model exoplanét', en: 'Open Exoplanet Model' },
+  },
+  {
+    id: 'task-10-bortle',
+    fieldId: 'vedecky-vyskum',
+    difficulty: 'expert',
+    title: { sk: 'Porovnanie svetelného znečistenia a limitnej magnitúdy', en: 'Light Pollution & Limiting Magnitude Study' },
+    summary: { sk: 'Zmerajte vplyv triedy Bortle 4 (Arnutovce) oproti mestskej oblohe Bortle 8 na dosah ďalekohľadu.', en: 'Compare Bortle 4 vs Bortle 8 limiting magnitudes.' },
+    steps: [
+      'Pozrite mapu svetelného znečistenia v sekcii Pozorovanie.',
+      'V kalkulačke Akadémie porovnajte limitnú magnitúdu pre Bortle 4 a Bortle 8.',
+      'Zapíšte záver ako základ vášho výskumného projektu v sekcii Vedecké projekty.',
+    ],
+    target: { page: 'pozorovanie-astrofotografia', observingSection: 'svetelne-znecistenie', label: { sk: 'Svetelné znečistenie', en: 'Light Pollution' } },
+    linkedPageLabel: { sk: 'Mapa Bortle triedy', en: 'View Bortle Map' },
+  },
 ];

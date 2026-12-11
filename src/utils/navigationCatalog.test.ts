@@ -12,7 +12,7 @@ import {
 import { buildAppHash, parseAppLocation } from './appRouting';
 
 test('Navigation Catalog: every page and search target has valid non-empty metadata and round-trips hash routing', () => {
-  assert.ok(NAV_PAGE_CATALOG.length >= 16);
+  assert.ok(NAV_PAGE_CATALOG.length >= 12);
   for (const target of ALL_NAV_SEARCH_TARGETS) {
     assert.ok(target.label.trim().length > 0, `Empty label for ${target.id}`);
     assert.ok(target.description.trim().length > 0, `Empty desc for ${target.id}`);
@@ -66,14 +66,6 @@ test('Breadcrumbs: builds clickable multi-level hierarchies for deep sub-routes'
   assert.equal(skyTrail[1]?.page, 'aktualne-na-oblohe');
   assert.equal(skyTrail[2]?.label, 'Planéty a Mesiac');
   assert.equal(skyTrail[2]?.isCurrent, true);
-
-  const lessonTrail = buildBreadcrumbs({
-    currentPage: 'lesson-detail',
-    lessonId: 15,
-  });
-  assert.equal(lessonTrail.length, 3);
-  assert.equal(lessonTrail[1]?.page, 'orion-academy');
-  assert.equal(lessonTrail[2]?.label, 'Lekcia 15');
 
   const magArticleTrail = buildBreadcrumbs({
     currentPage: 'magazin',

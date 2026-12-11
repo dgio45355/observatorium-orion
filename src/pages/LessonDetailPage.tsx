@@ -6,18 +6,13 @@ import { pickText } from '../data/academy/i18n';
 import { AcademyDepthLevel, AcademyLanguage } from '../types/academy';
 import { NavigateFn } from '../types/navigation';
 import { calculateQuizScore } from '../utils/authValidation';
-import { ACADEMY_PASS_THRESHOLD, getAcademyGrade } from '../utils/academyLogic';
 import { getLocalAcademyProgress, recordLessonQuizResult } from '../utils/academySyncService';
 import { evaluateInteractiveQuizBatch, QuestionResponseValue } from '../utils/academyQuizEngine';
-import { loadAcademyV2State, saveAcademyV2State, setAcademyPreferences } from '../utils/academyState';
-import { getCourseMissionMeta, getLearningLevelForLesson } from '../utils/orionPlanetariumCore';
+import { loadAcademyV2State, saveAcademyV2State } from '../utils/academyState';
 import { AcademyDiagramRenderer } from '../components/academy/AcademyDiagramRenderer';
 import { InteractiveQuestionCard } from '../components/academy/InteractiveQuestionCard';
-import { OrionPlanetarium3D } from '../components/academy/OrionPlanetarium3D';
 import { OrionMarkdownRenderer } from '../components/ai/OrionMarkdownRenderer';
 import { askOrionAiStream } from '../utils/aiAssistant';
-
-type LessonStudioModality = 'article' | 'simulations' | 'workbench' | 'planetarium';
 
 interface LessonDetailPageProps {
   lessonId?: number;
@@ -29,10 +24,6 @@ export function LessonDetailPage({ lessonId = 1, onNavigate }: LessonDetailPageP
   const course = ACADEMY_COURSES.find((c) => c.id === lesson.courseId) || ACADEMY_COURSES[0];
   const fieldId = getFieldForLesson(lesson);
   const field = ACADEMY_STUDY_FIELDS.find((f) => f.id === fieldId);
-  const missionMeta = getCourseMissionMeta(lesson.courseId);
-  const levelMeta = getLearningLevelForLesson(lesson.id);
-
-  const [studioMode, setStudioMode] = useState<LessonStudioModality>('article');
 
   const [v2State, setV2State] = useState(() => loadAcademyV2State());
   const [depth, setDepth] = useState<AcademyDepthLevel>(v2State.defaultDepth || 'extended');
@@ -127,7 +118,7 @@ export function LessonDetailPage({ lessonId = 1, onNavigate }: LessonDetailPageP
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <button
             type="button"
-            onClick={() => onNavigate('orion-academy')}
+            onClick={() => onNavigate('orion-academy', { academySection: 'courses' })}
             className="inline-flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer text-sm font-medium"
           >
             <span className="material-symbols-outlined text-base">arrow_back</span>
@@ -161,10 +152,8 @@ export function LessonDetailPage({ lessonId = 1, onNavigate }: LessonDetailPageP
       {/* Article Container */}
       <article className="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-9 w-full">
         {/* Header */}
-        <header className="flex flex-col gap-3 border-b border-outline-variant/20 pb-6">
+        <header className="flex flex-col gap-3 border-b border-outline-variant/20 pb-7">
           <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-on-surface-variant">
-            <span className="text-primary font-semibold">{levelMeta.nameSk} · {missionMeta.missionCode}</span>
-            <span aria-hidden="true">·</span>
             <span className="text-primary font-semibold">Lekcia {lesson.id}</span>
             <span aria-hidden="true">·</span>
             <span>{course.title[lang === 'en' ? 'en' : 'sk']}</span>
@@ -179,106 +168,7 @@ export function LessonDetailPage({ lessonId = 1, onNavigate }: LessonDetailPageP
           <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed">
             {lesson.intro[lang === 'en' ? 'en' : 'sk']}
           </p>
-
-          {/* 4-Modality Study Studio Tabs */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-3" role="tablist" aria-label="4 režimy študijného štúdia lekcie">
-            {[
-              { id: 'article' as LessonStudioModality, label: '1. Odborný článok & schémy', icon: 'article' },
-              { id: 'simulations' as LessonStudioModality, label: '2. Interaktívne úlohy & cvičenia', icon: 'quiz' },
-              { id: 'workbench' as LessonStudioModality, label: '3. Vedecké pracovisko & vzorce', icon: 'functions' },
-              { id: 'planetarium' as LessonStudioModality, label: '4. Scéna 3D planetária', icon: '3d_rotation' },
-            ].map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="tab"
-                aria-selected={studioMode === m.id}
-                onClick={() => setStudioMode(m.id)}
-                className={`px-3 py-2.5 rounded-xl text-xs font-semibold border flex items-center gap-2 cursor-pointer transition-colors ${
-                  studioMode === m.id
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-[#0D1323] text-on-surface-variant border-outline-variant/25 hover:text-on-surface'
-                }`}
-              >
-                <span className="material-symbols-outlined text-base shrink-0" aria-hidden="true">{m.icon}</span>
-                <span className="truncate">{m.label}</span>
-              </button>
-            ))}
-          </div>
         </header>
-
-        {studioMode === 'planetarium' && (
-          <section className="flex flex-col gap-3">
-            <OrionPlanetarium3D
-              initialSimId={missionMeta.simId}
-              reducedMotion={Boolean(v2State.reducedMotion)}
-              onToggleReducedMotion={(next) => {
-                const updated = setAcademyPreferences(v2State, { reducedMotion: next });
-                setV2State(updated);
-              }}
-              onNavigate={onNavigate}
-              compact
-            />
-          </section>
-        )}
-
-        {studioMode === 'workbench' && (
-          <section className="bg-[#0D1323] p-6 rounded-2xl border border-electric/30 flex flex-col gap-4">
-            <h2 className="font-headline-md text-xl text-electric">
-              Vedecké pracovisko lekcie: fyzikálne zákony, vzorce a odborné zdroje
-            </h2>
-            {depthLayers.expert.physicalLaws && (
-              <ul className="list-disc list-inside text-sm text-on-surface-variant space-y-1">
-                {depthLayers.expert.physicalLaws.map((law, i) => (
-                  <li key={i}>{law}</li>
-                ))}
-              </ul>
-            )}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {(depthLayers.expert.formulas || []).map((f, idx) => (
-                <div key={idx} className="bg-[#060913] p-4 rounded-xl border border-outline-variant/25 flex flex-col gap-1.5">
-                  <span className="text-xs font-mono text-primary">{pickText(f.name, lang)}</span>
-                  <code className="text-sm font-mono text-electric">{f.expression}</code>
-                  <span className="text-[11px] text-on-surface-variant">{pickText(f.variables, lang)}</span>
-                </div>
-              ))}
-            </div>
-            {depthLayers.expert.scientificSources && (
-              <div className="pt-2 border-t border-outline-variant/20 text-xs flex flex-wrap gap-3">
-                <span className="text-on-surface-variant font-mono">Overené zdroje:</span>
-                {depthLayers.expert.scientificSources.map((src) => (
-                  <a
-                    key={src.url}
-                    href={src.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-electric hover:underline font-mono"
-                  >
-                    {src.label} ↗
-                  </a>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-
-        {studioMode === 'simulations' && (
-          <section className="bg-[#0D1323] p-5 rounded-2xl border border-outline-variant/25 flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-headline-md text-lg text-on-surface">
-                Schéma javu & rýchly prechod do laboratórií
-              </h2>
-              <button
-                type="button"
-                onClick={() => onNavigate('orion-academy')}
-                className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold cursor-pointer"
-              >
-                Otvoriť 4 prepojené laboratóriá →
-              </button>
-            </div>
-            <AcademyDiagramRenderer type={activeLayer.diagramType} />
-          </section>
-        )}
 
         {/* Objectives */}
         <section className="bg-surface-container-low p-6 rounded-2xl border border-outline-variant/20 flex flex-col gap-3">
@@ -395,7 +285,7 @@ export function LessonDetailPage({ lessonId = 1, onNavigate }: LessonDetailPageP
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('orion-academy')}
+              onClick={() => onNavigate('orion-academy', { academySection: 'lab' })}
               className="px-4 py-2 rounded-xl bg-surface-container border border-outline-variant/30 text-xs text-on-surface cursor-pointer"
             >
               Prejsť do Laboratória Orion
@@ -607,12 +497,10 @@ export function LessonDetailPage({ lessonId = 1, onNavigate }: LessonDetailPageP
         {/* Final Lesson Evaluation Test (Records completion) */}
         <section className="flex flex-col gap-6 pt-6 border-t border-outline-variant/20">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-headline-md text-2xl text-on-surface">
-              Záverečný test lekcie (min. {ACADEMY_PASS_THRESHOLD} %)
-            </h2>
+            <h2 className="font-headline-md text-2xl text-on-surface">Záverečný test lekcie</h2>
             {isCompleted && (
               <span className="text-xs font-mono text-emerald-400 font-semibold">
-                Lekcia úspešne splnená (≥ {ACADEMY_PASS_THRESHOLD} %) ✓
+                Lekcia úspešne splnená (≥ 70 %) ✓
               </span>
             )}
           </div>
@@ -620,15 +508,12 @@ export function LessonDetailPage({ lessonId = 1, onNavigate }: LessonDetailPageP
           {quizScore !== null && (
             <div
               className={`p-4 rounded-xl border text-xs font-mono tabular-nums ${
-                quizScore >= ACADEMY_PASS_THRESHOLD
+                quizScore >= 70
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                   : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
               }`}
             >
-              Najlepšia úspešnosť v teste: {quizScore} % (známka {getAcademyGrade(quizScore).letter}) ·{' '}
-              {quizScore >= ACADEMY_PASS_THRESHOLD
-                ? 'Splnené'
-                : `Na splnenie je potrebných ≥ ${ACADEMY_PASS_THRESHOLD} %`}
+              Najlepšia úspešnosť v teste: {quizScore} % · {quizScore >= 70 ? 'Splnené' : 'Na splnenie je potrebných ≥ 70 %'}
             </div>
           )}
 
@@ -714,7 +599,7 @@ export function LessonDetailPage({ lessonId = 1, onNavigate }: LessonDetailPageP
                     if (nextLesson) {
                       onNavigate('lesson-detail', { lessonId: nextLesson.id });
                     } else {
-                      onNavigate('orion-academy');
+                      onNavigate('orion-academy', { academySection: 'courses' });
                     }
                   }}
                   className="px-6 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold cursor-pointer"

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Lang } from '../types/encyclopedia';
 import { NavigateFn } from '../types/navigation';
-import { UserProfile } from '../types/academy';
+import { UserProfile } from '../types/user';
 
 interface CommunityProfilesPageProps {
   onNavigate: NavigateFn;
@@ -15,7 +15,7 @@ const CURATED_COMMUNITY_PROFILES: UserProfile[] = [
     role: 'admin',
     bio: 'Oficiálne sídlo a administrátorské centrum Observatória Orion v Arnutovciach.',
     location: 'Arnutovce, Slovensko',
-    astronomyInterests: ['Verejné pozorovania', 'Orion Academy', 'Astrofotografia'],
+    astronomyInterests: ['Verejné pozorovania', 'Astrofotografia', 'Nočná obloha'],
     isPublic: true,
     createdAt: '2025-01-01T10:00:00Z',
   },
@@ -28,7 +28,7 @@ export function CommunityProfilesPage({ onNavigate }: CommunityProfilesPageProps
   const filteredProfiles = CURATED_COMMUNITY_PROFILES.filter(p =>
     p.displayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.astronomyInterests?.some(i => i.toLowerCase().includes(searchTerm.toLowerCase()))
+    p.astronomyInterests?.some((i: string) => i.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   return (
@@ -112,7 +112,7 @@ export function CommunityProfilesPage({ onNavigate }: CommunityProfilesPageProps
 
               {user.astronomyInterests && user.astronomyInterests.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-2 border-t border-outline-variant/20">
-                  {user.astronomyInterests.map((interest, i) => (
+                  {user.astronomyInterests.map((interest: string, i: number) => (
                     <span
                       key={i}
                       className="px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface-variant font-mono text-xs border border-outline-variant/30"

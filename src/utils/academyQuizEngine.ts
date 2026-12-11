@@ -257,7 +257,7 @@ export function evaluateInteractiveQuizBatch(
     scorePct,
     correctCount: exactCorrect,
     totalCount,
-    passed: scorePct >= 75,
+    passed: scorePct >= 70,
   };
 }
 

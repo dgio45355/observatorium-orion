@@ -6,7 +6,7 @@ import {
 } from '../types/academy';
 import { BilingualText } from '../types/encyclopedia';
 
-export const ACADEMY_PASS_THRESHOLD = 75;
+export const ACADEMY_PASS_THRESHOLD = 70;
 
 export interface AcademyGradeResult {
   letter: AcademyGradeLetter;
@@ -17,7 +17,7 @@ export interface AcademyGradeResult {
 
 /**
  * Jednotná hodnotiaca stupnica Orion Academy:
- * A: 90-100 %, B: 80-89 %, C: 75-79 %, D: 0-74 % (neúspešné, vyžaduje opakovanie)
+ * A: 90-100 %, B: 80-89 %, C: 70-79 %, D: 0-69 % (neúspešné, vyžaduje opakovanie)
  */
 export function getAcademyGrade(scorePct: number): AcademyGradeResult {
   const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(scorePct) ? scorePct : 0)));
@@ -38,7 +38,7 @@ export function getAcademyGrade(scorePct: number): AcademyGradeResult {
       badgeTone: 'sky',
     };
   }
-  if (score >= 75) {
+  if (score >= 70) {
     return {
       letter: 'C',
       passed: true,
@@ -90,8 +90,8 @@ export function getStudyRecommendation(params: {
   }
   if (grade.letter === 'C') {
     return {
-      sk: `Test ste úspešne zložili nad hranicou 75 %, no odporúčame ešte raz prečítať odborný výklad a kľúčové pojmy témy „${params.topicTitle.sk}“.${missedListSk}`,
-      en: `You passed above the 75% threshold, though we recommend reviewing the core explanation and glossary of "${params.topicTitle.en}".${missedListEn}`,
+      sk: `Test ste úspešne zložili nad hranicou 70 %, no odporúčame ešte raz prečítať odborný výklad a kľúčové pojmy témy „${params.topicTitle.sk}“.${missedListSk}`,
+      en: `You passed above the 70% threshold, though we recommend reviewing the core explanation and glossary of "${params.topicTitle.en}".${missedListEn}`,
     };
   }
 
@@ -103,8 +103,8 @@ export function getStudyRecommendation(params: {
     : '';
 
   return {
-    sk: `Pre splnenie lekcie „${params.topicTitle.sk}“ je potrebných aspoň 75 %. Odporúčame preštudovať vedecké fakty, slovník pojmov a zopakovať si kvíz.${missedListSk}${safetyExtraSk}`,
-    en: `At least 75% is required to pass "${params.topicTitle.en}". Review the scientific facts, key terms, and retake the quiz.${missedListEn}${safetyExtraEn}`,
+    sk: `Pre splnenie lekcie „${params.topicTitle.sk}“ je potrebných aspoň 70 %. Odporúčame preštudovať vedecké fakty, slovník pojmov a zopakovať si kvíz.${missedListSk}${safetyExtraSk}`,
+    en: `At least 70% is required to pass "${params.topicTitle.en}". Review the scientific facts, key terms, and retake the quiz.${missedListEn}${safetyExtraEn}`,
   };
 }
 
@@ -204,8 +204,8 @@ export const ACADEMY_BADGES: AcademyBadgeDefinition[] = [
     icon: 'footprint',
     title: { sk: 'Prvý krok', en: 'First Step' },
     description: {
-      sk: 'Dokončite prvú lekciu v Orion Academy (≥ 75 %).',
-      en: 'Complete your first Orion Academy lesson (≥ 75%).',
+      sk: 'Dokončite prvú lekciu v Orion Academy (≥ 70 %).',
+      en: 'Complete your first Orion Academy lesson (≥ 70%).',
     },
     target: 1,
   },
@@ -244,8 +244,8 @@ export const ACADEMY_BADGES: AcademyBadgeDefinition[] = [
     icon: 'military_tech',
     title: { sk: 'Majster akadémie', en: 'Academy Master' },
     description: {
-      sk: 'Dokončite všetkých 100 lekcií a zložte záverečnú skúšku akadémie (≥ 75 %).',
-      en: 'Complete all 100 lessons and pass the comprehensive Academy Final Exam (≥ 75%).',
+      sk: 'Dokončite všetkých 100 lekcií a zložte záverečnú skúšku akadémie (≥ 70 %).',
+      en: 'Complete all 100 lessons and pass the comprehensive Academy Final Exam (≥ 70%).',
     },
     target: 101,
   },

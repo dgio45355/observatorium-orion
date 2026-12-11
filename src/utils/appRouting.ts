@@ -1,3 +1,4 @@
+import { AcademySectionId } from '../types/academy';
 import {
   CommunitySubSection,
   MainPageId,
@@ -9,12 +10,13 @@ import {
 
 export interface ParsedRoute {
   page: MainPageId;
-  lessonId?: number;
   username?: string;
   skySection?: SkySubSection;
   skyTargetArticleId?: string;
   observingSection?: ObservingSubSection;
   communitySection?: CommunitySubSection;
+  academySection?: AcademySectionId;
+  lessonId?: number;
   encyclopediaArticleId?: string;
   encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
   encyclopediaCategory?: string;
@@ -39,12 +41,28 @@ const VALID_PAGES: MainPageId[] = [
   'galeria',
   'encyklopedia',
   'magazin',
-  'pravidla',
-  'kontakt',
   'orion-academy',
   'lesson-detail',
+  'pravidla',
+  'kontakt',
   'profil',
   'komunita-profilov',
+];
+
+const VALID_ACADEMY_SECTIONS: AcademySectionId[] = [
+  'overview',
+  'fields',
+  'courses',
+  'my-study',
+  'exams',
+  'lab',
+  'practical',
+  'library',
+  'ai-teacher',
+  'projects',
+  'certificates',
+  'achievements',
+  'settings',
 ];
 
 const VALID_SKY_SECTIONS: SkySubSection[] = [
@@ -101,9 +119,6 @@ export function buildAppHash(rawPage: MainPageId, options?: NavigateOptions): st
   if (page === 'profil') {
     return options?.username ? `#profil/${encodeURIComponent(options.username)}` : '#profil';
   }
-  if (page === 'lesson-detail') {
-    return `#lekcia/${options?.lessonId || 1}`;
-  }
   if (page === 'magazin') {
     if (options?.magazineView === 'article' && options.magazineSlug) {
       return `#magazin/clanok/${encodeURIComponent(options.magazineSlug)}`;
@@ -148,6 +163,12 @@ export function buildAppHash(rawPage: MainPageId, options?: NavigateOptions): st
     return options?.communitySection && options.communitySection !== 'prehlad'
       ? `#komunita/${options.communitySection}`
       : '#komunita';
+  }
+  if (page === 'orion-academy') {
+    return options?.academySection ? `#orion-academy/${options.academySection}` : '#orion-academy';
+  }
+  if (page === 'lesson-detail') {
+    return `#lesson-detail/${options?.lessonId ?? 1}`;
   }
   if (page === 'kontakt') {
     return options?.program ? `#kontakt?program=${encodeURIComponent(options.program)}` : '#kontakt';
@@ -283,6 +304,26 @@ export function parseAppLocation(
     return { page: 'komunita' };
   }
 
+  if (first === 'orion-academy' || first === 'akademia-orion') {
+    const sub = (segments[1] || '').toLowerCase();
+    if ((sub === 'lekcia' || sub === 'lesson') && segments[2]) {
+      const parsedLesson = Number(segments[2]);
+      if (Number.isFinite(parsedLesson) && parsedLesson >= 1) {
+        return { page: 'lesson-detail', lessonId: Math.min(100, Math.round(parsedLesson)) };
+      }
+    }
+    if (sub && VALID_ACADEMY_SECTIONS.includes(sub as AcademySectionId)) {
+      return { page: 'orion-academy', academySection: sub as AcademySectionId };
+    }
+    return { page: 'orion-academy' };
+  }
+
+  if (first === 'lesson-detail') {
+    const rawId = Number(segments[1]);
+    const lessonId = Number.isFinite(rawId) && rawId >= 1 ? Math.min(100, Math.round(rawId)) : 1;
+    return { page: 'lesson-detail', lessonId };
+  }
+
   if (first === 'rezervacie' || first === 'kontakt') {
     const rawProgram = hashParams.get('program') || searchParams.get('program');
     if (rawProgram && VALID_PROGRAMS.includes(rawProgram as ProgramId)) {
@@ -291,16 +332,6 @@ export function parseAppLocation(
     return { page: 'kontakt' };
   }
 
-  if (first === 'akademia' || first === 'academy') {
-    return { page: 'orion-academy' };
-  }
-  if (first === 'lekcia' || first === 'lesson' || first === 'lesson-detail') {
-    const id = segments[1] ? parseInt(segments[1], 10) : undefined;
-    return {
-      page: 'lesson-detail',
-      lessonId: id && !isNaN(id) && id >= 1 && id <= 100 ? id : 1,
-    };
-  }
   if (first === 'profil' || first === 'profile') {
     const username = segments[1] ? decodeURIComponent(segments[1].trim()) : undefined;
     return username ? { page: 'profil', username } : { page: 'profil' };

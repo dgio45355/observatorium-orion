@@ -7,7 +7,6 @@ export const BRESSER_130_CONFIG = {
   focalRatio: 5.0,
   eyepiecesMm: [20, 10, 4] as const,
   barlow: 3.0,
-  barlowOptions: [1.0, 2.0, 3.0] as const,
   locationNameSk: 'Arnutovce (48.99° SŠ, 20.53° VD)',
   defaultBortle: 4,
 };
@@ -330,45 +329,3 @@ export function getNightSkyOrientationGuides(): NightSkyOrientationGuide[] {
     },
   ];
 }
-
-export interface EyepieceComparisonRow {
-  eyepieceMm: number;
-  barlowFactor: number;
-  labelSk: string;
-  magnification: number;
-  exitPupilMm: number;
-  tfovDeg: number;
-  tfovArcmin: number;
-  isOverUsefulLimit: boolean;
-  idealTargetSk: string;
-}
-
-export function buildBresserEyepieceMatrix(
-  apertureMm = BRESSER_130_CONFIG.apertureMm,
-  focalLengthMm = BRESSER_130_CONFIG.focalLengthMm,
-  afovDeg = 50
-): EyepieceComparisonRow[] {
-  const rows: EyepieceComparisonRow[] = [];
-  for (const barlowFactor of BRESSER_130_CONFIG.barlowOptions) {
-    for (const eyepieceMm of BRESSER_130_CONFIG.eyepiecesMm) {
-      const mag = calculateMagnification(eyepieceMm, barlowFactor, focalLengthMm, apertureMm);
-      const tfov = calculateTrueFieldOfView(afovDeg, mag.magnification);
-      rows.push({
-        eyepieceMm,
-        barlowFactor,
-        labelSk:
-          barlowFactor === 1
-            ? `${eyepieceMm} mm bez Barlow`
-            : `${eyepieceMm} mm + ${barlowFactor}× Barlow`,
-        magnification: mag.magnification,
-        exitPupilMm: mag.exitPupilMm,
-        tfovDeg: tfov.tfovDeg,
-        tfovArcmin: tfov.tfovArcmin,
-        isOverUsefulLimit: mag.isOverUsefulLimit,
-        idealTargetSk: mag.idealTargetSk,
-      });
-    }
-  }
-  return rows;
-}
-

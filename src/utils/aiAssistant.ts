@@ -1,7 +1,5 @@
 import { ENCYCLOPEDIA_ARTICLES } from '../data/encyclopediaDatabase';
 import { WeatherState } from '../data/observatoryData';
-import { ACADEMY_STUDY_FIELDS } from '../data/academy/fields';
-import { ACADEMY_FORMULA_COLLECTION, ACADEMY_GLOSSARY_ITEMS } from '../data/academy/libraryData';
 import { isStorageAllowed } from './cookieConsent';
 import { ImageMetricsResult } from './imageAnalyzer';
 import {
@@ -18,7 +16,6 @@ import {
   normalizeTextForSearch,
   OrionAiMode,
   ParsedDataSummary,
-  searchAcademyContext,
   searchEncyclopediaSmart,
   SuggestedNavLink,
   TeacherDepthPreference,
@@ -390,38 +387,29 @@ function buildComprehensiveDeterministicFallback(params: {
   // 8. Teacher mode behaviors
   if (mode === 'teacher') {
     if (isLessonTutorContext) {
-      const academyHits = searchAcademyContext(`${prompt} ${context}`);
       const depthLabel = depth === 'brief' ? 'Zjednodušené vysvetlenie' : depth === 'expert' ? 'Odborný astrofyzikálny výklad' : 'Štandardný pedagogický výklad';
-      const lessonLine = context.split('.')[0] || 'Aktuálna lekcia Akadémie Orion';
+      const lessonLine = context.split('.')[0] || 'Téma astronómie';
       const isFormulaAsk = /vzorec|vzorc|matemat|fyzikal/.test(norm);
       const isQuizPrep = /test|kviz|spoiler|sustredit/.test(norm);
 
       if (isQuizPrep) {
         parts.push(
           [
-            `### Príprava na záverečný test (${lessonLine})`,
-            `Bez prezradenia presných odpovedí sa pred testom zamerajte na tri kľúčové body:`,
-            `1. **Definície a vzťahy:** Overte si význam odborných pojmov v tejto lekcii — test často overuje pochopenie príčiny javu, nie iba memorovanie názvov.`,
-            `2. **Fyzikálna intuícia:** Vyskúšajte si príslušný model v *Laboratóriu Orion* a sledujte, ako sa výstup mení pri zdvojnásobení alebo zmenšení vstupných parametrov.`,
-            `3. **Kontext lekcie:** ${context}`,
+            `### Príprava na test (${lessonLine})`,
+            `Zamerajte sa na kľúčové body:`,
+            `1. **Definície a vzťahy:** Overte si význam odborných pojmov — pochopenie príčiny javu, nie iba memorovanie názvov.`,
+            `2. **Fyzikálna intuícia:** Sledujte, ako sa javy menia pri zmene parametrov.`,
+            `3. **Kontext:** ${context}`,
           ].join('\n\n')
         );
       } else if (isFormulaAsk) {
-        const queryNorm = normalizeTextForSearch(`${prompt} ${context}`);
-        const matchedFormulas = ACADEMY_FORMULA_COLLECTION.filter(
-          (f) => queryNorm.includes(normalizeTextForSearch(f.name.sk)) || queryNorm.includes(f.id.replace('f-', ''))
-        ).slice(0, 2);
         const formulaBlock =
-          matchedFormulas.length > 0
-            ? matchedFormulas
-                .map((f) => `• **${f.name.sk}:** $${f.formula}$ — ${f.variablesSk}`)
-                .join('\n')
-            : '• **Základné vzťahy:** $M = f_{\\text{obj}} / f_{\\text{ok}}$ (zväčšenie optiky), $T^2 = a^3 / M_\\star$ (3. Keplerov zákon) a $F = G \\frac{m_1 m_2}{r^2}$ (gravitácia).';
+          '• **Základné vzťahy:** $M = f_{\\text{obj}} / f_{\\text{ok}}$ (zväčšenie optiky), $T^2 = a^3 / M_\\star$ (3. Keplerov zákon) a $F = G \\frac{m_1 m_2}{r^2}$ (gravitácia).';
         parts.push(
           [
             `### Fyzikálne a matematické princípy (${lessonLine})`,
             formulaBlock,
-            `• **Zameranie lekcie:** ${context}`,
+            `• **Zameranie:** ${context}`,
           ].join('\n\n')
         );
       } else {
@@ -429,61 +417,31 @@ function buildComprehensiveDeterministicFallback(params: {
           [
             `### ${depthLabel} — ${lessonLine}`,
             depth === 'brief'
-              ? `V jednoduchosti: ${context}\n\n• **Hlavná myšlienka:** Predstavte si nočnú oblohu ako otvorené fyzikálne laboratórium — všetko, čo vidíme okom alebo ďalekohľadom Bresser Spica 130/650 v Arnutovciach, sa riadi tými istými prírodnými zákonmi ako na Zemi.`
-              : `**Kontext témy:** ${context}\n\n• **Ako tomu rozumieť krok za krokom:** Zamerajte sa najprv na pozorovateľný prejav javu (čo vidíte na oblohe alebo na schéme v lekcii), potom na jeho fyzikálnu príčinu a nakoniec na praktický príklad.\n• **Tip na overenie:** Prepínajte si úrovne *Základná / Rozšírená / Odborná* v hornej lište lekcie a otestujte súvisiace modely v Laboratóriu Orion.`,
+              ? `V jednoduchosti: ${context}\n\n• **Hlavná myšlienka:** Všetko, čo vidíme na nočnej oblohe voľným okom alebo ďalekohľadom Bresser Spica 130/650 v Arnutovciach, sa riadi tými istými prírodnými zákonmi ako na Zemi.`
+              : `**Kontext témy:** ${context}\n\n• **Ako tomu rozumieť krok za krokom:** Zamerajte sa najprv na pozorovateľný prejav javu, potom na jeho fyzikálnu príčinu a nakoniec na praktický príklad.`,
           ].join('\n\n')
         );
       }
     } else if (rawMode === 'study-plan') {
       parts.push(
         [
-          '### Individuálny študijný plán (Akadémia Orion)',
-          `1. **Týždeň 1–2:** Odbory *Slnečná sústava* a *Pozorovacia astronómia* — základy orientácie na oblohe a práca s mapou oblohy.`,
-          `2. **Týždeň 3–4:** *Astronomická technika* + praktické výpočty v Laboratóriu Orion (optika 130/650, Keplerove orbity).`,
-          `3. **Týždeň 5–6:** *Hviezdna astronómia* a *Exoplanéty* — H-R diagram, Planckovo spektrum a tranzitné krivky.`,
-          `• **Kontext študenta:** ${context || 'štandardné tempo'} · Odporúčané skóre v testoch ≥ 70 %.`,
+          '### Individuálny študijný plán astronómie',
+          `1. **Krok 1:** *Slnečná sústava a pozorovacia astronómia* — základy orientácie na oblohe a práca s mapou oblohy.`,
+          `2. **Krok 2:** *Astronomická technika* + praktické pozorovania (optika 130/650, orientácia podľa súhvezdí).`,
+          `3. **Krok 3:** *Hviezdna astronómia a hlboký vesmír* — životný cyklus hviezd, hmloviny a galaxie.`,
+          `• **Kontext:** ${context || 'štandardné tempo'}.`,
         ].join('\n\n')
       );
     } else if (rawMode === 'quiz-gen' || /kviz|test|otazk/.test(norm)) {
       parts.push(
         [
-          '### Cvičný minitest Akadémie Orion',
+          '### Cvičný minitest z astronómie',
           '**Otázka 1:** Prečo hviezdy pri pozorovaní zo Zeme blikajú (scintilujú), zatiaľ čo jasné planéty svietia spravidla pokojnejšie?',
           '→ *Správne vysvetlenie:* Hviezdy sú pre nás bodové zdroje, ktorých úzky zväzok svetla rozkmitá turbulentná atmosféra; planéty majú merateľný uhlový kotúčik, ktorý rýchle zmeny seeingu spriemeruje.',
           '**Otázka 2:** Ak použijeme 10 mm okulár na teleskope Bresser Spica 130/650, aké dosiahneme zväčšenie?',
           '→ *Výpočet:* $M = f_{\\text{obj}} / f_{\\text{ok}} = 650 / 10 = 65\\times$.',
         ].join('\n\n')
       );
-    } else if (parts.length === 0) {
-      const academyHits = searchAcademyContext(prompt);
-      const glossaryMatch = ACADEMY_GLOSSARY_ITEMS.find(
-        (g) => norm.includes(normalizeTextForSearch(g.term.sk.split('(')[0])) || norm.includes(g.id.replace('g-', ''))
-      );
-      const formulaMatch = ACADEMY_FORMULA_COLLECTION.find(
-        (f) => norm.includes(normalizeTextForSearch(f.name.sk)) || norm.includes(f.id.replace('f-', ''))
-      );
-      const fieldMatch = ACADEMY_STUDY_FIELDS.find(
-        (f) => norm.includes(normalizeTextForSearch(f.title.sk))
-      );
-
-      if (glossaryMatch) {
-        parts.push(
-          `### Výklad pojmu: ${glossaryMatch.term.sk}\n${glossaryMatch.definition.sk}`
-        );
-      } else if (formulaMatch) {
-        parts.push(
-          `### Fyzikálny vzorec: ${formulaMatch.name.sk}\n\n$$${formulaMatch.formula}$$\n\n• **Premenné:** ${formulaMatch.variablesSk}\n• **Poznámka:** ${formulaMatch.noteSk}`
-        );
-      } else if (fieldMatch) {
-        parts.push(
-          `### Študijný odbor: ${fieldMatch.title.sk}\n${fieldMatch.description.sk}\n\n**Kľúčové vzorce:** ${fieldMatch.keyFormulas.join(' | ')}`
-        );
-      } else if (academyHits.matchedLessons.length > 0) {
-        const l = academyHits.matchedLessons[0];
-        parts.push(
-          `### Odporúčaná lekcia v Akadémii Orion: ${l.titleSk}\n${l.summarySk}\n\n**Úroveň výkladu:** ${depth === 'brief' ? 'Stručná' : depth === 'expert' ? 'Odborná' : 'Podrobná'}.`
-        );
-      }
     }
   }
 
@@ -570,7 +528,6 @@ export async function askOrionAiStream(params: AskOrionAiParams): Promise<AskOri
   const norm = normalizeTextForSearch(params.prompt);
 
   const encSearch = searchEncyclopediaSmart(params.prompt, 6);
-  const academySearch = searchAcademyContext(params.prompt);
   const liveObs = buildLiveObservatoryContext(params.weather);
   const calcResult = detectAndRunCalculation(params.prompt);
   const navLinks = deriveNavigationSuggestions(params.prompt, encSearch.matches, mode);
@@ -590,11 +547,6 @@ export async function askOrionAiStream(params: AskOrionAiParams): Promise<AskOri
     ? `[OVERENÝ VÝPOČET - POUŽI TIETO PRESNÉ ČÍSLA A VZORCE]\nNázov: ${calcResult.titleSk}\nVzorec: ${calcResult.formulaLatex}\nKroky:\n${calcResult.stepsSk.join('\n')}\nZáver: ${calcResult.summarySk}\nPredpoklady: ${calcResult.assumptionsSk}\nNeistota: ${calcResult.uncertaintySk}`
     : '';
 
-  const academyContextText =
-    academySearch.matchedLessons.length > 0 || academySearch.matchedFields.length > 0
-      ? `[AKADÉMIA ORION]\nOdbory: ${academySearch.matchedFields.map((f) => f.titleSk).join(', ') || '—'}\nLekcie: ${academySearch.matchedLessons.map((l) => `${l.titleSk} (${l.summarySk})`).join('; ') || '—'}`
-      : '';
-
   const dataContextText = params.dataSummary
     ? `[NAHRATÝ DÁTOVÝ SÚBOR - ŠTATISTIKA]\n${formatDataSummaryMarkdown(params.dataSummary)}\nUkážka riadkov:\n${params.dataSummary.previewText}`
     : '';
@@ -608,7 +560,6 @@ export async function askOrionAiStream(params: AskOrionAiParams): Promise<AskOri
     liveObs.summaryBlock,
     `[ZHODY Z ENCYKLOPÉDIE (1 006 OBJEKTOV)]\n${encContextText}`,
     calcContextText,
-    academyContextText,
     dataContextText,
     imageContextText,
   ]

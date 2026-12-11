@@ -15,7 +15,7 @@ import { AcademySolarSystem3D } from './AcademySolarSystem3D';
 import { AcademyInteractiveSimulations, SimulationId } from './AcademyInteractiveSimulations';
 import { OrionAstronomyLabCalculator } from './OrionAstronomyLabCalculator';
 
-type LabTabId = 'observatory' | 'simulations' | 'astronomy-lab' | 'models-3d';
+type LabTabId = 'simulations' | 'astronomy-lab' | 'models-3d';
 
 type LabExperimentId =
   | 'solar-3d'
@@ -57,8 +57,8 @@ export function AcademyLabSection({
   completedLabIds,
   onRecordLabExperiment,
 }: AcademyLabSectionProps) {
-  const [labTab, setLabTab] = useState<LabTabId>('observatory');
-  const [activeExp, setActiveExp] = useState<LabExperimentId>('orbits');
+  const [labTab, setLabTab] = useState<LabTabId>('simulations');
+  const [activeExp, setActiveExp] = useState<LabExperimentId>('solar-3d');
 
   // Parameters for simulations
   const [orbitA, setOrbitA] = useState(1.52);
@@ -138,36 +138,21 @@ export function AcademyLabSection({
           Meňte fyzikálne parametre v reálnom čase a pozorujte správanie dráh, gravitácie, spektier, čiernych dier a exoplanét. Každý model uvádza fyzikálne vzťahy a otvorene označuje prípadné matematické zjednodušenia.
         </p>
 
-        {/* 4 Connected Laboratories Switcher */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-3 border-t border-outline-variant/20" role="tablist" aria-label="4 prepojené laboratóriá Akadémie Orion">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={labTab === 'observatory'}
-            onClick={() => setLabTab('observatory')}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border ${
-              labTab === 'observatory'
-                ? 'bg-primary text-on-primary border-primary shadow-md'
-                : 'bg-surface-container text-on-surface border-outline-variant/25 hover:border-primary/50'
-            }`}
-          >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">nights_stay</span>
-            <span>1. Virtuálne observatórium</span>
-          </button>
-
+        {/* Top-level Laboratory Mode Switcher */}
+        <div className="flex flex-wrap gap-2 pt-3 border-t border-outline-variant/20" role="tablist" aria-label="Moduly Laboratória Orion">
           <button
             type="button"
             role="tab"
             aria-selected={labTab === 'simulations'}
             onClick={() => setLabTab('simulations')}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border ${
               labTab === 'simulations'
                 ? 'bg-primary text-on-primary border-primary shadow-md'
                 : 'bg-surface-container text-on-surface border-outline-variant/25 hover:border-primary/50'
             }`}
           >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">animation</span>
-            <span>2. Fyzikálne laboratórium (2D)</span>
+            <span className="material-symbols-outlined text-base">animation</span>
+            <span>10 Interaktívnych 2D simulácií</span>
           </button>
 
           <button
@@ -175,14 +160,14 @@ export function AcademyLabSection({
             role="tab"
             aria-selected={labTab === 'astronomy-lab'}
             onClick={() => setLabTab('astronomy-lab')}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border ${
               labTab === 'astronomy-lab'
                 ? 'bg-electric text-on-primary border-electric shadow-md'
                 : 'bg-surface-container text-on-surface border-outline-variant/25 hover:border-electric/50'
             }`}
           >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">calculate</span>
-            <span>3. Optické laboratórium (130/650)</span>
+            <span className="material-symbols-outlined text-base">calculate</span>
+            <span>ORION ASTRONOMY LAB (Optické výpočty)</span>
           </button>
 
           <button
@@ -190,69 +175,17 @@ export function AcademyLabSection({
             role="tab"
             aria-selected={labTab === 'models-3d'}
             onClick={() => setLabTab('models-3d')}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border ${
               labTab === 'models-3d'
                 ? 'bg-primary text-on-primary border-primary shadow-md'
                 : 'bg-surface-container text-on-surface border-outline-variant/25 hover:border-primary/50'
             }`}
           >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">3d_rotation</span>
-            <span>4. Gravitačné laboratórium (13)</span>
+            <span className="material-symbols-outlined text-base">3d_rotation</span>
+            <span>Fyzikálne modely & 3D sústava (13 experimentov)</span>
           </button>
         </div>
       </div>
-
-      {labTab === 'observatory' && (
-        <div className="flex flex-col gap-5">
-          <div className="bg-[#0D1323] border border-outline-variant/25 rounded-2xl p-5 flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-mono text-electric uppercase tracking-wider">Virtuálne observatórium · Arnutovce (Bortle 4)</span>
-                <h3 className="font-headline-sm text-xl text-on-surface font-semibold mt-0.5">
-                  Pozorovacie pracovisko & príprava nočnej oblohy
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => onRecordLabExperiment('virtual-observatory', 'Virtuálne observatórium Arnutovce')}
-                className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold cursor-pointer"
-              >
-                Zaznamenať pozorovanie
-              </button>
-            </div>
-            <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-              Skontrolujte aktuálnu geometriu zatmení, optické parametre zostavy Bresser Spica 130/650 EQ3 s 2×/3× Barlow šošovkou alebo prejdite priamo do 3D modelov a fyzikálnych experimentov.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <button
-                type="button"
-                onClick={() => setLabTab('astronomy-lab')}
-                className="p-4 rounded-xl bg-[#060913] border border-outline-variant/25 hover:border-primary text-left cursor-pointer"
-              >
-                <div className="text-xs font-mono text-primary">Krok 1 · Príprava optiky</div>
-                <div className="text-sm font-semibold text-on-surface mt-1">Kalibrácia okulárov 20 / 10 / 4 mm & Barlow</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setLabTab('simulations')}
-                className="p-4 rounded-xl bg-[#060913] border border-outline-variant/25 hover:border-electric text-left cursor-pointer"
-              >
-                <div className="text-xs font-mono text-electric">Krok 2 · Fyzika javov</div>
-                <div className="text-sm font-semibold text-on-surface mt-1">10 interaktívnych astrofyzikálnych simulácií</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setLabTab('models-3d')}
-                className="p-4 rounded-xl bg-[#060913] border border-outline-variant/25 hover:border-primary text-left cursor-pointer"
-              >
-                <div className="text-xs font-mono text-primary">Krok 3 · Dynamika gravitácie</div>
-                <div className="text-sm font-semibold text-on-surface mt-1">Kepler, čierne diery & 3D sústava</div>
-              </button>
-            </div>
-          </div>
-          <OrionAstronomyLabCalculator />
-        </div>
-      )}
 
       {labTab === 'simulations' && (
         <AcademyInteractiveSimulations

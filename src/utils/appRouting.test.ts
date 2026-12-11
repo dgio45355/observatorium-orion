@@ -82,7 +82,7 @@ test('App Routing: round-trips buildAppHash and parseAppLocation across all sub-
     skyTargetArticleId: 'm42-orion',
   });
 
-  // Observing & Community sub-sections
+  // Observing, Community, Academy & Lesson sub-sections
   assert.deepEqual(
     parseAppLocation(buildAppHash('pozorovanie-astrofotografia', { observingSection: 'planovac' })),
     { page: 'pozorovanie-astrofotografia', observingSection: 'planovac' }
@@ -90,6 +90,14 @@ test('App Routing: round-trips buildAppHash and parseAppLocation across all sub-
   assert.deepEqual(
     parseAppLocation(buildAppHash('komunita', { communitySection: 'vyzvy' })),
     { page: 'komunita', communitySection: 'vyzvy' }
+  );
+  assert.deepEqual(
+    parseAppLocation(buildAppHash('orion-academy', { academySection: 'lab' })),
+    { page: 'orion-academy', academySection: 'lab' }
+  );
+  assert.deepEqual(
+    parseAppLocation(buildAppHash('lesson-detail', { lessonId: 15 })),
+    { page: 'lesson-detail', lessonId: 15 }
   );
 
   // Contact with program prefill

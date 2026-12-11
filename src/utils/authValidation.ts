@@ -1,4 +1,4 @@
-import { UserProfile } from '../types/academy';
+import { UserProfile } from '../types/user';
 
 export interface RegistrationValidationResult {
   valid: boolean;
@@ -90,6 +90,6 @@ export function calculateQuizScore(
     scorePct,
     correctCount,
     totalCount,
-    passed: scorePct >= 75,
+    passed: scorePct >= 70,
   };
 }

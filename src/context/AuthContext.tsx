@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
-import { UserProfile } from '../types/academy';
+import { UserProfile } from '../types/user';
 import { isStorageAllowed, subscribeConsent } from '../utils/cookieConsent';
 
 interface AuthContextType {
@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateCurrentProfile = useCallback(async (updates: Partial<UserProfile>) => {
     try {
-      setCurrentUser(prev => {
+      setCurrentUser((prev: UserProfile | null) => {
         const next = prev ? { ...prev, ...updates } : { ...DEFAULT_LOCAL_USER, ...updates };
         if (typeof window !== 'undefined' && isStorageAllowed()) {
           localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(next));
