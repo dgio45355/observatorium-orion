@@ -50,15 +50,23 @@ const LAB_EXPERIMENTS: { id: LabExperimentId; label: string; badge: string }[] =
 
 interface AcademyLabSectionProps {
   completedLabIds: string[];
+  initialSimulationId?: SimulationId;
   onRecordLabExperiment: (labId: string, label: string) => void;
 }
 
 export function AcademyLabSection({
   completedLabIds,
+  initialSimulationId,
   onRecordLabExperiment,
 }: AcademyLabSectionProps) {
   const [labTab, setLabTab] = useState<LabTabId>('simulations');
   const [activeExp, setActiveExp] = useState<LabExperimentId>('solar-3d');
+
+  React.useEffect(() => {
+    if (initialSimulationId) {
+      setLabTab('simulations');
+    }
+  }, [initialSimulationId]);
 
   // Parameters for simulations
   const [orbitA, setOrbitA] = useState(1.52);
@@ -190,6 +198,7 @@ export function AcademyLabSection({
       {labTab === 'simulations' && (
         <AcademyInteractiveSimulations
           testedSimIds={completedLabIds}
+          initialSimulationId={initialSimulationId}
           onExperimentTested={(simId: SimulationId, title: string) =>
             onRecordLabExperiment(`sim-${simId}`, title)
           }

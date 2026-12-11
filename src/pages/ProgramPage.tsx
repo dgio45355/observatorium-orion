@@ -272,22 +272,23 @@ export function ProgramPage({ onNavigate }: ProgramPageProps) {
                   />
                   <text
                     fill="currentColor"
-                    fontSize="18"
+                    fontSize="15"
                     fontWeight="600"
                     textAnchor="middle"
                     x="50"
-                    y="55"
+                    y="54"
                   >
-                    73%
+                    Bortle 4
                   </text>
                 </svg>
                 <div className="flex flex-col gap-space-xs">
                   <span className="font-title-md text-title-md text-on-surface">
-                    Vidiecka tmavá obloha
+                    Vidiecka tmavá obloha (orientačný model)
                   </span>
                   <p className="font-body-md text-body-md text-on-surface-variant">
                     Mimo hlavného svetelného smogu miest, s dobrým výhľadom na južný a východný
-                    horizont.
+                    horizont. Trieda Bortle 4 vyjadruje orientačné podmienky vidieckej oblohy, nie
+                    priebežné senzorové meranie.
                   </p>
                 </div>
               </div>

@@ -59,14 +59,19 @@ export function CommunityProfilesPage({ onNavigate }: CommunityProfilesPageProps
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-8 w-full">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="relative w-full sm:w-96">
-            <span className="absolute left-3.5 top-3 material-symbols-outlined text-on-surface-variant text-sm">
+            <label htmlFor="community-profiles-search" className="sr-only">
+              Hľadať pozorovateľa, lokalitu alebo záľubu
+            </label>
+            <span className="absolute left-3.5 top-3 material-symbols-outlined text-on-surface-variant text-sm" aria-hidden="true">
               search
             </span>
             <input
+              id="community-profiles-search"
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={lang === 'sk' ? 'Hľadať pozorovateľa, lokalitu, záľubu...' : 'Search observer, location, interest...'}
+              aria-label="Hľadať pozorovateľa, lokalitu alebo záľubu"
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-container-high border border-outline-variant/30 text-on-surface text-sm focus:outline-none focus:border-primary transition-colors"
             />
           </div>

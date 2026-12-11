@@ -80,10 +80,14 @@ export function installStorageConsentGuard(): void {
     },
   });
 
-  // If the user has NOT previously accepted, ensure no stale unconsented items remain
+  // If the user has NOT granted functional persistence, ensure no stale optional items remain
   if (!isStorageAllowed()) {
     try {
+      const savedConsent = nativeGetItem.call(window.localStorage, COOKIE_CONSENT_KEY);
       nativeClear.call(window.localStorage);
+      if (savedConsent && savedConsent.trim().toLowerCase() === 'necessary') {
+        nativeSetItem.call(window.localStorage, COOKIE_CONSENT_KEY, 'necessary');
+      }
       nativeClear.call(window.sessionStorage);
       clearNativeCookies();
     } catch {

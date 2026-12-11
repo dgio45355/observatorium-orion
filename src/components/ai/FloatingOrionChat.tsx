@@ -65,6 +65,8 @@ export function FloatingOrionChat({ weather, onNavigate }: FloatingOrionChatProp
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const fileImageInputRef = useRef<HTMLInputElement | null>(null);
   const fileDataInputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const triggerBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const unsub = subscribeConsent((status) => {
@@ -85,7 +87,25 @@ export function FloatingOrionChat({ weather, onNavigate }: FloatingOrionChatProp
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         setIsOpen(false);
+        triggerBtnRef.current?.focus();
+      } else if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -287,7 +307,9 @@ export function FloatingOrionChat({ weather, onNavigate }: FloatingOrionChatProp
       <AnimatePresence>
         {isOpen && (
           <motion.section
+            ref={dialogRef}
             role="dialog"
+            aria-modal="true"
             aria-label="Orion AI rýchly chat"
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -617,6 +639,7 @@ export function FloatingOrionChat({ weather, onNavigate }: FloatingOrionChatProp
       </AnimatePresence>
 
       <motion.button
+        ref={triggerBtnRef}
         type="button"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
@@ -625,7 +648,7 @@ export function FloatingOrionChat({ weather, onNavigate }: FloatingOrionChatProp
         aria-expanded={isOpen}
         className="w-14 h-14 rounded-full bg-primary text-on-primary hover:bg-primary-container shadow-[0_8px_28px_rgba(255,209,101,0.28)] border border-primary/40 flex items-center justify-center cursor-pointer"
       >
-        <span className="material-symbols-outlined text-[26px]">
+        <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
           {isOpen ? 'close' : 'chat'}
         </span>
       </motion.button>

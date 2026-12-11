@@ -37,6 +37,7 @@ export const ACADEMY_UI: Record<string, LocalizedText> = {
     pl: 'JĘZYK',
   },
   nav_overview: { sk: 'Prehľad Akadémie', cs: 'Přehled Akademie', en: 'Academy Overview', de: 'Übersicht', pl: 'Przegląd' },
+  nav_concept_map: { sk: 'Pojmová mapa', cs: 'Pojmová mapa', en: 'Concept Map', de: 'Begriffsnetz', pl: 'Mapa pojęć' },
   nav_fields: { sk: 'Študijné odbory (16)', cs: 'Studijní obory (16)', en: 'Study Fields (16)', de: 'Fachbereiche (16)', pl: 'Kierunki (16)' },
   nav_courses: { sk: 'Kurzy a lekcie (100)', cs: 'Kurzy a lekce (100)', en: 'Courses & Lessons (100)', de: 'Kurse & Lektionen (100)', pl: 'Kursy i lekcje (100)' },
   nav_my_study: { sk: 'Moje štúdium & cesty', cs: 'Moje studium & cesty', en: 'My Study & Paths', de: 'Mein Studium', pl: 'Moja nauka' },

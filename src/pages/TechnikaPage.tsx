@@ -93,7 +93,7 @@ export function TechnikaPage({ onNavigate }: TechnikaPageProps) {
               />
             </div>
             <div className="-mt-8 ml-4 mr-4 bg-primary text-on-primary rounded-lg px-5 py-3 shadow-xl self-start flex items-center gap-space-sm relative z-10">
-              <span className="material-symbols-outlined">verified</span>
+              <span aria-hidden="true" className="material-symbols-outlined">verified</span>
               <span className="font-title-md text-title-md">
                 Jediný ďalekohľad v observatóriu
               </span>

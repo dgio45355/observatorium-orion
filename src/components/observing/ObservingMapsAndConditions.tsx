@@ -164,7 +164,7 @@ export function LightPollutionMapSection({
                       setSelectedZone(zone);
                     }
                   }}
-                  className="cursor-pointer focus:outline-none"
+                  className="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
                   opacity={isVisible ? 1 : 0.25}
                 >
                   <circle
@@ -793,7 +793,7 @@ export function ObservingSitesMapSection({
                       setSelectedSite(site);
                     }
                   }}
-                  className="cursor-pointer focus:outline-none"
+                  className="cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   {isSelected && (
                     <circle

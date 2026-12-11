@@ -47,7 +47,7 @@ export function SmartImage({
           <circle cx="62" cy="90" r="1.2" fill="#ffcf96" />
           <circle cx="120" cy="60" r="24" stroke="#ffd165" strokeWidth="0.6" strokeDasharray="3 3" fill="none" />
         </svg>
-        <span className="material-symbols-outlined text-primary text-3xl mb-1.5 relative z-10">
+        <span aria-hidden="true" className="material-symbols-outlined text-primary text-3xl mb-1.5 relative z-10">
           nights_stay
         </span>
         <span className="font-label-sm text-label-sm text-on-surface-variant uppercase relative z-10 max-w-[24ch] line-clamp-2">

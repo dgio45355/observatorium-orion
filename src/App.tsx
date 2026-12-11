@@ -86,6 +86,9 @@ const OrionAcademyPage = lazy(() =>
 const LessonDetailPage = lazy(() =>
   import('./pages/LessonDetailPage').then((m) => ({ default: m.LessonDetailPage }))
 );
+const LegalPage = lazy(() =>
+  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
+);
 
 function PageLoader() {
   return (
@@ -143,6 +146,12 @@ const PAGE_TITLES: Record<MainPageId, string> = {
   kontakt: 'Kontakt',
   profil: 'Používateľský profil',
   'komunita-profilov': 'Astronomická komunita',
+  'ochrana-osobnych-udajov': 'Zásady ochrany osobných údajov',
+  'podmienky-pouzivania': 'Podmienky používania',
+  'zasady-cookies': 'Zásady používania cookies',
+  'pravidla-zrusenia-rezervacie': 'Pravidlá zrušenia rezervácie',
+  pristupnost: 'Informácie o prístupnosti',
+  'identifikacia-prevadzkovatela': 'Údaje prevádzkovateľa',
 };
 
 const initialRoute = parseAppLocation();
@@ -160,6 +169,9 @@ export function App() {
   );
   const [academySection, setAcademySection] = useState<AcademySectionId | undefined>(
     initialRoute.academySection
+  );
+  const [academyConceptId, setAcademyConceptId] = useState<string | undefined>(
+    initialRoute.academyConceptId
   );
   const [lessonId, setLessonId] = useState<number | undefined>(initialRoute.lessonId);
   const [encyclopediaArticleId, setEncyclopediaArticleId] = useState<string | undefined>(
@@ -376,6 +388,7 @@ export function App() {
       setObservingSection(route.observingSection || 'prehlad');
       setCommunitySection(route.communitySection || 'prehlad');
       setAcademySection(route.academySection);
+      setAcademyConceptId(route.academyConceptId);
       setLessonId(route.lessonId);
       setEncyclopediaArticleId(route.encyclopediaArticleId);
       setEncyclopediaHubMode(route.encyclopediaHubMode);
@@ -443,8 +456,10 @@ export function App() {
 
       if (page === 'orion-academy') {
         setAcademySection(options?.academySection);
+        setAcademyConceptId(options?.academyConceptId);
       } else {
         setAcademySection(undefined);
+        setAcademyConceptId(undefined);
       }
 
       if (page === 'lesson-detail') {
@@ -716,6 +731,7 @@ export function App() {
                   <OrionAcademyPage
                     onNavigate={handleNavigate}
                     initialSection={academySection}
+                    initialConceptId={academyConceptId}
                     onSelectSection={handleSelectAcademySection}
                     weather={weather}
                   />
@@ -736,6 +752,14 @@ export function App() {
                 {currentPage === 'komunita-profilov' && (
                   <CommunityProfilesPage onNavigate={handleNavigate} />
                 )}
+                {(currentPage === 'ochrana-osobnych-udajov' ||
+                  currentPage === 'podmienky-pouzivania' ||
+                  currentPage === 'zasady-cookies' ||
+                  currentPage === 'pravidla-zrusenia-rezervacie' ||
+                  currentPage === 'pristupnost' ||
+                  currentPage === 'identifikacia-prevadzkovatela') && (
+                  <LegalPage pageId={currentPage} onNavigate={handleNavigate} />
+                )}
               </Suspense>
             </motion.div>
           </AnimatePresence>
@@ -755,7 +779,7 @@ export function App() {
           onNavigate={handleNavigate}
           onToggleTheme={toggleTheme}
         />
-        <CookieConsentBanner />
+        <CookieConsentBanner currentPage={currentPage} onNavigate={handleNavigate} />
       </motion.div>
       </MotionConfig>
     </AuthProvider>

@@ -118,16 +118,24 @@ export const ACADEMY_SIMULATION_CATALOG = ACADEMY_SIMULATIONS;
 
 interface AcademyInteractiveSimulationsProps {
   testedSimIds: string[];
+  initialSimulationId?: SimulationId;
   onExperimentTested: (simId: SimulationId, title: string) => void;
 }
 
 export function AcademyInteractiveSimulations({
   testedSimIds,
+  initialSimulationId,
   onExperimentTested,
 }: AcademyInteractiveSimulationsProps) {
-  const [activeId, setActiveId] = useState<SimulationId>('planetary-motion');
+  const [activeId, setActiveId] = useState<SimulationId>(initialSimulationId || 'planetary-motion');
   const [isPlaying, setIsPlaying] = useState(false);
   const [phase, setPhase] = useState(35);
+
+  useEffect(() => {
+    if (initialSimulationId) {
+      setActiveId(initialSimulationId);
+    }
+  }, [initialSimulationId]);
 
   // Simulation-specific parameters
   const [eccentricity, setEccentricity] = useState(0.5);

@@ -34,11 +34,25 @@ export interface ApiRouterOptions {
 
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const RATE_BUCKET = new Map<string, { count: number; resetAt: number }>();
+const MAX_SECURITY_MAP_ENTRIES = 5000;
+
+function pruneExpiredBucketEntries(now: number): void {
+  if (RATE_BUCKET.size < MAX_SECURITY_MAP_ENTRIES) return;
+  for (const [key, val] of RATE_BUCKET.entries()) {
+    if (now > val.resetAt) RATE_BUCKET.delete(key);
+  }
+  while (RATE_BUCKET.size >= MAX_SECURITY_MAP_ENTRIES) {
+    const oldestKey = RATE_BUCKET.keys().next().value;
+    if (oldestKey === undefined) break;
+    RATE_BUCKET.delete(oldestKey);
+  }
+}
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
   const entry = RATE_BUCKET.get(ip);
   if (!entry || now > entry.resetAt) {
+    pruneExpiredBucketEntries(now);
     RATE_BUCKET.set(ip, { count: 1, resetAt: now + 60_000 });
     return true;
   }
@@ -76,8 +90,6 @@ function safeEqualSecret(a: string, b: string): boolean {
 }
 
 function isOriginAllowedForCookieMutation(req: Request): boolean {
-  const origin = req.headers.origin;
-  if (!origin) return true;
   const envOrigins = (process.env.ALLOWED_ORIGINS || 'https://dgio45355.github.io')
     .split(',')
     .map((o) => o.trim())
@@ -87,7 +99,21 @@ function isOriginAllowedForCookieMutation(req: Request): boolean {
       ? []
       : ['http://localhost:3000', 'http://127.0.0.1:3000'];
   const allowed = new Set([...envOrigins, ...devOrigins]);
-  return allowed.has(origin);
+
+  const origin = req.headers.origin;
+  if (origin) {
+    return allowed.has(origin);
+  }
+  const referer = req.headers.referer;
+  if (referer) {
+    try {
+      const refOrigin = new URL(referer).origin;
+      return allowed.has(refOrigin);
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 function getModeDirective(mode: OrionMode, depth?: string): string {
@@ -503,6 +529,29 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
   let currentAdminKey = process.env.ADMIN_ACCESS_KEY || '';
   const activeAdminSessions = new Map<string, number>(); // token -> expiresAt timestamp
   const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
+
+  function pruneAuthMaps(now: number): void {
+    if (activeAdminSessions.size >= MAX_SECURITY_MAP_ENTRIES) {
+      for (const [tok, exp] of activeAdminSessions.entries()) {
+        if (now > exp) activeAdminSessions.delete(tok);
+      }
+      while (activeAdminSessions.size >= MAX_SECURITY_MAP_ENTRIES) {
+        const oldest = activeAdminSessions.keys().next().value;
+        if (oldest === undefined) break;
+        activeAdminSessions.delete(oldest);
+      }
+    }
+    if (loginAttempts.size >= MAX_SECURITY_MAP_ENTRIES) {
+      for (const [k, v] of loginAttempts.entries()) {
+        if (v.lockedUntil > 0 && now > v.lockedUntil) loginAttempts.delete(k);
+      }
+      while (loginAttempts.size >= MAX_SECURITY_MAP_ENTRIES) {
+        const oldest = loginAttempts.keys().next().value;
+        if (oldest === undefined) break;
+        loginAttempts.delete(oldest);
+      }
+    }
+  }
   const adminAuditLogs: Array<{ id: string; timestamp: string; action: string; details: string; ip: string }> = [];
 
   function recordAudit(action: string, details: string, ip: string) {
@@ -595,6 +644,7 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
   router.post('/admin/login', (req: Request, res: Response) => {
     const ip = req.ip || 'local';
     const now = Date.now();
+    pruneAuthMaps(now);
     const attempt = loginAttempts.get(ip) || { count: 0, lockedUntil: 0 };
 
     if (now < attempt.lockedUntil) {

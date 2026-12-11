@@ -17,7 +17,13 @@ export type MainPageId =
   | 'rezervacie'
   | 'kontakt'
   | 'profil'
-  | 'komunita-profilov';
+  | 'komunita-profilov'
+  | 'ochrana-osobnych-udajov'
+  | 'podmienky-pouzivania'
+  | 'zasady-cookies'
+  | 'pravidla-zrusenia-rezervacie'
+  | 'pristupnost'
+  | 'identifikacia-prevadzkovatela';
 
 export type SkySubSection =
   | 'prehlad'
@@ -68,6 +74,7 @@ export interface NavigateOptions {
   observingSection?: ObservingSubSection;
   communitySection?: CommunitySubSection;
   academySection?: AcademySectionId;
+  academyConceptId?: string;
   lessonId?: number;
   program?: ProgramId;
   encyclopediaCategory?: string;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { GALLERY_ITEMS, GalleryItem } from '../data/observatoryData';
 import { SmartImage } from '../components/SmartImage';
@@ -32,6 +32,9 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
   const [activeFilter, setActiveFilter] = useState<GalleryCategory>('all');
   const [featured, setFeatured] = useState<GalleryItem>(GALLERY_ITEMS[0]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  const lightboxCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const visibleItems = GALLERY_ITEMS.filter(
     (item) => activeFilter === 'all' || item.category === activeFilter
@@ -39,9 +42,31 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
 
   useEffect(() => {
     if (!lightboxOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const focusTimer = window.setTimeout(() => {
+      lightboxCloseBtnRef.current?.focus();
+    }, 30);
+
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         setLightboxOpen(false);
+      } else if (e.key === 'Tab' && lightboxRef.current) {
+        const focusable = Array.from(
+          lightboxRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       } else if (e.key === 'ArrowRight') {
         const idx = visibleItems.findIndex((i) => i.id === featured.id);
         const next = visibleItems[(idx + 1) % visibleItems.length];
@@ -54,7 +79,11 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
       }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKey);
+      previousFocusRef.current?.focus();
+    };
   }, [lightboxOpen, featured, visibleItems]);
 
   const handleSelectCard = (item: GalleryItem) => {
@@ -150,17 +179,11 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
       <Reveal className="w-full max-w-7xl mx-auto px-margin pb-space-xl">
         <section id="featured-highlight">
         <div className="relative bg-surface-container-low border border-outline-variant/20 rounded-xl overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12">
-          <div
-            role="button"
-            tabIndex={0}
+          <button
+            type="button"
             onClick={() => setLightboxOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setLightboxOpen(true);
-              }
-            }}
-            className="lg:col-span-7 relative min-h-80 lg:min-h-96 overflow-hidden group cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+            aria-label={`Zväčšiť snímku: ${featured.title}`}
+            className="lg:col-span-7 relative min-h-80 lg:min-h-96 overflow-hidden group cursor-pointer text-left block focus-visible:outline-2 focus-visible:outline-primary"
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -179,26 +202,17 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
                 />
               </motion.div>
             </AnimatePresence>
-            <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/85 via-surface-container-lowest/15 to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+            <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/85 via-surface-container-lowest/15 to-transparent pointer-events-none" />
+            <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 pointer-events-none">
               <span className="font-mono text-xs tracking-wider text-primary uppercase">
                 VYBRANÁ SNÍMKA · {featured.catLabel}
               </span>
-              <motion.button
-                type="button"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setLightboxOpen(true);
-                }}
-                className="bg-surface/90 backdrop-blur-md border border-outline-variant/25 hover:bg-primary hover:text-on-primary hover:border-primary text-on-surface px-4 py-2 rounded-lg flex items-center gap-2 transition-colors cursor-pointer shrink-0"
-              >
-                <span className="material-symbols-outlined text-title-md">zoom_in</span>
+              <span className="bg-surface/90 backdrop-blur-md border border-outline-variant/25 group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary text-on-surface px-4 py-2 rounded-lg flex items-center gap-2 transition-colors shrink-0">
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">zoom_in</span>
                 <span className="font-label-sm text-label-sm uppercase">Zväčšiť</span>
-              </motion.button>
+              </span>
             </div>
-          </div>
+          </button>
 
           <div className="lg:col-span-5 p-space-lg flex flex-col justify-between gap-space-lg bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant/15">
             <div className="flex flex-col gap-space-md">
@@ -280,30 +294,40 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.24, ease: OPTIC_EASE }}
                   whileHover={{ y: -3 }}
-                  onClick={() => handleSelectCard(item)}
-                  className={`${item.colSpan} bg-surface-container border rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-colors group cursor-pointer grid grid-cols-1 lg:grid-cols-12 ${
+                  className={`${item.colSpan} bg-surface-container border rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-colors group grid grid-cols-1 lg:grid-cols-12 ${
                     isActive
                       ? 'border-primary/70 ring-1 ring-primary/40'
                       : 'border-outline-variant/15 hover:border-electric/40'
                   }`}
                 >
-                  <div className="lg:col-span-8 relative h-72 lg:h-80 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectCard(item)}
+                    aria-label={`Zobraziť v náhľade: ${item.title}`}
+                    className="lg:col-span-8 relative h-72 lg:h-80 overflow-hidden cursor-pointer block text-left"
+                  >
                     <SmartImage
                       src={item.image}
                       alt={item.title}
                       fallbackTitle={item.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-surface-container hidden lg:block" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-surface-container/80 via-transparent to-transparent lg:hidden" />
-                  </div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-surface-container hidden lg:block pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-surface-container/80 via-transparent to-transparent lg:hidden pointer-events-none" />
+                  </button>
                   <div className="lg:col-span-4 p-space-lg flex flex-col justify-center gap-space-sm">
                     <span className="font-mono text-xs tracking-wider text-electric uppercase">
                       {item.catLabel} · {item.visibility}
                     </span>
-                    <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">
-                      {item.title}
-                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCard(item)}
+                      className="text-left cursor-pointer"
+                    >
+                      <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">
+                        {item.title}
+                      </h3>
+                    </button>
                     <p className="font-body-md text-body-md text-on-surface-variant">
                       {item.desc}
                     </p>
@@ -314,10 +338,9 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
                       <div className="flex flex-wrap items-center gap-4 pt-1">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onNavigate('encyklopedia', { encyclopediaArticleId: encId });
-                          }}
+                          onClick={() =>
+                            onNavigate('encyklopedia', { encyclopediaArticleId: encId })
+                          }
                           className="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-primary hover:text-electric uppercase cursor-pointer"
                         >
                           <span>Detail objektu</span>
@@ -325,10 +348,9 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
                         </button>
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onNavigate('aktualne-na-oblohe', { skyTargetArticleId: encId });
-                          }}
+                          onClick={() =>
+                            onNavigate('aktualne-na-oblohe', { skyTargetArticleId: encId })
+                          }
                           className="inline-flex items-center gap-1 font-label-sm text-label-sm text-electric hover:text-primary uppercase cursor-pointer"
                         >
                           <span>Mapa</span>
@@ -348,31 +370,41 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.24, ease: OPTIC_EASE }}
                 whileHover={{ y: -3 }}
-                onClick={() => handleSelectCard(item)}
-                className={`${item.colSpan} bg-surface-container border rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-colors group cursor-pointer flex flex-col ${
+                className={`${item.colSpan} bg-surface-container border rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-colors group flex flex-col ${
                   isActive
                     ? 'border-primary/70 ring-1 ring-primary/40'
                     : 'border-outline-variant/15 hover:border-electric/40'
                 }`}
               >
-                <div className={`relative ${item.heightClass} overflow-hidden`}>
+                <button
+                  type="button"
+                  onClick={() => handleSelectCard(item)}
+                  aria-label={`Zobraziť v náhľade: ${item.title}`}
+                  className={`relative ${item.heightClass} overflow-hidden cursor-pointer block text-left w-full`}
+                >
                   <SmartImage
                     src={item.image}
                     alt={item.title}
                     fallbackTitle={item.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/15 to-transparent" />
-                </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/15 to-transparent pointer-events-none" />
+                </button>
                 <div className="p-space-lg flex flex-col gap-space-xs flex-1 justify-between">
                   <div className="flex flex-col gap-space-xs">
                     <div className="flex items-center justify-between gap-2 font-mono text-[11px] tracking-wider uppercase">
                       <span className="text-electric">{item.catLabel}</span>
                       <span className="text-on-surface-variant tabular-nums">{item.distance}</span>
                     </div>
-                    <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">
-                      {item.title}
-                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCard(item)}
+                      className="text-left cursor-pointer"
+                    >
+                      <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">
+                        {item.title}
+                      </h3>
+                    </button>
                     <p className="font-label-sm text-label-sm text-on-surface-variant uppercase">
                       {item.subtitle}
                     </p>
@@ -381,10 +413,9 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
                     <div className="flex flex-wrap items-center gap-4 pt-2">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onNavigate('encyklopedia', { encyclopediaArticleId: encId });
-                        }}
+                        onClick={() =>
+                          onNavigate('encyklopedia', { encyclopediaArticleId: encId })
+                        }
                         className="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-primary hover:text-electric uppercase cursor-pointer"
                       >
                         <span>Encyklopédia</span>
@@ -392,10 +423,9 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
                       </button>
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onNavigate('aktualne-na-oblohe', { skyTargetArticleId: encId });
-                        }}
+                        onClick={() =>
+                          onNavigate('aktualne-na-oblohe', { skyTargetArticleId: encId })
+                        }
                         className="inline-flex items-center gap-1 font-label-sm text-label-sm text-electric hover:text-primary uppercase cursor-pointer"
                       >
                         <span>Mapa</span>
@@ -413,6 +443,7 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
       <AnimatePresence>
         {lightboxOpen && (
           <motion.div
+            ref={lightboxRef}
             role="dialog"
             aria-modal="true"
             aria-label={featured.title}
@@ -424,12 +455,13 @@ export function GaleriaPage({ onNavigate }: GaleriaPageProps) {
             className="fixed inset-0 z-50 flex items-center justify-center bg-surface-container-lowest/95 backdrop-blur-xl p-margin"
           >
             <button
+              ref={lightboxCloseBtnRef}
               type="button"
               aria-label="Zavrieť lightbox"
               onClick={() => setLightboxOpen(false)}
               className="absolute top-6 right-6 bg-surface-container border border-outline-variant/25 hover:bg-primary hover:text-on-primary text-on-surface w-12 h-12 rounded-full flex items-center justify-center transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined">close</span>
+              <span className="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
 
             <motion.div

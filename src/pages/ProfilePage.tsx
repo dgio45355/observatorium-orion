@@ -3,7 +3,7 @@ import { Lang } from '../types/encyclopedia';
 import { NavigateFn } from '../types/navigation';
 import { useAuth } from '../context/AuthContext';
 import { loadJournalEntries, saveJournalEntries } from '../utils/journalCatalog';
-import { isStorageAllowed, openCookiePreferences } from '../utils/cookieConsent';
+import { declineCookiesAndStorage, isStorageAllowed, openCookiePreferences } from '../utils/cookieConsent';
 import { useCookieConsentStatus } from '../components/CookieConsentBanner';
 
 interface ProfilePageProps {
@@ -121,11 +121,7 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
   };
 
   const handleConfirmClearData = () => {
-    try {
-      localStorage.clear();
-    } catch {
-      // ignore if storage blocked
-    }
+    declineCookiesAndStorage();
     setConfirmClear(false);
     setImportStatus('Lokálne údaje boli vymazané.');
     setTimeout(() => {
@@ -161,15 +157,15 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
           {/* Warning / Explanation Banner */}
           <div className={`border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs ${
             storageAllowed
-              ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+              ? 'bg-primary/10 border-primary/30 text-on-surface'
               : 'bg-error-container/25 border-error/40 text-on-surface'
           }`}>
             <div className="flex items-start gap-3.5">
-              <span className={`material-symbols-outlined text-xl shrink-0 mt-0.5 ${storageAllowed ? 'text-amber-400' : 'text-error'}`}>
+              <span className={`material-symbols-outlined text-xl shrink-0 mt-0.5 ${storageAllowed ? 'text-primary' : 'text-error'}`} aria-hidden="true">
                 {storageAllowed ? 'info' : 'block'}
               </span>
               <div className="flex flex-col gap-1">
-                <strong className={`font-semibold text-sm ${storageAllowed ? 'text-amber-300' : 'text-error'}`}>
+                <strong className={`font-semibold text-sm ${storageAllowed ? 'text-primary' : 'text-error'}`}>
                   {storageAllowed ? 'Upozornenie o ukladaní dát' : 'Ukladanie do prehliadača je vypnuté'}
                 </strong>
                 <p className="text-on-surface-variant leading-relaxed">
@@ -193,19 +189,20 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
       {/* 7 Key User Sections Grid */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-6">
         <h2 className="font-headline-sm text-xl text-on-surface flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary">grid_view</span>
+          <span className="material-symbols-outlined text-primary" aria-hidden="true">grid_view</span>
           {lang === 'sk' ? 'Prehľadné rozhranie vašich údajov' : 'Your Personal Overview Hub'}
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {/* 1. Plánovač pozorovania */}
-          <div
+          <button
+            type="button"
             onClick={() => onNavigate('pozorovanie-astrofotografia', { observingSection: 'planovac' })}
-            className="group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
+            className="text-left group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
           >
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between w-full">
               <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                <span className="material-symbols-outlined text-2xl">event_upcoming</span>
+                <span className="material-symbols-outlined text-2xl" aria-hidden="true">event_upcoming</span>
               </div>
               <span className="text-xs font-mono text-primary font-bold">Plánovač</span>
             </div>
@@ -219,18 +216,19 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
             </div>
             <div className="flex items-center text-xs text-primary font-medium gap-1">
               <span>Otvoriť plánovač</span>
-              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
             </div>
-          </div>
+          </button>
 
           {/* 2. Moje astronomické denníky */}
-          <div
+          <button
+            type="button"
             onClick={() => onNavigate('pozorovanie-astrofotografia', { observingSection: 'dennik' })}
-            className="group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
+            className="text-left group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
           >
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between w-full">
               <div className="w-10 h-10 rounded-xl bg-electric/10 text-electric flex items-center justify-center">
-                <span className="material-symbols-outlined text-2xl">menu_book</span>
+                <span className="material-symbols-outlined text-2xl" aria-hidden="true">menu_book</span>
               </div>
               <span className="text-xs font-mono text-electric font-bold">{journalEntries.length} záznamov</span>
             </div>
@@ -244,68 +242,71 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
             </div>
             <div className="flex items-center text-xs text-electric font-medium gap-1">
               <span>Otvoriť denník</span>
-              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
             </div>
-          </div>
+          </button>
 
           {/* 3. Komunita pozorovateľov */}
-          <div
+          <button
+            type="button"
             onClick={() => onNavigate('komunita-profilov')}
-            className="group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
+            className="text-left group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
           >
-            <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-                <span className="material-symbols-outlined text-2xl">groups</span>
+            <div className="flex items-start justify-between w-full">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <span className="material-symbols-outlined text-2xl" aria-hidden="true">groups</span>
               </div>
-              <span className="text-xs font-mono text-amber-400 font-bold">Komunita</span>
+              <span className="text-xs font-mono text-primary font-bold">Komunita</span>
             </div>
             <div>
-              <h3 className="font-title-md text-on-surface group-hover:text-amber-300 transition-colors">
+              <h3 className="font-title-md text-on-surface group-hover:text-primary transition-colors">
                 Astronomická komunita
               </h3>
               <p className="text-xs text-on-surface-variant mt-1">
                 Sieť pozorovateľov, profily amatérskych astronómov a spoločné zážitky.
               </p>
             </div>
-            <div className="flex items-center text-xs text-amber-400 font-medium gap-1">
+            <div className="flex items-center text-xs text-primary font-medium gap-1">
               <span>Zobraziť komunitu</span>
-              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
             </div>
-          </div>
+          </button>
 
           {/* 4. Moje obľúbené objekty */}
-          <div
+          <button
+            type="button"
             onClick={() => onNavigate('encyklopedia')}
-            className="group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
+            className="text-left group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
           >
-            <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                <span className="material-symbols-outlined text-2xl">flare</span>
+            <div className="flex items-start justify-between w-full">
+              <div className="w-10 h-10 rounded-xl bg-electric/10 text-electric flex items-center justify-center">
+                <span className="material-symbols-outlined text-2xl" aria-hidden="true">flare</span>
               </div>
-              <span className="text-xs font-mono text-emerald-400 font-bold">1 006 objektov</span>
+              <span className="text-xs font-mono text-electric font-bold">1 006 objektov</span>
             </div>
             <div>
-              <h3 className="font-title-md text-on-surface group-hover:text-emerald-300 transition-colors">
+              <h3 className="font-title-md text-on-surface group-hover:text-electric transition-colors">
                 Moje obľúbené objekty
               </h3>
               <p className="text-xs text-on-surface-variant mt-1">
                 Encyklopédia hlbokého vesmíru, Messierov katalóg a pozorovacie ciele.
               </p>
             </div>
-            <div className="flex items-center text-xs text-emerald-400 font-medium gap-1">
+            <div className="flex items-center text-xs text-electric font-medium gap-1">
               <span>Do Encyklopédie</span>
-              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
             </div>
-          </div>
+          </button>
 
           {/* 5. Vizuálny režim (Tmavý / Svetlý) */}
-          <div
+          <button
+            type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('orion-toggle-theme'))}
-            className="group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-celestial-gold/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
+            className="text-left group p-5 rounded-2xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-celestial-gold/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
           >
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between w-full">
               <div className="w-10 h-10 rounded-xl bg-celestial-gold/15 text-celestial-gold flex items-center justify-center">
-                <span className="material-symbols-outlined text-2xl">
+                <span className="material-symbols-outlined text-2xl" aria-hidden="true">
                   {typeof document !== 'undefined' && document.documentElement.classList.contains('light') ? 'dark_mode' : 'light_mode'}
                 </span>
               </div>
@@ -323,9 +324,9 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
             </div>
             <div className="flex items-center text-xs text-celestial-gold font-medium gap-1">
               <span>Prepnúť režim</span>
-              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">sync</span>
+              <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1" aria-hidden="true">sync</span>
             </div>
-          </div>
+          </button>
         </div>
       </section>
 
@@ -334,23 +335,24 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
         {/* Settings Form */}
         <div className="bg-surface-container-low border border-outline-variant/30 rounded-3xl p-8 shadow-md flex flex-col gap-6">
           <h2 className="font-headline-sm text-xl text-on-surface flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary">badge</span>
+            <span className="material-symbols-outlined text-primary" aria-hidden="true">badge</span>
             {lang === 'sk' ? 'Osobné nastavenia profilu pozorovateľa' : 'Personal Observer Settings'}
           </h2>
 
           <form onSubmit={handleSaveSettings} className="flex flex-col gap-5">
             {saveStatus && (
-              <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-medium">
+              <div role="status" aria-live="polite" className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-medium">
                 {saveStatus}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-mono text-on-surface-variant uppercase tracking-wider">
+                <label htmlFor="profile-display-name" className="text-xs font-mono text-on-surface-variant uppercase tracking-wider">
                   {lang === 'sk' ? 'Zobrazované meno' : 'Display Name'}
                 </label>
                 <input
+                  id="profile-display-name"
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
@@ -359,10 +361,11 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-mono text-on-surface-variant uppercase tracking-wider">
+                <label htmlFor="profile-username" className="text-xs font-mono text-on-surface-variant uppercase tracking-wider">
                   {lang === 'sk' ? 'Identifikátor / Handle' : 'Username / Handle'}
                 </label>
                 <input
+                  id="profile-username"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -372,10 +375,11 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-mono text-on-surface-variant uppercase tracking-wider">
+              <label htmlFor="profile-equipment" className="text-xs font-mono text-on-surface-variant uppercase tracking-wider">
                 {lang === 'sk' ? 'Vaša výbava (teleskop / optika)' : 'Your Equipment'}
               </label>
               <input
+                id="profile-equipment"
                 type="text"
                 value={equipment}
                 onChange={(e) => setEquipment(e.target.value)}
@@ -385,10 +389,11 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-mono text-on-surface-variant uppercase tracking-wider">
+              <label htmlFor="profile-bio" className="text-xs font-mono text-on-surface-variant uppercase tracking-wider">
                 {lang === 'sk' ? 'Poznámka / O mne' : 'Bio'}
               </label>
               <textarea
+                id="profile-bio"
                 rows={3}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
@@ -411,7 +416,7 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
         {/* Data Backup & Export / Import / Clear */}
         <div className="bg-surface-container-low border border-outline-variant/30 rounded-3xl p-8 shadow-md flex flex-col gap-6">
           <h2 className="font-headline-sm text-xl text-on-surface flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary">settings_backup_restore</span>
+            <span className="material-symbols-outlined text-primary" aria-hidden="true">settings_backup_restore</span>
             {lang === 'sk' ? 'Správa a záloha lokálnych údajov' : 'Local Data Management & Backup'}
           </h2>
 
@@ -422,7 +427,7 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
           </p>
 
           {importStatus && (
-            <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-medium">
+            <div role="status" aria-live="polite" className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-medium">
               {importStatus}
             </div>
           )}
@@ -450,20 +455,20 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="px-5 py-3 rounded-xl bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-red-300 font-title-md text-sm transition-colors cursor-pointer flex items-center gap-2 ml-auto"
+                className="px-5 py-3 rounded-xl bg-error-container/25 border border-error/40 hover:bg-error-container/40 text-error font-title-md text-sm transition-colors cursor-pointer flex items-center gap-2 ml-auto"
               >
                 <span className="material-symbols-outlined text-base" aria-hidden="true">delete_forever</span>
                 <span>{lang === 'sk' ? 'Vymazať moje lokálne údaje' : 'Clear My Local Data'}</span>
               </button>
             ) : (
-              <div className="ml-auto flex flex-wrap items-center gap-2.5 bg-red-500/10 border border-red-500/40 rounded-xl px-4 py-2.5">
-                <span className="text-xs text-red-200 font-medium">
+              <div className="ml-auto flex flex-wrap items-center gap-2.5 bg-error-container/25 border border-error/40 rounded-xl px-4 py-2.5">
+                <span className="text-xs text-error font-medium">
                   Natrvalo vymazať všetky lokálne dáta?
                 </span>
                 <button
                   type="button"
                   onClick={handleConfirmClearData}
-                  className="px-3.5 py-1.5 rounded-lg bg-red-500 text-white text-xs font-semibold hover:bg-red-600 transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg bg-error text-on-error text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                 >
                   Áno, vymazať
                 </button>

@@ -8,6 +8,7 @@ export interface ObservatoryEmailPayload {
   subject: string;
   message: string;
   extraFields?: Record<string, string>;
+  honeypot?: string;
 }
 
 export interface EmailDispatchResult {
@@ -146,6 +147,14 @@ export async function sendFormToObservatoryEmail(
 ): Promise<EmailDispatchResult> {
   const mailtoUrl = buildMailtoUrl(payload);
 
+  if (payload.honeypot && payload.honeypot.trim().length > 0) {
+    return {
+      status: 'sent',
+      feedback: `Ďakujeme! Vaša správa bola zaznamenaná.`,
+      mailtoUrl,
+    };
+  }
+
   const bodyRecord: Record<string, string> = {
     name: payload.senderName.trim(),
     email: payload.senderEmail.trim(),
@@ -153,6 +162,7 @@ export async function sendFormToObservatoryEmail(
     _subject: payload.subject.trim(),
     _template: 'table',
     _captcha: 'false',
+    _honey: '',
     form_type: payload.formType,
     message: payload.message.trim(),
   };

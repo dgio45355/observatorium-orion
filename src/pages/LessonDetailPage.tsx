@@ -116,14 +116,41 @@ export function LessonDetailPage({ lessonId = 1, onNavigate }: LessonDetailPageP
       {/* Top Bar */}
       <div className="bg-surface-container-low border-b border-outline-variant/20 py-4 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => onNavigate('orion-academy', { academySection: 'courses' })}
-            className="inline-flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer text-sm font-medium"
-          >
-            <span className="material-symbols-outlined text-base">arrow_back</span>
-            <span>Späť na Akadémiu Orion</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('orion-academy', { academySection: 'courses' })}
+              className="inline-flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer text-sm font-medium"
+            >
+              <span className="material-symbols-outlined text-base">arrow_back</span>
+              <span>Späť na Akadémiu Orion</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const courseConceptMap: Record<number, string> = {
+                  1: 'zaklady-astronomie',
+                  2: 'teleskopy',
+                  3: 'slnecna-sustava',
+                  4: 'slnko-a-hviezdy',
+                  5: 'galaxie',
+                  6: 'cierne-diery',
+                  7: 'exoplanety',
+                  8: 'astrofotografia',
+                  9: 'vesmirne-technologie',
+                  10: 'vesmir',
+                };
+                onNavigate('orion-academy', {
+                  academySection: 'concept-map',
+                  academyConceptId: courseConceptMap[lesson.courseId] || 'vesmir',
+                });
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/25 hover:border-primary/50 text-xs font-mono text-electric cursor-pointer transition-colors"
+            >
+              <span className="material-symbols-outlined text-sm" aria-hidden="true">hub</span>
+              <span>Pojmová mapa</span>
+            </button>
+          </div>
 
           {/* 3-Level Depth Switcher */}
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Úroveň podrobnosti lekcie">

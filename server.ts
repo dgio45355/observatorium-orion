@@ -11,15 +11,37 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
 
   // Baseline security headers for the production API and hosted frontend.
   app.disable('x-powered-by');
-  app.use((_req, res, next) => {
+  const scriptSrc = IS_PRODUCTION
+    ? "'self'"
+    : "'self' 'unsafe-inline' 'unsafe-eval'";
+  const connectSrc = IS_PRODUCTION
+    ? "'self' https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com"
+    : "'self' ws://localhost:* ws://127.0.0.1:* https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com";
+  const cspHeader = [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob: https:",
+    `connect-src ${connectSrc}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "form-action 'self' https://formsubmit.co",
+  ].join('; ');
+
+  app.use((req, res, next) => {
+    res.setHeader('Content-Security-Policy', cspHeader);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    if (_req.secure || _req.headers['x-forwarded-proto'] === 'https') {
+    if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
     next();

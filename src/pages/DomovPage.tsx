@@ -21,6 +21,7 @@ interface DomovPageProps {
 export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPageProps) {
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
+  const [newsletterHoneypot, setNewsletterHoneypot] = useState('');
   const [submittingNewsletter, setSubmittingNewsletter] = useState(false);
   const [newsletterFeedback, setNewsletterFeedback] = useState<{
     message: string;
@@ -49,6 +50,7 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
       senderEmail: email,
       subject: `Nový odberateľ newslettera: ${email.trim()}`,
       message: `Žiadosť o prihlásenie na odber astronomického newslettera pre e-mail: ${email.trim()}. Súhlas udelený.`,
+      honeypot: newsletterHoneypot,
     });
 
     setSubmittingNewsletter(false);
@@ -60,6 +62,7 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
     if (result.status === 'sent' || result.status === 'needs_activation') {
       setEmail('');
       setConsent(false);
+      setNewsletterHoneypot('');
     }
   };
 
@@ -888,14 +891,20 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
               </p>
             </div>
 
-            <form onSubmit={handleNewsletterSubmit} noValidate className="lg:col-span-6 flex flex-col gap-space-md">
+            <form onSubmit={handleNewsletterSubmit} noValidate className="lg:col-span-6 flex flex-col gap-space-md relative">
               <div className="flex flex-col sm:flex-row gap-space-sm">
+                <label htmlFor="home-newsletter-email" className="sr-only">
+                  E-mailová adresa na odber newslettera
+                </label>
                 <input
+                  id="home-newsletter-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Váš e-mail"
                   required
+                  aria-invalid={Boolean(newsletterFeedback?.isError)}
+                  aria-describedby={newsletterFeedback ? 'home-newsletter-feedback' : undefined}
                   className="flex-1 bg-surface-container-lowest border border-outline-variant/25 text-on-surface placeholder:text-on-surface-variant/60 px-4 py-3 rounded-lg font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
                 <motion.button
@@ -910,8 +919,22 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
                 </motion.button>
               </div>
 
+              <div className="absolute -left-[9999px] opacity-0 w-px h-px overflow-hidden pointer-events-none" aria-hidden="true">
+                <label htmlFor="home-newsletter-honeypot">Nevypĺňajte toto pole</label>
+                <input
+                  id="home-newsletter-honeypot"
+                  name="newsletter_website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={newsletterHoneypot}
+                  onChange={(e) => setNewsletterHoneypot(e.target.value)}
+                />
+              </div>
+
               <label className="flex items-start gap-space-sm cursor-pointer">
                 <input
+                  id="home-newsletter-consent"
                   type="checkbox"
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
@@ -919,13 +942,23 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
                   className="mt-1 w-4 h-4 accent-primary rounded cursor-pointer"
                 />
                 <span className="font-body-md text-body-md text-on-surface-variant">
-                  Súhlasím so zasielaním astronomického newslettera. Odber môžem zrušiť e-mailom.
+                  Dobrovoľne súhlasím so zasielaním astronomického newslettera e-mailom (čl. 6 ods. 1 písm. a) GDPR). Odber a súhlas môžem kedykoľvek odvolať e-mailom.{' '}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('ochrana-osobnych-udajov')}
+                    className="text-primary underline hover:text-primary-fixed cursor-pointer"
+                  >
+                    Ochrana osobných údajov
+                  </button>
                 </span>
               </label>
 
               <AnimatePresence>
                 {newsletterFeedback && (
                   <motion.div
+                    id="home-newsletter-feedback"
+                    role={newsletterFeedback.isError ? 'alert' : 'status'}
+                    aria-live={newsletterFeedback.isError ? 'assertive' : 'polite'}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}

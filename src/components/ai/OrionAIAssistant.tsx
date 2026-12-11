@@ -288,7 +288,7 @@ export function OrionAIAssistant({
         </div>
 
         {errorBanner && (
-          <div className="px-4 py-2 bg-rose-950/60 border-b border-rose-500/35 text-rose-200 text-xs">
+          <div role="alert" aria-live="assertive" className="px-4 py-2 bg-rose-950/60 border-b border-rose-500/35 text-rose-200 text-xs">
             {errorBanner}
           </div>
         )}
@@ -374,6 +374,7 @@ export function OrionAIAssistant({
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={handleImagePick}
+            aria-label="Nahrať astrofotografiu"
             className="hidden"
           />
           <input
@@ -381,6 +382,7 @@ export function OrionAIAssistant({
             type="file"
             accept=".csv,.tsv,.json,.txt"
             onChange={handleDataPick}
+            aria-label="Nahrať dátový súbor CSV alebo JSON"
             className="hidden"
           />
           <button
@@ -390,7 +392,7 @@ export function OrionAIAssistant({
             onClick={() => imgInputRef.current?.click()}
             className="px-2.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/30 hover:border-primary text-on-surface-variant hover:text-primary cursor-pointer"
           >
-            <span className="material-symbols-outlined text-lg">add_a_photo</span>
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">add_a_photo</span>
           </button>
           <button
             type="button"
@@ -399,13 +401,14 @@ export function OrionAIAssistant({
             onClick={() => dataInputRef.current?.click()}
             className="px-2.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/30 hover:border-electric text-on-surface-variant hover:text-electric cursor-pointer"
           >
-            <span className="material-symbols-outlined text-lg">upload_file</span>
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">upload_file</span>
           </button>
           <input
             type="text"
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             placeholder="Napíšte otázku o astronómii, Mesiaci, výpočte alebo teleskope..."
+            aria-label="Otázka pre Orion AI asistenta"
             className="flex-1 bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-4 py-3 text-sm text-on-surface focus:outline-none focus:border-primary"
           />
           {loading ? (

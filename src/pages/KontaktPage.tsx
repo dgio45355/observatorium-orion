@@ -35,6 +35,7 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [rulesAccepted, setRulesAccepted] = useState(false);
   const [includesChild, setIncludesChild] = useState(false);
   const [parentRulesAccepted, setParentRulesAccepted] = useState(false);
@@ -168,6 +169,7 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
       subject,
       message: composedMessageLines.join('\n'),
       extraFields,
+      honeypot,
     });
 
     setSending(false);
@@ -181,6 +183,7 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
       setName('');
       setEmail('');
       setMessage('');
+      setHoneypot('');
       setPreferredDate('');
       setRulesAccepted(false);
       setIncludesChild(false);
@@ -222,7 +225,7 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
                     Nočná obloha nad Spišom
                   </span>
                   <span className="font-label-sm text-label-sm text-primary tabular-nums">
-                    48°59&apos;N 20°28&apos;E
+                    48.99° N · 20.53° E
                   </span>
                 </div>
               </div>
@@ -611,7 +614,7 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
                             }`}
                           />
                           {dateInvalidDay && (
-                            <span className="text-xs text-error">
+                            <span id="contact-date-error" role="alert" className="text-xs text-error">
                               {isSolarProgram
                                 ? 'Pozorovanie Slnka prebieha iba v sobotu. Vyberte prosím sobotu.'
                                 : 'Pozorujeme iba v piatok a v sobotu. Vyberte prosím piatok alebo sobotu.'}
@@ -620,6 +623,9 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
                         </div>
 
                         <div className="flex flex-col gap-1">
+                          <label htmlFor="contact-visitors" className="sr-only">
+                            Počet osôb
+                          </label>
                           <select
                             id="contact-visitors"
                             aria-label="Počet osôb"
@@ -655,6 +661,8 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Vaše meno alebo prezývka"
                       required
+                      aria-invalid={Boolean(validationError && !name.trim())}
+                      aria-describedby={validationError ? 'contact-validation-error' : undefined}
                       className="w-full bg-surface-container-lowest text-on-surface placeholder-on-surface-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
                     />
                   </div>
@@ -673,6 +681,8 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="vas@email.sk"
                       required
+                      aria-invalid={Boolean(validationError && !isValidEmailAddress(email))}
+                      aria-describedby={validationError ? 'contact-validation-error' : undefined}
                       className="w-full bg-surface-container-lowest text-on-surface placeholder-on-surface-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
                     />
                   </div>
@@ -695,7 +705,23 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
                           : 'Napíšte nám, čo vás zaujíma...'
                       }
                       required
+                      aria-invalid={Boolean(validationError && !message.trim())}
+                      aria-describedby={validationError ? 'contact-validation-error' : undefined}
                       className="w-full bg-surface-container-lowest text-on-surface placeholder-on-surface-variant/50 rounded-lg px-4 py-3 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors resize-none"
+                    />
+                  </div>
+
+                  {/* Honeypot field against automated bot submissions */}
+                  <div className="absolute -left-[9999px] opacity-0 w-px h-px overflow-hidden pointer-events-none" aria-hidden="true">
+                    <label htmlFor="contact-website-field">Nevypĺňajte toto pole</label>
+                    <input
+                      id="contact-website-field"
+                      name="website_url"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
                     />
                   </div>
 
@@ -798,6 +824,35 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
                     </div>
                   )}
 
+                  {/* GDPR Art. 13 transparency information (no forced consent checkbox) */}
+                  <div className="rounded-lg bg-surface-container-low/75 border border-outline-variant/25 px-3.5 py-2.5 text-xs text-on-surface-variant leading-relaxed">
+                    <p>
+                      <strong className="text-on-surface">Ochrana osobných údajov (čl. 13 GDPR):</strong>{' '}
+                      Vaše meno, e-mail a správu spracúvame výhradne na vybavenie dopytu alebo dohodnutie termínu pozorovania (predzmluvný vzťah / oprávnený záujem podľa čl. 6 ods. 1 písm. b) a f) GDPR). Po odoslaní formulára sa údaje prenášajú prostredníctvom služby FormSubmit.co na e-mail observatória.{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onNavigate) onNavigate('ochrana-osobnych-udajov');
+                          else window.location.hash = 'ochrana-osobnych-udajov';
+                        }}
+                        className="text-primary underline hover:text-primary-fixed cursor-pointer font-medium"
+                      >
+                        Zásady ochrany údajov
+                      </button>
+                      {' · '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onNavigate) onNavigate('pravidla-zrusenia-rezervacie');
+                          else window.location.hash = 'pravidla-zrusenia-rezervacie';
+                        }}
+                        className="text-primary underline hover:text-primary-fixed cursor-pointer font-medium"
+                      >
+                        Pravidlá zrušenia rezervácie
+                      </button>
+                    </p>
+                  </div>
+
                   <div className="pt-space-xs flex flex-col gap-space-sm">
                     <motion.button
                       type="submit"
@@ -814,15 +869,17 @@ export function KontaktPage({ initialProgram, onNavigate }: KontaktPageProps) {
                           ? `Odoslať žiadosť (${selectedProgramObj.title})`
                           : 'Odoslať správu'}
                       </span>
-                      <span className="material-symbols-outlined text-title-md">send</span>
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
                     </motion.button>
 
                     {validationError && (
                       <div
+                        id="contact-validation-error"
                         role="alert"
+                        aria-live="assertive"
                         className="rounded-lg bg-error-container/35 border border-error/40 text-error px-4 py-3 font-body-md text-body-md flex items-center gap-space-sm"
                       >
-                        <span className="material-symbols-outlined shrink-0">error</span>
+                        <span className="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
                         <span>{validationError}</span>
                       </div>
                     )}

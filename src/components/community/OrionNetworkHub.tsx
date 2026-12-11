@@ -592,6 +592,7 @@ export function OrionNetworkHub({ onNavigate }: OrionNetworkHubProps) {
             <div className="flex items-center justify-between">
               <span className="telemetry-label text-primary">Zoznam overených lokalít</span>
               <select
+                aria-label="Filtrovať overené lokality podľa regiónu"
                 value={siteRegionFilter}
                 onChange={(e) => setSiteRegionFilter(e.target.value)}
                 className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-2.5 py-1.5 text-xs text-on-surface"
@@ -659,6 +660,7 @@ export function OrionNetworkHub({ onNavigate }: OrionNetworkHubProps) {
                 setGalleryPage(1);
               }}
               placeholder="Hľadať hmlovinu, planétu, techniku…"
+              aria-label="Hľadať v kurátorovanej galérii"
               className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl px-4 py-2 text-xs text-on-surface max-w-xs w-full"
             />
           </div>
@@ -758,6 +760,7 @@ export function OrionNetworkHub({ onNavigate }: OrionNetworkHubProps) {
                 value={messierSearch}
                 onChange={(e) => setMessierSearch(e.target.value)}
                 placeholder="Hľadať M42, M31, M45…"
+                aria-label="Hľadať objekt v Messierovej výzve"
                 className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl px-3.5 py-2 text-xs text-on-surface"
               />
               {(['all', 'done', 'todo'] as const).map((f) => (

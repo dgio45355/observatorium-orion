@@ -31,7 +31,7 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
                   ·
                 </span>
                 <span className="text-[#cbd5e1] telemetry-value">
-                  48°57′N 20°30′E
+                  48.99° N · 20.53° E
                 </span>
               </div>
               <h1 className="font-display-lg text-display-lg text-[#f8fafc] astro-heading-shadow">
@@ -336,8 +336,9 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
             <div className="lg:col-span-7 bg-surface-container rounded-xl p-6 sm:p-8 border border-outline-variant/20 flex flex-col gap-5 font-body-lg text-body-lg text-on-surface-variant astro-prose">
               <p>
-                Náš dvor v Arnutovciach je otvorený pre každého, kto má chuť objavovať – vrátane
-                bezbariérového prístupu, aby si pohľad na vesmír mohol vychutnať naozaj každý.
+                Náš dvor v Arnutovciach je otvorený pre každého, kto má chuť objavovať – keďže však
+                pozorovanie prebieha vonku v tme a na nerovnom teréne s možnými schodmi,
+                individuálne potreby prístupnosti radi vopred dohodneme osobne e-mailom.
                 Začiatočníkom vždy dávame dve hlavné rady: nečakajte v okulári farebné fotografie
                 ako z Hubblovho teleskopu (vesmír uvidíte čiernobielo, no o to skutočnejšie) a
                 oblečte sa dvakrát teplejšie, než si myslíte, že bude treba.
@@ -429,7 +430,7 @@ export function ONasPage({ onNavigate }: ONasPageProps) {
 
               <div className="relative z-10 max-w-2xl flex flex-col gap-space-md">
                 <span className="telemetry-label text-[#f5cd58]">
-                  Bezbariérový dvor · Arnutovce
+                  Dvor pod holým nebom · Individuálna dohoda · Arnutovce
                 </span>
                 <h2 className="font-headline-lg text-headline-lg text-[#f8fafc] astro-heading-shadow">
                   Príďte sa pozrieť na vlastné oči.

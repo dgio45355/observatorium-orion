@@ -26,6 +26,7 @@ export type AcademyStudyPathId =
 
 export type AcademySectionId =
   | 'overview'
+  | 'concept-map'
   | 'fields'
   | 'courses'
   | 'my-study'

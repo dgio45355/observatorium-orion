@@ -99,10 +99,24 @@
     --color-surface-container-high: #cbd5e1;
     --color-surface-container-highest: #94a3b8;
     --color-surface-container-lowest: #ffffff;
-    --color-on-surface-variant: #475569;
+    --color-on-surface-variant: #334155;
     --color-outline-variant: #cbd5e1;
     --color-background: #f8fafc;
     --color-on-background: #0f172a;
+    --color-primary: #8a5600;
+    --color-primary-container: #6e4400;
+    --color-on-primary: #ffffff;
+    --color-on-primary-container: #ffffff;
+    --color-primary-fixed: #6e4400;
+    --color-primary-fixed-dim: #7c4d00;
+    --color-celestial-gold: #805000;
+    --color-electric: #0369a1;
+    --color-electric-soft: #075985;
+    --color-tertiary: #9a3412;
+    --color-error: #b91c1c;
+    --color-on-error: #ffffff;
+    --color-error-container: #fee2e2;
+    --color-on-error-container: #991b1b;
   }
 
   body {
@@ -122,6 +136,11 @@
 
   *:focus-visible {
     outline: 2px solid #f5cd58;
+    outline-offset: 2px;
+  }
+
+  html.light *:focus-visible {
+    outline: 2px solid #0369a1;
     outline-offset: 2px;
   }
 

@@ -16,6 +16,7 @@ export interface ParsedRoute {
   observingSection?: ObservingSubSection;
   communitySection?: CommunitySubSection;
   academySection?: AcademySectionId;
+  academyConceptId?: string;
   lessonId?: number;
   encyclopediaArticleId?: string;
   encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
@@ -47,10 +48,17 @@ const VALID_PAGES: MainPageId[] = [
   'kontakt',
   'profil',
   'komunita-profilov',
+  'ochrana-osobnych-udajov',
+  'podmienky-pouzivania',
+  'zasady-cookies',
+  'pravidla-zrusenia-rezervacie',
+  'pristupnost',
+  'identifikacia-prevadzkovatela',
 ];
 
 const VALID_ACADEMY_SECTIONS: AcademySectionId[] = [
   'overview',
+  'concept-map',
   'fields',
   'courses',
   'my-study',
@@ -165,7 +173,10 @@ export function buildAppHash(rawPage: MainPageId, options?: NavigateOptions): st
       : '#komunita';
   }
   if (page === 'orion-academy') {
-    return options?.academySection ? `#orion-academy/${options.academySection}` : '#orion-academy';
+    const base = options?.academySection ? `#orion-academy/${options.academySection}` : '#orion-academy';
+    return options?.academyConceptId
+      ? `${base}?pojem=${encodeURIComponent(options.academyConceptId)}`
+      : base;
   }
   if (page === 'lesson-detail') {
     return `#lesson-detail/${options?.lessonId ?? 1}`;
@@ -306,6 +317,7 @@ export function parseAppLocation(
 
   if (first === 'orion-academy' || first === 'akademia-orion') {
     const sub = (segments[1] || '').toLowerCase();
+    const targetConcept = hashParams.get('pojem') || searchParams.get('pojem') || undefined;
     if ((sub === 'lekcia' || sub === 'lesson') && segments[2]) {
       const parsedLesson = Number(segments[2]);
       if (Number.isFinite(parsedLesson) && parsedLesson >= 1) {
@@ -313,9 +325,13 @@ export function parseAppLocation(
       }
     }
     if (sub && VALID_ACADEMY_SECTIONS.includes(sub as AcademySectionId)) {
-      return { page: 'orion-academy', academySection: sub as AcademySectionId };
+      return targetConcept
+        ? { page: 'orion-academy', academySection: sub as AcademySectionId, academyConceptId: targetConcept }
+        : { page: 'orion-academy', academySection: sub as AcademySectionId };
     }
-    return { page: 'orion-academy' };
+    return targetConcept
+      ? { page: 'orion-academy', academyConceptId: targetConcept }
+      : { page: 'orion-academy' };
   }
 
   if (first === 'lesson-detail') {

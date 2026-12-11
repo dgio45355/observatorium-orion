@@ -1,6 +1,14 @@
-export type ConsentStatus = 'pending' | 'accepted' | 'declined';
+export type ConsentStatus = 'pending' | 'accepted' | 'necessary' | 'declined';
 
 export const COOKIE_CONSENT_KEY = 'orion_cookie_consent_v1';
+
+export interface ConsentPreferences {
+  status: ConsentStatus;
+  necessary: boolean;
+  functionalPreferences: boolean;
+  analytics: false;
+  marketing: false;
+}
 
 export interface NativeStorageHooks {
   getItem: (storage: Storage, key: string) => string | null;
@@ -17,6 +25,22 @@ export function parseConsentValue(raw: string | null | undefined): ConsentStatus
   const normalized = raw.trim().toLowerCase();
   if (normalized === 'accepted' || normalized === '"accepted"') {
     return 'accepted';
+  }
+  if (normalized === 'necessary' || normalized === '"necessary"') {
+    return 'necessary';
+  }
+  if (normalized.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw) as { functionalPreferences?: boolean; status?: string };
+      if (parsed.status === 'accepted' || parsed.functionalPreferences === true) {
+        return 'accepted';
+      }
+      if (parsed.status === 'necessary' || parsed.functionalPreferences === false) {
+        return 'necessary';
+      }
+    } catch {
+      return 'pending';
+    }
   }
   return 'pending';
 }
@@ -60,8 +84,19 @@ export function getConsentStatus(): ConsentStatus {
   return currentStatus;
 }
 
+export function getConsentPreferences(): ConsentPreferences {
+  const status = getConsentStatus();
+  return {
+    status,
+    necessary: status === 'accepted' || status === 'necessary',
+    functionalPreferences: status === 'accepted',
+    analytics: false,
+    marketing: false,
+  };
+}
+
 /**
- * Returns true if browser persistence (cookies / localStorage / sessionStorage) is allowed.
+ * Returns true if optional browser persistence (localStorage / sessionStorage / cookies for preferences) is allowed.
  * In non-browser environments (Node.js unit tests where `window` is undefined),
  * pure utility functions receive explicit/mock storage or in-memory fallbacks.
  */
@@ -166,12 +201,42 @@ export function acceptCookiesAndStorage(): ConsentStatus {
   return 'accepted';
 }
 
+export function acceptNecessaryOnlyAndStorage(): ConsentStatus {
+  currentStatus = 'necessary';
+  nativeHooks?.clearVolatile?.();
+  clearAllBrowserPersistence();
+
+  if (typeof window !== 'undefined') {
+    try {
+      if (nativeHooks) {
+        nativeHooks.setItem(window.localStorage, COOKIE_CONSENT_KEY, 'necessary');
+      } else if (window.localStorage) {
+        window.localStorage.setItem(COOKIE_CONSENT_KEY, 'necessary');
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  notifyConsentListeners('necessary');
+  return 'necessary';
+}
+
 export function declineCookiesAndStorage(): ConsentStatus {
   currentStatus = 'declined';
   nativeHooks?.clearVolatile?.();
   clearAllBrowserPersistence();
   notifyConsentListeners('declined');
   return 'declined';
+}
+
+export function saveConsentPreferences(options: {
+  functionalPreferences: boolean;
+}): ConsentStatus {
+  if (options.functionalPreferences) {
+    return acceptCookiesAndStorage();
+  }
+  return acceptNecessaryOnlyAndStorage();
 }
 
 export function resetConsentStateForTests(): void {

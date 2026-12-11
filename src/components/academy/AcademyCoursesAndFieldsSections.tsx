@@ -68,6 +68,13 @@ export function AcademyOverviewSection({
             </button>
             <button
               type="button"
+              onClick={() => onSelectSection('concept-map')}
+              className="px-4 py-2.5 rounded-xl bg-surface-container border border-primary/45 text-primary text-sm font-semibold hover:bg-surface-container-high cursor-pointer transition-colors"
+            >
+              Pojmová mapa vesmíru
+            </button>
+            <button
+              type="button"
               onClick={() => onSelectSection('lab')}
               className="px-4 py-2.5 rounded-xl bg-surface-container border border-electric/35 text-electric text-sm font-semibold hover:bg-surface-container-high cursor-pointer transition-colors"
             >

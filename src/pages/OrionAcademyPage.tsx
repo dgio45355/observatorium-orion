@@ -5,6 +5,8 @@ import {
   AcademyFieldsSection,
   AcademyOverviewSection,
 } from '../components/academy/AcademyCoursesAndFieldsSections';
+import { AcademyConceptMapSection } from '../components/academy/AcademyConceptMapSection';
+import { SimulationId } from '../components/academy/AcademyInteractiveSimulations';
 import { AcademyLabSection } from '../components/academy/AcademyLabSection';
 import {
   AcademyLibrarySection,
@@ -59,12 +61,14 @@ import { isStorageAllowed } from '../utils/cookieConsent';
 export interface OrionAcademyPageProps {
   onNavigate: NavigateFn;
   initialSection?: AcademySectionId;
+  initialConceptId?: string;
   onSelectSection?: (sec?: AcademySectionId) => void;
   weather?: WeatherState;
 }
 
 const SECTION_TABS: { id: AcademySectionId; key: string; icon: string }[] = [
   { id: 'overview', key: 'nav_overview', icon: 'dashboard' },
+  { id: 'concept-map', key: 'nav_concept_map', icon: 'hub' },
   { id: 'fields', key: 'nav_fields', icon: 'school' },
   { id: 'courses', key: 'nav_courses', icon: 'menu_book' },
   { id: 'my-study', key: 'nav_my_study', icon: 'conversion_path' },
@@ -82,6 +86,7 @@ const SECTION_TABS: { id: AcademySectionId; key: string; icon: string }[] = [
 export function OrionAcademyPage({
   onNavigate,
   initialSection,
+  initialConceptId,
   onSelectSection,
   weather,
 }: OrionAcademyPageProps) {
@@ -94,6 +99,7 @@ export function OrionAcademyPage({
     initialSection || 'overview'
   );
   const [selectedFieldFilter, setSelectedFieldFilter] = useState<string>('all');
+  const [activeLabSimulationId, setActiveLabSimulationId] = useState<SimulationId | undefined>(undefined);
   const [v2State, setV2State] = useState<AcademyV2State>(() => loadAcademyV2State());
   const [progressRaw, setProgressRaw] = useState<UserAcademyProgress>(() =>
     getLocalAcademyProgress()
@@ -744,6 +750,17 @@ export function OrionAcademyPage({
         />
       )}
 
+      {activeSection === 'concept-map' && (
+        <AcademyConceptMapSection
+          initialConceptId={initialConceptId}
+          onNavigate={onNavigate}
+          onOpenSimulation={(simId) => {
+            setActiveLabSimulationId(simId);
+            selectHubSection('lab');
+          }}
+        />
+      )}
+
       {activeSection === 'fields' && (
         <AcademyFieldsSection
           lang={lang}
@@ -789,6 +806,7 @@ export function OrionAcademyPage({
       {activeSection === 'lab' && (
         <AcademyLabSection
           completedLabIds={v2State.completedLabIds}
+          initialSimulationId={activeLabSimulationId}
           onRecordLabExperiment={handleRecordLabExperiment}
         />
       )}

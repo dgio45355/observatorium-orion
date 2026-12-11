@@ -67,7 +67,7 @@ export const IMAGES = {
   contactNightSky:
     'https://cdn.eso.org/images/screen/eso1018a.jpg',
   contactMapArnutovce:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBlJGOtx3qzC1wy1fRNRE-oMXxfgYXOHrkGctIZE8CVseTls-UyfbsSx_2w_oHQ6U0Ph5duMptPFO6gWrk5F6RbpLVNFUwnDcOnAAWIqFmsTHQGHHy1InE8hcftawiLnq2jW9B6zwBIdqZMkDAg-9QBk_17wIt-rSy4rZWOpZnZDo29pV0nukoYoZp36UJze3WL_7qan2C7iSrOKm5DdiV3wvObYxGO8kG2AxN1VY0',
+    'https://cdn.eso.org/images/screen/eso0932a.jpg',
   aboutTelescope:
     'https://cdn.eso.org/images/screen/potw2042a.jpg',
   aboutMilkyWay:
@@ -85,7 +85,7 @@ export const IMAGES = {
   techStudio:
     'https://cdn.eso.org/images/screen/potw2042a.jpg',
   techEyepieces:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuD5-G-IB9K7i2Mya5wEqg_nvmK4DRCdqTlzJe7kyEFErFOOhx-NHlpVa68uzAlb9uJmaUJuM7WWZm7K4pdSljegrkSdaX92Ym-2ScZbxkiEMKY0oy-J_maG4xmVpGhTV6nW5CrNCQqwW49dHTBbp3GmjKniP-say_awS2EIL5Z9s9RiVl-YPq9ceZD8MJr_K1r5z1TQ42jbD75DhNCSW0hcSz10-BIFgqkbrRZo9YI',
+    'https://cdn.eso.org/images/screen/potw1924a.jpg',
   techSolarFilter:
     'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001435/GSFC_20171208_Archive_e001435~large.jpg',
   techLedFinder:
@@ -710,7 +710,7 @@ export const OBSERVATION_SPOTS = [
     name: 'Lúka pred domom (Arnutovce)',
     bortle: 'Bortle 4 · 515 m n. m.',
     horizon: 'Dobrý výhľad na juh smerom k lesom Slovenského raja',
-    desc: 'Naše bezbariérové domovské stanovište na lúke pred domom s prívodom elektriny, teplým mätovým čajom a zázemím.',
+    desc: 'Naše domovské stanovište na lúke pred domom s prívodom elektriny, teplým mätovým čajom a zázemím (nerovný terén – individuálnu prístupnosť dohadujeme vopred).',
   },
   {
     name: 'Vyšný kraj Arnutoviec',
