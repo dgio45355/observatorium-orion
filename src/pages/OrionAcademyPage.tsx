@@ -23,7 +23,17 @@ import {
   AcademyProjectsSection,
   AcademySettingsSection,
 } from '../components/academy/AcademyTutorProjectsCertsSections';
-import { getAvailableAcademyLanguages, tUi } from '../data/academy/i18n';
+import { AcademySpaceStation3D } from '../components/academy/AcademySpaceStation3D';
+import { AcademyUniverse3D } from '../components/academy/AcademyUniverse3D';
+import { AcademyVirtualObservatorySection } from '../components/academy/AcademyVirtualObservatorySection';
+import { AcademyModules30Section } from '../components/academy/AcademyModules30Section';
+import { Academy10LabsSection } from '../components/academy/Academy10LabsSection';
+import { AcademyMissionsSection } from '../components/academy/AcademyMissionsSection';
+import {
+  AcademyJournalSection,
+  AcademyCollectionSection,
+} from '../components/academy/AcademyJournalAndCollectionSections';
+import { getAvailableAcademyLanguages, pickText, tUi } from '../data/academy/i18n';
 import { WeatherState } from '../data/observatoryData';
 import {
   AcademyAgeGroup,
@@ -34,6 +44,10 @@ import {
   AcademySectionId,
   AcademyStudyPathId,
   AcademyV2State,
+  CollectedAstronomicalObject,
+  CosmicAtlasObject,
+  GraphicQualityPreference,
+  JournalObservationEntry,
   UserAcademyProgress,
 } from '../types/academy';
 import { NavigateFn } from '../types/navigation';
@@ -68,12 +82,20 @@ export interface OrionAcademyPageProps {
 
 const SECTION_TABS: { id: AcademySectionId; key: string; icon: string }[] = [
   { id: 'overview', key: 'nav_overview', icon: 'dashboard' },
+  { id: 'space-station', key: 'nav_space_station', icon: 'satellite_alt' },
+  { id: 'planetarium', key: 'nav_planetarium', icon: 'public' },
+  { id: 'universe-atlas', key: 'nav_universe_atlas', icon: 'blur_on' },
+  { id: 'observatory', key: 'nav_observatory', icon: 'visibility' },
+  { id: 'modules', key: 'nav_modules', icon: 'view_module' },
+  { id: 'courses', key: 'nav_courses', icon: 'menu_book' },
+  { id: 'lab', key: 'nav_lab', icon: 'science' },
+  { id: 'missions', key: 'nav_missions', icon: 'flag' },
+  { id: 'journal', key: 'nav_journal', icon: 'edit_note' },
+  { id: 'collection', key: 'nav_collection', icon: 'collections_bookmark' },
   { id: 'concept-map', key: 'nav_concept_map', icon: 'hub' },
   { id: 'fields', key: 'nav_fields', icon: 'school' },
-  { id: 'courses', key: 'nav_courses', icon: 'menu_book' },
   { id: 'my-study', key: 'nav_my_study', icon: 'conversion_path' },
   { id: 'exams', key: 'nav_exams', icon: 'quiz' },
-  { id: 'lab', key: 'nav_lab', icon: 'science' },
   { id: 'practical', key: 'nav_practical', icon: 'explore' },
   { id: 'library', key: 'nav_library', icon: 'local_library' },
   { id: 'ai-teacher', key: 'nav_ai_teacher', icon: 'auto_awesome' },
@@ -106,9 +128,121 @@ export function OrionAcademyPage({
   );
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
   const [heroImgFailed, setHeroImgFailed] = useState<boolean>(false);
+  const [observatoryTargetId, setObservatoryTargetId] = useState<string | undefined>(undefined);
 
   const storageAllowed = isStorageAllowed();
   const lang: AcademyLanguage = v2State.language || 'sk';
+
+  const handleSaveJournalEntry = (
+    entry: Omit<JournalObservationEntry, 'createdAtIso'> & { createdAtIso?: string }
+  ) => {
+    const fullEntry: JournalObservationEntry = {
+      ...entry,
+      createdAtIso: entry.createdAtIso || new Date().toISOString(),
+    };
+    setV2State((curr) => {
+      const existing = curr.journalEntries || [];
+      const updated = [fullEntry, ...existing.filter((e) => e.id !== fullEntry.id)];
+      const nextState = {
+        ...curr,
+        journalEntries: updated,
+        xp: curr.xp + 25,
+      };
+      saveAcademyV2State(nextState);
+      return nextState;
+    });
+    setFeedbackNotice(
+      lang === 'en'
+        ? `Observation "${fullEntry.title}" saved to Journal (+25 XP)!`
+        : `Záznam „${fullEntry.title}“ bol zapísaný do Denníka (+25 XP)!`
+    );
+  };
+
+  const handleCollectTarget = (target: {
+    objectId: string;
+    nameSk: string;
+    nameEn: string;
+    category: string;
+    distanceLabel: string;
+    summarySk: string;
+    summaryEn: string;
+  }) => {
+    setV2State((curr) => {
+      const existing = curr.collection || [];
+      const alreadySaved = existing.some((o) => o.objectId === target.objectId);
+      if (alreadySaved) return curr;
+      const newObj: CollectedAstronomicalObject = {
+        objectId: target.objectId,
+        nameSk: target.nameSk,
+        nameEn: target.nameEn,
+        category: target.category,
+        distanceLabel: target.distanceLabel,
+        summarySk: target.summarySk,
+        summaryEn: target.summaryEn,
+        discoveredAtIso: new Date().toISOString(),
+        collectedAtIso: new Date().toISOString(),
+      };
+      const nextState = {
+        ...curr,
+        collection: [newObj, ...existing],
+        collectedObjectIds: Array.from(new Set([...curr.collectedObjectIds, target.objectId])),
+        xp: curr.xp + 30,
+      };
+      saveAcademyV2State(nextState);
+      return nextState;
+    });
+    setFeedbackNotice(
+      lang === 'en'
+        ? `Object "${target.nameEn}" added to Discovery Collection (+30 XP)!`
+        : `Objekt „${target.nameSk}“ pridaný do Zbierky objavov (+30 XP)!`
+    );
+  };
+
+  const handleRecordLabScore = (
+    labId: string,
+    scorePct: number,
+    passed: boolean,
+    label: string
+  ) => {
+    setV2State((curr) => {
+      const prevLabScores = curr.labScores || {};
+      const completedLabIds = passed
+        ? Array.from(new Set([...curr.completedLabIds, labId]))
+        : curr.completedLabIds;
+      const nextState = {
+        ...curr,
+        labScores: { ...prevLabScores, [labId]: Math.max(prevLabScores[labId] || 0, scorePct) },
+        completedLabIds,
+        xp: passed ? curr.xp + 40 : curr.xp + 10,
+      };
+      saveAcademyV2State(nextState);
+      return nextState;
+    });
+    setFeedbackNotice(
+      passed
+        ? lang === 'en'
+          ? `Lab "${label}" completed with ${scorePct}% (+40 XP)!`
+          : `Laboratórium „${label}“ splnené s ${scorePct} % (+40 XP)!`
+        : lang === 'en'
+        ? `Lab attempt recorded: ${scorePct}% (+10 XP).`
+        : `Pokus v laboratóriu zaznamenaný: ${scorePct} % (+10 XP).`
+    );
+  };
+
+  const handleToggleModuleCompleted = (moduleId: number, milestoneXp: number) => {
+    setV2State((curr) => {
+      const existing = curr.completedModuleIds || [];
+      const isDone = existing.includes(moduleId);
+      const updated = isDone ? existing.filter((id) => id !== moduleId) : [...existing, moduleId];
+      const nextState = {
+        ...curr,
+        completedModuleIds: updated,
+        xp: isDone ? curr.xp : curr.xp + milestoneXp,
+      };
+      saveAcademyV2State(nextState);
+      return nextState;
+    });
+  };
 
   useEffect(() => {
     if (initialSection) {
@@ -342,6 +476,7 @@ export function OrionAcademyPage({
       defaultDepth: AcademyDepthLevel;
       gamificationEnabled: boolean;
       learnerName: string;
+      preferredGraphicMode: GraphicQualityPreference;
     }>
   ) => {
     setV2State((curr) => setAcademyPreferences(curr, patch));
@@ -739,14 +874,186 @@ export function OrionAcademyPage({
 
       {/* Active Workspace Section Content */}
       {activeSection === 'overview' && (
-        <AcademyOverviewSection
-          lang={lang}
-          v2State={v2State}
-          stats={stats}
-          storageAllowed={storageAllowed}
-          onSelectSection={selectHubSection}
+        <div className="flex flex-col gap-6">
+          <AcademySpaceStation3D
+            language={lang}
+            qualityMode={v2State.preferredGraphicMode || 'auto'}
+            onChangeQuality={(mode) => handleUpdatePrefs({ preferredGraphicMode: mode })}
+            onEnterSection={selectHubSection}
+            compact
+          />
+          <AcademyOverviewSection
+            lang={lang}
+            v2State={v2State}
+            stats={stats}
+            storageAllowed={storageAllowed}
+            onSelectSection={selectHubSection}
+            onOpenLesson={handleOpenLesson}
+            onSelectDepth={handleSelectDepth}
+          />
+        </div>
+      )}
+
+      {activeSection === 'space-station' && (
+        <AcademySpaceStation3D
+          language={lang}
+          qualityMode={v2State.preferredGraphicMode || 'auto'}
+          onChangeQuality={(mode) => handleUpdatePrefs({ preferredGraphicMode: mode })}
+          onEnterSection={selectHubSection}
+        />
+      )}
+
+      {activeSection === 'planetarium' && (
+        <AcademyUniverse3D
+          mode="planetarium"
+          language={lang}
+          qualityMode={v2State.preferredGraphicMode || 'auto'}
+          onChangeQuality={(mode) => handleUpdatePrefs({ preferredGraphicMode: mode })}
+          collectedObjectIds={v2State.collectedObjectIds}
+          onCollectObject={(obj) =>
+            handleCollectTarget({
+              objectId: obj.id,
+              nameSk: obj.name.sk,
+              nameEn: obj.name.en,
+              category: obj.scale,
+              distanceLabel: pickText(obj.distanceLabel, lang),
+              summarySk: obj.summary.sk,
+              summaryEn: obj.summary.en,
+            })
+          }
+          onOpenObservatory={(targetId) => {
+            setObservatoryTargetId(targetId);
+            selectHubSection('observatory');
+          }}
+        />
+      )}
+
+      {activeSection === 'universe-atlas' && (
+        <AcademyUniverse3D
+          mode="atlas"
+          language={lang}
+          qualityMode={v2State.preferredGraphicMode || 'auto'}
+          onChangeQuality={(mode) => handleUpdatePrefs({ preferredGraphicMode: mode })}
+          collectedObjectIds={v2State.collectedObjectIds}
+          onCollectObject={(obj) =>
+            handleCollectTarget({
+              objectId: obj.id,
+              nameSk: obj.name.sk,
+              nameEn: obj.name.en,
+              category: obj.scale,
+              distanceLabel: pickText(obj.distanceLabel, lang),
+              summarySk: obj.summary.sk,
+              summaryEn: obj.summary.en,
+            })
+          }
+          onOpenObservatory={(targetId) => {
+            setObservatoryTargetId(targetId);
+            selectHubSection('observatory');
+          }}
+        />
+      )}
+
+      {activeSection === 'observatory' && (
+        <AcademyVirtualObservatorySection
+          language={lang}
+          weather={weather}
+          initialTargetId={observatoryTargetId}
+          onSaveToJournal={handleSaveJournalEntry}
+          onCollectTarget={handleCollectTarget}
+        />
+      )}
+
+      {activeSection === 'modules' && (
+        <AcademyModules30Section
+          language={lang}
+          completedModuleIds={v2State.completedModuleIds || []}
+          completedLessonIds={progressRaw.completedLessonIds}
+          onToggleModuleCompleted={handleToggleModuleCompleted}
           onOpenLesson={handleOpenLesson}
-          onSelectDepth={handleSelectDepth}
+          onOpenSection={selectHubSection}
+        />
+      )}
+
+      {activeSection === 'courses' && (
+        <AcademyCoursesSection
+          lang={lang}
+          completedLessons={progressRaw.completedLessonIds}
+          quizScores={progressRaw.quizScores}
+          selectedFieldFilter={selectedFieldFilter}
+          onChangeFieldFilter={setSelectedFieldFilter}
+          defaultDepth={v2State.defaultDepth}
+          ageGroup={v2State.ageGroup}
+          onOpenLesson={handleOpenLesson}
+        />
+      )}
+
+      {activeSection === 'lab' && (
+        <Academy10LabsSection
+          language={lang}
+          completedLabIds={v2State.completedLabIds}
+          labScores={v2State.labScores}
+          initialSimulationId={activeLabSimulationId}
+          onRecordLabScore={handleRecordLabScore}
+        />
+      )}
+
+      {activeSection === 'missions' && (
+        <AcademyMissionsSection
+          language={lang}
+          v2State={v2State}
+          progressRaw={progressRaw}
+          onNavigateSection={selectHubSection}
+          onClaimMission={handleClaimMission}
+        />
+      )}
+
+      {activeSection === 'journal' && (
+        <AcademyJournalSection
+          language={lang}
+          entries={v2State.journalEntries || []}
+          onSaveEntry={handleSaveJournalEntry}
+          onDeleteEntry={(entryId) => {
+            setV2State((curr) => {
+              const nextState = {
+                ...curr,
+                journalEntries: (curr.journalEntries || []).filter((e) => e.id !== entryId),
+              };
+              saveAcademyV2State(nextState);
+              return nextState;
+            });
+          }}
+          onOpenObservatory={() => selectHubSection('observatory')}
+        />
+      )}
+
+      {activeSection === 'collection' && (
+        <AcademyCollectionSection
+          language={lang}
+          discoveries={v2State.discoveries || v2State.collection || []}
+          collectedObjectIds={v2State.collectedObjectIds}
+          onUpdateNotes={(objectId: string, notes: string) => {
+            setV2State((curr) => {
+              const current = curr.discoveries || curr.collection || [];
+              const updated = current.map((c) =>
+                c.objectId === objectId ? { ...c, personalNotes: notes } : c
+              );
+              const nextState = { ...curr, discoveries: updated, collection: updated };
+              saveAcademyV2State(nextState);
+              return nextState;
+            });
+          }}
+          onCollectAtlasObject={(obj: CosmicAtlasObject) =>
+            handleCollectTarget({
+              objectId: obj.id,
+              nameSk: obj.name.sk,
+              nameEn: obj.name.en,
+              category: obj.scale,
+              distanceLabel: pickText(obj.distanceLabel, lang),
+              summarySk: obj.summary.sk,
+              summaryEn: obj.summary.en,
+            })
+          }
+          onNavigateSection={selectHubSection}
         />
       )}
 
@@ -770,19 +1077,6 @@ export function OrionAcademyPage({
         />
       )}
 
-      {activeSection === 'courses' && (
-        <AcademyCoursesSection
-          lang={lang}
-          completedLessons={progressRaw.completedLessonIds}
-          quizScores={progressRaw.quizScores}
-          selectedFieldFilter={selectedFieldFilter}
-          onChangeFieldFilter={setSelectedFieldFilter}
-          defaultDepth={v2State.defaultDepth}
-          ageGroup={v2State.ageGroup}
-          onOpenLesson={handleOpenLesson}
-        />
-      )}
-
       {activeSection === 'my-study' && (
         <AcademyMyStudySection
           lang={lang}
@@ -800,14 +1094,6 @@ export function OrionAcademyPage({
           lang={lang}
           v2State={v2State}
           onSubmitExamResult={handleSubmitExamResult}
-        />
-      )}
-
-      {activeSection === 'lab' && (
-        <AcademyLabSection
-          completedLabIds={v2State.completedLabIds}
-          initialSimulationId={activeLabSimulationId}
-          onRecordLabExperiment={handleRecordLabExperiment}
         />
       )}
 

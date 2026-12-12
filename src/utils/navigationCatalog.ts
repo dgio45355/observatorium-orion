@@ -792,6 +792,14 @@ export function buildBreadcrumbs(input: BreadcrumbInput): BreadcrumbItem[] {
   if (input.currentPage === 'orion-academy' && input.academySection) {
     const ACADEMY_SECTION_LABELS: Record<AcademySectionId, string> = {
       overview: 'Centrum Akadémie',
+      'space-station': '3D Stanica Orion',
+      planetarium: '3D Planetárium',
+      'universe-atlas': '3D Atlas vesmíru',
+      observatory: 'Virtuálne observatórium',
+      modules: '30 učebných modulov',
+      missions: 'Misie a výzvy',
+      journal: 'Astronomický denník',
+      collection: 'Zbierka objavov',
       'concept-map': 'Pojmová mapa vesmíru',
       fields: 'Odbory astronómie',
       courses: 'Kurzy a lekcie',
@@ -861,6 +869,38 @@ const ACADEMY_SECTION_SEO: Record<AcademySectionId, { label: string; desc: strin
     label: 'Centrum Akadémie Orion',
     desc: 'Komplexná astronomická akadémia s 10 kurzami, pojmovou mapou vesmíru, 3D simuláciami a testami.',
   },
+  'space-station': {
+    label: '3D Vesmírna stanica Orion',
+    desc: 'Interaktívna 3D vesmírna stanica s riadiacimi modulmi a orbitálnym výhľadom na Zem.',
+  },
+  planetarium: {
+    label: '3D Planetárium Orion',
+    desc: 'Priestorové planetárium s reálnymi súhvezdiami, hviezdami a pohľadmi z nočnej oblohy.',
+  },
+  'universe-atlas': {
+    label: '3D Atlas vesmíru',
+    desc: 'Interaktívny 3D atlas pokrývajúci 12 kozmických škál od Zeme po čierne diery.',
+  },
+  observatory: {
+    label: 'Virtuálne observatórium Bresser',
+    desc: 'Simulácia pozorovania cez Bresser 130/650 EQ3 s reálnou atmosférou a seeingom nad Arnutovcami.',
+  },
+  modules: {
+    label: '30 učebných modulov',
+    desc: 'Kompletný 3-úrovňový plán 30 modulov astronómie od nočnej oblohy po analýzu dát.',
+  },
+  missions: {
+    label: 'Astronomické misie',
+    desc: 'Príbehové, vedecké a objaviteľské výpravy s odmenami XP a odznakmi.',
+  },
+  journal: {
+    label: 'Astronomický denník',
+    desc: 'Osobný pozorovací denník s fotodokumentáciou a vyhodnotením cez Orion AI.',
+  },
+  collection: {
+    label: 'Zbierka objavov',
+    desc: 'Osobná galéria preskúmaných vesmírnych objektov s poznámkami a overenými zdrojmi.',
+  },
   'concept-map': {
     label: 'Pojmová mapa vesmíru',
     desc: 'Interaktívna sieť 83 astronomických pojmov a vedeckých väzieb v Akadémii Orion.',
@@ -910,8 +950,8 @@ const ACADEMY_SECTION_SEO: Record<AcademySectionId, { label: string; desc: strin
     desc: 'Prehľad splnených míľnikov a odznakov v Akadémii Orion.',
   },
   settings: {
-    label: 'Nastavenia & Export štúdia',
-    desc: 'Nastavenia študijného profilu a export údajov z Akadémie Orion.',
+    label: 'Nastavenia & Export',
+    desc: 'Nastavenia vzdelávania, grafického režimu a lokálna záloha štúdia.',
   },
 };
 

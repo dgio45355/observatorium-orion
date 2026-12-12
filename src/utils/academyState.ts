@@ -8,6 +8,10 @@ import {
   AcademyStudyPace,
   AcademyStudyPathId,
   AcademyV2State,
+  DiscoveryObjectRecord,
+  GraphicQualityPreference,
+  JournalObservationEntry,
+  UserAcademyProgress,
 } from '../types/academy';
 import { isStorageAllowed } from './cookieConsent';
 import { getAcademyGrade } from './academyLogic';
@@ -266,10 +270,116 @@ export function setAcademyPreferences(
     selectedFieldIds: string[];
     learnerName: string;
     gamificationEnabled: boolean;
+    preferredGraphicMode: GraphicQualityPreference;
   }>
 ): AcademyV2State {
   return saveAcademyV2State({
     ...state,
     ...patch,
   });
+}
+
+export function upsertJournalEntry(
+  state: AcademyV2State,
+  entry: JournalObservationEntry
+): AcademyV2State {
+  const current = state.journalEntries || [];
+  const idx = current.findIndex((e) => e.id === entry.id);
+  const updated = idx >= 0 ? current.map((e, i) => (i === idx ? entry : e)) : [entry, ...current];
+  return saveAcademyV2State({
+    ...state,
+    journalEntries: updated,
+  });
+}
+
+export function deleteJournalEntry(state: AcademyV2State, entryId: string): AcademyV2State {
+  const current = state.journalEntries || [];
+  return saveAcademyV2State({
+    ...state,
+    journalEntries: current.filter((e) => e.id !== entryId),
+  });
+}
+
+export function recordDiscoveryObject(
+  state: AcademyV2State,
+  obj: {
+    objectId: string;
+    name: { sk: string; en: string };
+    category: string;
+    distanceLabel?: string;
+    source?: string;
+    personalNotes?: string;
+    scientificSummary?: { sk: string; en: string };
+  }
+): { state: AcademyV2State; added: boolean } {
+  const current = state.discoveries || [];
+  if (current.some((d) => d.objectId === obj.objectId)) {
+    return { state, added: false };
+  }
+  const newRecord: DiscoveryObjectRecord = {
+    objectId: obj.objectId,
+    nameSk: obj.name.sk,
+    nameEn: obj.name.en,
+    category: obj.category,
+    discoveredAtIso: new Date().toISOString(),
+    personalNotes: obj.personalNotes || '',
+  };
+  const updated = [newRecord, ...current];
+  const collectedIds = Array.from(new Set([...state.collectedObjectIds, obj.objectId]));
+  const nextState = saveAcademyV2State({
+    ...state,
+    discoveries: updated,
+    collection: updated,
+    collectedObjectIds: collectedIds,
+    xp: state.xp + 30,
+  });
+  return { state: nextState, added: true };
+}
+
+export function toggleModuleCompleted(
+  state: AcademyV2State,
+  moduleId: number,
+  milestoneXp = 50
+): AcademyV2State {
+  const current = state.completedModuleIds || [];
+  const exists = current.includes(moduleId);
+  const updated = exists ? current.filter((id) => id !== moduleId) : [...current, moduleId];
+  return saveAcademyV2State({
+    ...state,
+    completedModuleIds: updated,
+    xp: exists ? state.xp : state.xp + milestoneXp,
+  });
+}
+
+export function recordLabScore(
+  state: AcademyV2State,
+  labId: string,
+  scorePct: number,
+  passed: boolean
+): AcademyV2State {
+  const scores = state.labScores || {};
+  const currentCompleted = state.completedLabIds || [];
+  const completedLabIds = passed
+    ? Array.from(new Set([...currentCompleted, labId]))
+    : currentCompleted;
+  return saveAcademyV2State({
+    ...state,
+    labScores: { ...scores, [labId]: Math.max(scores[labId] || 0, scorePct) },
+    completedLabIds,
+    xp: passed ? state.xp + 40 : state.xp + 10,
+  });
+}
+
+export function exportAcademyBackupPayload(
+  progress: UserAcademyProgress,
+  state: AcademyV2State
+): string {
+  const payload = {
+    version: 2,
+    exportedAtIso: new Date().toISOString(),
+    system: 'Orion Academy · Observatórium Orion Arnutovce',
+    progress,
+    v2State: state,
+  };
+  return JSON.stringify(payload, null, 2);
 }

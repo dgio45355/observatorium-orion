@@ -26,12 +26,20 @@ export type AcademyStudyPathId =
 
 export type AcademySectionId =
   | 'overview'
+  | 'space-station'
+  | 'planetarium'
+  | 'universe-atlas'
+  | 'observatory'
+  | 'modules'
+  | 'courses'
+  | 'lab'
+  | 'missions'
+  | 'journal'
+  | 'collection'
   | 'concept-map'
   | 'fields'
-  | 'courses'
   | 'my-study'
   | 'exams'
-  | 'lab'
   | 'practical'
   | 'library'
   | 'ai-teacher'
@@ -39,6 +47,129 @@ export type AcademySectionId =
   | 'certificates'
   | 'achievements'
   | 'settings';
+
+export type GraphicQualityPreference = 'auto' | 'high' | 'eco' | 'fallback-2d';
+
+export type CosmicScaleCategory =
+  | 'earth-moon'
+  | 'solar-system'
+  | 'dwarf-planets'
+  | 'small-bodies'
+  | 'stars-constellations'
+  | 'nebulae'
+  | 'star-clusters'
+  | 'galaxies'
+  | 'black-holes'
+  | 'neutron-stars'
+  | 'exoplanets'
+  | 'phenomena';
+
+export interface CosmicAtlasObject {
+  id: string;
+  scale: CosmicScaleCategory;
+  name: LocalizedText;
+  designation: string;
+  dataOrigin: 'verified-scientific' | 'simplified-model' | 'artistic-visualization';
+  distanceLabel: LocalizedText;
+  sizeLabel: LocalizedText;
+  massOrMagnitude: LocalizedText;
+  spectralOrType: LocalizedText;
+  summary: LocalizedText;
+  physicsExplanation: LocalizedText;
+  uncertaintyNote: LocalizedText;
+  sourceLabel: string;
+  sourceUrl: string;
+  updateYear: string;
+  colorHex: string;
+  position3d: [number, number, number];
+  radius3d: number;
+  visualKind:
+    | 'rocky-planet'
+    | 'gas-giant'
+    | 'ringed-giant'
+    | 'comet'
+    | 'star'
+    | 'star-yellow'
+    | 'star-blue'
+    | 'star-red'
+    | 'nebula'
+    | 'emission-nebula'
+    | 'supernova-remnant'
+    | 'cluster'
+    | 'open-cluster'
+    | 'spiral-galaxy'
+    | 'black-hole'
+    | 'neutron-star'
+    | 'pulsar'
+    | 'exoplanet'
+    | 'gravitational-lens';
+}
+
+export interface DiscoveryObjectRecord {
+  objectId: string;
+  nameSk: string;
+  nameEn: string;
+  category: string;
+  discoveredAtIso: string;
+  personalNotes?: string;
+  distanceLabel?: string;
+  summarySk?: string;
+  summaryEn?: string;
+  collectedAtIso?: string;
+}
+
+export type CollectedAstronomicalObject = DiscoveryObjectRecord;
+
+export interface JournalObservationEntry {
+  id: string;
+  title: string;
+  objectName: string;
+  objectCategory: string;
+  observedAtIso: string;
+  instrumentName: string;
+  eyepieceOrSensor: string;
+  magnificationOrExposure: string;
+  seeingScale: number;
+  bortleClass: number;
+  weatherSummary?: string;
+  notes: string;
+  photoDataUrl?: string;
+  aiEvaluation?: string;
+  createdAtIso?: string;
+  scientificTags?: string[];
+}
+
+export interface AcademyMissionDefinition {
+  id: string;
+  category: 'story' | 'science' | 'discovery';
+  title: LocalizedText;
+  briefing: LocalizedText;
+  objective: LocalizedText;
+  steps: LocalizedText[];
+  verificationType: 'journal' | 'lessons' | 'labs' | 'collection' | 'quizzes';
+  targetCount: number;
+  xpReward: number;
+  badgeLabel: LocalizedText;
+  targetSection: AcademySectionId;
+}
+
+export type AcademyMissionMeta = AcademyMissionDefinition;
+
+export interface AcademyModuleMeta {
+  id: number;
+  slug: string;
+  category: 'foundations' | 'solar-sky' | 'astrophysics' | 'practice-tech' | 'research-rewards';
+  title: LocalizedText;
+  subtitle: LocalizedText;
+  summary: LocalizedText;
+  courseIds: number[];
+  lessonIds: number[];
+  fieldIds: string[];
+  labIds: string[];
+  workflowSteps: LocalizedText[];
+  taskPrompt: LocalizedText;
+  milestoneXp: number;
+}
 
 export type AcademyDiagramType =
   | 'orbit'
@@ -305,6 +436,12 @@ export interface AcademyV2State {
   completedPracticalIds: string[];
   completedLabIds: string[];
   completedMissionIds: string[];
+  completedModuleIds?: number[];
+  labScores?: Record<string, number>;
+  journalEntries?: JournalObservationEntry[];
+  collection?: CollectedAstronomicalObject[];
+  discoveries?: DiscoveryObjectRecord[];
+  preferredGraphicMode?: GraphicQualityPreference;
   fieldScores: Record<string, number[]>;
   goals: AcademyStudyGoal[];
   certificates: AcademyCertificateRecord[];
