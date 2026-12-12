@@ -713,6 +713,23 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
     });
   });
 
+  router.get('/admin/session', (req: Request, res: Response) => {
+    const { token } = extractTokenFromRequest(req);
+    if (!token) {
+      res.json({ ok: true, authenticated: false });
+      return;
+    }
+    const expiresAt = activeAdminSessions.get(token);
+    const now = Date.now();
+    if (!expiresAt || now > expiresAt) {
+      activeAdminSessions.delete(token);
+      res.json({ ok: true, authenticated: false });
+      return;
+    }
+    activeAdminSessions.set(token, now + 30 * 60 * 1000);
+    res.json({ ok: true, authenticated: true });
+  });
+
   router.post('/admin/verify', verifyAdminAuthMiddleware, (_req: Request, res: Response) => {
     res.json({ ok: true, active: true });
   });

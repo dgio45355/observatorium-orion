@@ -26,17 +26,16 @@ const QUICK_LINKS: { id: Parameters<NavigateFn>[0]; label: string }[] = [
 ];
 
 const SKY_LINKS: { section: SkySubSection; label: string }[] = [
-  { section: 'objekty', label: 'Objekty' },
-  { section: 'planety-mesiac', label: 'Planéty a Mesiac' },
+  { section: 'prehlad', label: 'Prehľad oblohy' },
   { section: 'slnko', label: 'Slnko' },
-  { section: 'hviezdy-suhvezdia', label: 'Hviezdy a súhvezdia' },
-  { section: 'galaxie-hmloviny', label: 'Galaxie a hmloviny' },
-  { section: 'hviezdokopy', label: 'Hviezdokopy' },
-  { section: 'komety-asteroidy', label: 'Kométy a asteroidy' },
+  { section: 'mesiac', label: 'Mesiac' },
+  { section: 'planety', label: 'Planéty' },
   { section: 'astronomicke-ukazy', label: 'Astronomické úkazy' },
-  { section: 'kalendar', label: 'Kalendár úkazov' },
-  { section: 'podmienky-pocasie', label: 'Podmienky a počasie' },
-  { section: 'kde-pozorovat', label: 'Kde pozorovať' },
+  { section: 'pozorovacie-podmienky', label: 'Pozorovacie podmienky' },
+  { section: 'suhvezdia', label: 'Súhvezdia' },
+  { section: 'meteoricke-roje', label: 'Meteorické roje' },
+  { section: 'astronomicky-kalendar', label: 'Astronomický kalendár' },
+  { section: 'mapa-oblohy', label: 'Interaktívna mapa oblohy' },
 ];
 
 export function Footer({ onNavigate }: FooterProps) {

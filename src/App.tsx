@@ -29,7 +29,7 @@ import {
   SkySubSection,
 } from './types/navigation';
 import { buildAppHash, parseAppLocation } from './utils/appRouting';
-import { buildBreadcrumbs } from './utils/navigationCatalog';
+import { buildBreadcrumbs, getPageSeoMetadata } from './utils/navigationCatalog';
 import { buildArticleJsonLd } from './utils/magazineLogic';
 import { MagazineArticle, MagazineCategory, MagazineViewMode } from './types/magazine';
 import { AuthProvider } from './context/AuthContext';
@@ -331,31 +331,51 @@ export function App() {
       script.textContent = buildArticleJsonLd(activeMagArticle, activeMagCategory);
       if (!existingJsonLd) document.head.appendChild(script);
     } else {
-      const label =
-        currentPage === 'magazin' && activeMagCategory
-          ? `${activeMagCategory.title} · Astronomický magazín`
-          : PAGE_TITLES[currentPage] || 'Observatórium Orion';
-      const title =
-        currentPage === 'domov'
-          ? 'Observatórium Orion – Arnutovce | Digitálne planetárium, Akadémia & Encyklopédia'
-          : `${label} · Observatórium Orion – Arnutovce`;
-      const defaultDesc =
-        currentPage === 'magazin'
-          ? 'Objavuj vesmír, spoznávaj najnovšie astronomické objavy a sleduj fascinujúce príbehy z kozmu v Astronomickom magazíne Observatória Orion.'
-          : 'Amatérske observatórium, Akadémia Orion, astronomická encyklopédia a virtuálne planetárium v Arnutovciach na Spiši.';
+      const seoMeta = getPageSeoMetadata({
+        currentPage,
+        skySection,
+        observingSection,
+        communitySection,
+        academySection,
+        lessonId,
+        encyclopediaHubMode,
+        encyclopediaCategory,
+        encyclopediaArticleId,
+        profileUsername,
+        magazineView,
+        magazineCategoryTitle: activeMagCategory?.title,
+        magazineCategorySlug,
+        magazineEventTitle: magazineEventSlug,
+      });
 
-      document.title = title;
-      upsertMeta('name', 'description', defaultDesc);
-      upsertMeta('property', 'og:title', title);
-      upsertMeta('property', 'og:description', defaultDesc);
+      document.title = seoMeta.title;
+      upsertMeta('name', 'description', seoMeta.description);
+      upsertMeta('property', 'og:title', seoMeta.title);
+      upsertMeta('property', 'og:description', seoMeta.description);
       upsertMeta('property', 'og:url', currentUrl);
       upsertMeta('property', 'og:type', 'website');
-      upsertMeta('name', 'twitter:title', title);
-      upsertMeta('name', 'twitter:description', defaultDesc);
+      upsertMeta('name', 'twitter:title', seoMeta.title);
+      upsertMeta('name', 'twitter:description', seoMeta.description);
       upsertCanonical(currentUrl);
       if (existingJsonLd) existingJsonLd.remove();
     }
-  }, [currentPage, magazineView, activeMagArticle, activeMagCategory]);
+  }, [
+    currentPage,
+    skySection,
+    observingSection,
+    communitySection,
+    academySection,
+    lessonId,
+    encyclopediaHubMode,
+    encyclopediaCategory,
+    encyclopediaArticleId,
+    profileUsername,
+    magazineView,
+    magazineCategorySlug,
+    magazineEventSlug,
+    activeMagArticle,
+    activeMagCategory,
+  ]);
 
   const fetchLiveWeather = useCallback(async (forceRefresh = false) => {
     let snapshot: WeatherState | undefined;
@@ -619,6 +639,11 @@ export function App() {
 
         <Header
           currentPage={currentPage}
+          skySection={skySection}
+          observingSection={observingSection}
+          academySection={academySection}
+          encyclopediaHubMode={encyclopediaHubMode}
+          magazineView={magazineView}
           onNavigate={handleNavigate}
           weather={weather}
           theme={theme}

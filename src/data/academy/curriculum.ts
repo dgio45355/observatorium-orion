@@ -559,7 +559,7 @@ export const ACADEMY_PRACTICAL_TASKS: AcademyPracticalTaskItem[] = [
       'Nájdite zadné dve hviezdy Veľkého voza (Merak a Dubhe) a predĺžte ich spojnicu 5×.',
       'Overte výšku Polárky pre zemepisnú šírku Arnutoviec (48.99° N).',
     ],
-    target: { page: 'aktualne-na-oblohe', skySection: 'hviezdy-suhvezdia', label: { sk: 'Obloha dnes', en: 'Sky Tonight' } },
+    target: { page: 'aktualne-na-oblohe', skySection: 'suhvezdia', label: { sk: 'Súhvezdia dnes', en: 'Constellations' } },
     linkedPageLabel: { sk: 'Otvoriť mapu oblohy', en: 'Open Sky Map' },
   },
   {
@@ -587,7 +587,7 @@ export const ACADEMY_PRACTICAL_TASKS: AcademyPracticalTaskItem[] = [
       'Odčítajte fázu, osvetlenie a výšku Mesiaca nad obzorom.',
       'Pri štvrtiach zamerajte 10 mm okulár na kráterové tiene pri terminátore.',
     ],
-    target: { page: 'aktualne-na-oblohe', skySection: 'planety-mesiac', label: { sk: 'Planéty a Mesiac', en: 'Planets & Moon' } },
+    target: { page: 'aktualne-na-oblohe', skySection: 'mesiac', label: { sk: 'Mesiac dnes', en: 'Moon Tonight' } },
     linkedPageLabel: { sk: 'Pozrieť Mesiac dnes', en: 'View Moon Tonight' },
   },
   {

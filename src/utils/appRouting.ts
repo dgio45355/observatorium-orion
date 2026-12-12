@@ -75,18 +75,27 @@ const VALID_ACADEMY_SECTIONS: AcademySectionId[] = [
 
 const VALID_SKY_SECTIONS: SkySubSection[] = [
   'prehlad',
-  'objekty',
-  'planety-mesiac',
   'slnko',
-  'hviezdy-suhvezdia',
-  'galaxie-hmloviny',
-  'hviezdokopy',
-  'komety-asteroidy',
+  'mesiac',
+  'planety',
   'astronomicke-ukazy',
-  'kalendar',
-  'podmienky-pocasie',
-  'kde-pozorovat',
+  'pozorovacie-podmienky',
+  'suhvezdia',
+  'meteoricke-roje',
+  'astronomicky-kalendar',
+  'mapa-oblohy',
 ];
+
+const LEGACY_SKY_SECTION_REDIRECTS: Record<string, SkySubSection> = {
+  kalendar: 'astronomicky-kalendar',
+  'podmienky-pocasie': 'pozorovacie-podmienky',
+  'planety-mesiac': 'planety',
+  'hviezdy-suhvezdia': 'suhvezdia',
+  objekty: 'mapa-oblohy',
+  'galaxie-hmloviny': 'mapa-oblohy',
+  hviezdokopy: 'mapa-oblohy',
+  'komety-asteroidy': 'mapa-oblohy',
+};
 
 const VALID_OBSERVING_SECTIONS: ObservingSubSection[] = [
   'prehlad',
@@ -286,12 +295,23 @@ export function parseAppLocation(
     return { page: 'encyklopedia' };
   }
 
-  if (first === 'aktualne-na-oblohe') {
-    const sub = (segments[1] || '').toLowerCase() as SkySubSection;
+  if (first === 'interaktivna-mapa' || first === 'mapa-oblohy') {
     const targetObj = hashParams.get('objekt') || searchParams.get('objekt') || undefined;
+    return targetObj
+      ? { page: 'aktualne-na-oblohe', skySection: 'mapa-oblohy', skyTargetArticleId: targetObj }
+      : { page: 'aktualne-na-oblohe', skySection: 'mapa-oblohy' };
+  }
+
+  if (first === 'aktualne-na-oblohe' || first === 'obloha-dnes') {
+    const rawSub = (segments[1] || '').toLowerCase();
+    const targetObj = hashParams.get('objekt') || searchParams.get('objekt') || undefined;
+    if (rawSub === 'kde-pozorovat') {
+      return { page: 'pozorovanie-astrofotografia', observingSection: 'lokality' };
+    }
+    const mappedSub = (LEGACY_SKY_SECTION_REDIRECTS[rawSub] || rawSub) as SkySubSection;
     const result: ParsedRoute = { page: 'aktualne-na-oblohe' };
-    if (sub && sub !== 'prehlad' && VALID_SKY_SECTIONS.includes(sub)) {
-      result.skySection = sub;
+    if (mappedSub && mappedSub !== 'prehlad' && VALID_SKY_SECTIONS.includes(mappedSub)) {
+      result.skySection = mappedSub;
     }
     if (targetObj) {
       result.skyTargetArticleId = targetObj;
@@ -299,7 +319,7 @@ export function parseAppLocation(
     return result;
   }
 
-  if (first === 'pozorovanie-astrofotografia') {
+  if (first === 'pozorovanie-astrofotografia' || first === 'pozorovanie') {
     const sub = (segments[1] || '').toLowerCase() as ObservingSubSection;
     if (sub && sub !== 'prehlad' && VALID_OBSERVING_SECTIONS.includes(sub)) {
       return { page: 'pozorovanie-astrofotografia', observingSection: sub };
@@ -315,7 +335,7 @@ export function parseAppLocation(
     return { page: 'komunita' };
   }
 
-  if (first === 'orion-academy' || first === 'akademia-orion') {
+  if (first === 'orion-academy' || first === 'akademia-orion' || first === 'akademia') {
     const sub = (segments[1] || '').toLowerCase();
     const targetConcept = hashParams.get('pojem') || searchParams.get('pojem') || undefined;
     if ((sub === 'lekcia' || sub === 'lesson') && segments[2]) {
@@ -338,6 +358,10 @@ export function parseAppLocation(
     const rawId = Number(segments[1]);
     const lessonId = Number.isFinite(rawId) && rawId >= 1 ? Math.min(100, Math.round(rawId)) : 1;
     return { page: 'lesson-detail', lessonId };
+  }
+
+  if (first === 'pravidla-navstevy') {
+    return { page: 'pravidla' };
   }
 
   if (first === 'rezervacie' || first === 'kontakt') {

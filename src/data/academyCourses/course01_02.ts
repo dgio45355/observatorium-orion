@@ -25,7 +25,7 @@ export const LESSONS_COURSE_01_02: AcademyLesson[] = [
       { sk: 'Cirkumpolárne súhvezdia v Arnutovciach nikdy nezapadajú pod obzor.', en: 'Circumpolar constellations never set below the horizon.' },
     ],
     practicalTask: { sk: 'Otvorte sekciu Obloha dnes a overte aktuálnu polohu Veľkej medvedice a Polárky.', en: 'Open Sky Tonight and check the current position of Ursa Major and Polaris.' },
-    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'hviezdy-suhvezdia', label: { sk: 'Obloha dnes', en: 'Sky Tonight' } },
+    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'suhvezdia', label: { sk: 'Súhvezdia dnes', en: 'Constellations' } },
     summary: { sk: 'Spojením zadných hviezd Veľkého voza (Merak a Dubhe) a 5-násobným predĺžením vždy nájdete Polárku a presný sever.', en: 'Extending Merak–Dubhe five times leads directly to Polaris and true north.' },
     nextConnection: { sk: 'V ďalšej lekcii si definujeme presné nebeské súradnice (azimut, výšku, RA a Dec).', en: 'Next lesson introduces celestial coordinates (Az/Alt and RA/Dec).' },
     quiz: [
@@ -351,7 +351,7 @@ export const LESSONS_COURSE_01_02: AcademyLesson[] = [
       { sk: 'Planéty nesvietia vlastným jadrovým svetlom, ale odrážajú slnečné žiarenie.', en: 'Planets shine by reflecting sunlight.' },
     ],
     practicalTask: { sk: 'Sledujte polohu Jupitera, Saturnu a Mesiaca v module Planéty a Mesiac.', en: 'Check Jupiter, Saturn, and Moon positions in Planets & Moon.' },
-    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'planety-mesiac', label: { sk: 'Planéty a Mesiac', en: 'Planets & Moon' } },
+    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'planety', label: { sk: 'Planéty dnes', en: 'Planets' } },
     summary: { sk: 'Planéty hľadajte vždy pozdĺž ekliptiky a pri veľkom zväčšení počítajte s rotáciou oblohy 15° za hodinu.', en: 'Look for planets along the ecliptic and expect 15°/hour sky drift.' },
     quiz: [
       {

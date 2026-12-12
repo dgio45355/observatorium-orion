@@ -18,6 +18,9 @@ import {
 import { WeatherState, IMAGES } from '../data/observatoryData';
 import { OrionParallaxHero } from '../components/OrionParallaxHero';
 import { OrionParallaxSection } from '../components/OrionParallaxSection';
+import { OrionObservationReports } from '../components/observing/OrionObservationReports';
+import { OrionAstrophotographyPlanner } from '../components/sky/OrionAstrophotographyPlanner';
+import { OrionAstroImageAnalyzer } from '../components/ai/OrionAstroImageAnalyzer';
 import { OBSERVING_SITES } from '../data/observingData';
 import { NavigateFn, ObservingSubSection } from '../types/navigation';
 import { ObservingSite } from '../types/observing';
@@ -306,7 +309,10 @@ export function PozorovanieAstrofotografiaPage({
             )}
 
             {showSection('dennik') && (
-              <AstroLogbookSection onLogCountChange={setLogCount} />
+              <>
+                <AstroLogbookSection onLogCountChange={setLogCount} />
+                <OrionObservationReports />
+              </>
             )}
             {showSection('galeria-astro') && (
               <AstrophotoGallerySection onNavigate={onNavigate} />
@@ -326,7 +332,13 @@ export function PozorovanieAstrofotografiaPage({
                 onNavigate={onNavigate}
               />
             )}
-            {showSection('sprievodca') && <AstrophotoGuideSection />}
+            {showSection('sprievodca') && (
+              <>
+                <AstrophotoGuideSection />
+                <OrionAstrophotographyPlanner weather={weather} />
+                <OrionAstroImageAnalyzer />
+              </>
+            )}
             {showSection('katalog') && <PersonalCatalogSection onNavigate={onNavigate} />}
             {showSection('lokality') && (
               <ObservingSitesMapSection onSelectSiteForPlanner={handleSelectSiteForPlanner} />

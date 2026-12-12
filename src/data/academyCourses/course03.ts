@@ -113,7 +113,7 @@ export const LESSONS_COURSE_03: AcademyLesson[] = [
       { sk: 'Mesiac sa od Zeme vzďaľuje rýchlosťou ~3.8 cm za rok.', en: 'Tidal friction pushes the Moon away at ~3.8 cm/year.' },
     ],
     practicalTask: { sk: 'Skontrolujte dnešnú fázu Mesiaca v sekcii Planéty a Mesiac.', en: 'Check tonight’s Moon phase in Planets & Moon.' },
-    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'planety-mesiac', label: { sk: 'Fáza Mesiaca', en: 'Moon Phase' } },
+    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'mesiac', label: { sk: 'Fáza Mesiaca', en: 'Moon Phase' } },
     summary: { sk: 'Lunárne krátery pozorujte vždy pozdĺž terminátora pri štvrtiach.', en: 'Observe lunar craters near the terminator during quarter phases.' },
     quiz: [
       {
@@ -203,7 +203,7 @@ export const LESSONS_COURSE_03: AcademyLesson[] = [
       { sk: 'Priemerná hustota Saturnu je nižšia než hustota vody.', en: 'Saturn is less dense than liquid water.' },
     ],
     practicalTask: { sk: 'Pozrite viditeľnosť Jupitera a Saturnu v sekcii Planéty a Mesiac.', en: 'Check Jupiter & Saturn in Planets & Moon.' },
-    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'planety-mesiac', label: { sk: 'Jupiter a Saturn', en: 'Jupiter & Saturn' } },
+    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'planety', label: { sk: 'Jupiter a Saturn', en: 'Jupiter & Saturn' } },
     summary: { sk: 'Jupiter a Saturn patria k najpôsobivejším cieľom amatérskej astronómie.', en: 'Jupiter and Saturn are crown jewels of backyard telescopes.' },
     quiz: [
       {
@@ -293,7 +293,7 @@ export const LESSONS_COURSE_03: AcademyLesson[] = [
       { sk: 'Chvost kométy vždy mieri preč od Slnka.', en: 'Comet tails always point away from the Sun.' },
     ],
     practicalTask: { sk: 'Skontrolujte meteorické roje v sekcii Kométy a asteroidy.', en: 'Check meteor showers in Comets & Asteroids.' },
-    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'komety-asteroidy', label: { sk: 'Kométy a roje', en: 'Comets & Showers' } },
+    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'meteoricke-roje', label: { sk: 'Meteorické roje', en: 'Meteor Showers' } },
     summary: { sk: 'Prachové prúdy komét prinášajú na Zem každoročné meteorické predstavenia.', en: 'Comet dust streams fuel annual meteor displays.' },
     quiz: [
       {

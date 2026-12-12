@@ -68,11 +68,43 @@ test('App Routing: round-trips buildAppHash and parseAppLocation across all sub-
   });
 
   // Sky sub-sections & object focus
-  const skyHash = buildAppHash('aktualne-na-oblohe', { skySection: 'kalendar' });
-  assert.equal(skyHash, '#aktualne-na-oblohe/kalendar');
+  const skyHash = buildAppHash('aktualne-na-oblohe', { skySection: 'astronomicky-kalendar' });
+  assert.equal(skyHash, '#aktualne-na-oblohe/astronomicky-kalendar');
   assert.deepEqual(parseAppLocation(skyHash), {
     page: 'aktualne-na-oblohe',
-    skySection: 'kalendar',
+    skySection: 'astronomicky-kalendar',
+  });
+
+  // Legacy sky subsection redirects & friendly Slovak aliases
+  assert.deepEqual(parseAppLocation('#aktualne-na-oblohe/kalendar'), {
+    page: 'aktualne-na-oblohe',
+    skySection: 'astronomicky-kalendar',
+  });
+  assert.deepEqual(parseAppLocation('#aktualne-na-oblohe/podmienky-pocasie'), {
+    page: 'aktualne-na-oblohe',
+    skySection: 'pozorovacie-podmienky',
+  });
+  assert.deepEqual(parseAppLocation('#aktualne-na-oblohe/planety-mesiac'), {
+    page: 'aktualne-na-oblohe',
+    skySection: 'planety',
+  });
+  assert.deepEqual(parseAppLocation('#aktualne-na-oblohe/hviezdy-suhvezdia'), {
+    page: 'aktualne-na-oblohe',
+    skySection: 'suhvezdia',
+  });
+  assert.deepEqual(parseAppLocation('#aktualne-na-oblohe/kde-pozorovat'), {
+    page: 'pozorovanie-astrofotografia',
+    observingSection: 'lokality',
+  });
+
+  // Friendly top-level aliases
+  assert.deepEqual(parseAppLocation('#obloha-dnes'), { page: 'aktualne-na-oblohe' });
+  assert.deepEqual(parseAppLocation('#akademia'), { page: 'orion-academy' });
+  assert.deepEqual(parseAppLocation('#pozorovanie'), { page: 'pozorovanie-astrofotografia' });
+  assert.deepEqual(parseAppLocation('#pravidla-navstevy'), { page: 'pravidla' });
+  assert.deepEqual(parseAppLocation('#interaktivna-mapa'), {
+    page: 'aktualne-na-oblohe',
+    skySection: 'mapa-oblohy',
   });
 
   const skyObjHash = buildAppHash('aktualne-na-oblohe', { skyTargetArticleId: 'm42-orion' });

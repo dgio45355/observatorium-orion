@@ -250,7 +250,7 @@ export const SKY_TONIGHT_OBJECTS: SkyObjectCard[] = [
     timeWindow: '19:15 – 23:40',
     desc: 'Náš prirodzený satelit. Dnes večer vyniknú tieňové reliéfy kráterov pozdĺž terminátora a morské oblasti.',
     eyepiece: 'Okulár 10 mm (65×)',
-    targetPath: 'planety-mesiac',
+    targetPath: 'mesiac',
     image: IMAGES.moonCrescent,
   },
   {
@@ -262,7 +262,7 @@ export const SKY_TONIGHT_OBJECTS: SkyObjectCard[] = [
     timeWindow: '20:00 – 01:30',
     desc: 'Plynný obor s výraznými oblačnými pásmi a sústavou štyroch veľkých Galileových mesiacov viditeľných v jednej línii.',
     eyepiece: 'Okulár 10 mm + 3× Barlow (195×)',
-    targetPath: 'planety-mesiac',
+    targetPath: 'planety',
     image: IMAGES.jupiterMoons,
   },
   {
@@ -274,7 +274,7 @@ export const SKY_TONIGHT_OBJECTS: SkyObjectCard[] = [
     timeWindow: '20:30 – 00:45',
     desc: 'Oblasť tvorby hviezd v súhvezdí Orión. V 130 mm zrkadle krásne rozoznáte štyri hviezdy Trapézu a jemné závoje plynu.',
     eyepiece: 'Okulár 20 mm (32,5×)',
-    targetPath: 'galaxie-hmloviny',
+    targetPath: 'mapa-oblohy',
     image: IMAGES.skyTonightHero,
   },
   {
@@ -286,7 +286,7 @@ export const SKY_TONIGHT_OBJECTS: SkyObjectCard[] = [
     timeWindow: '19:45 – 01:15',
     desc: 'Otvorená hviezdokopa v súhvezdí Býka. Najlepšie vynikne pri širokom zornom poli s najmenším zväčšením.',
     eyepiece: 'Okulár 20 mm (32,5×)',
-    targetPath: 'hviezdokopy',
+    targetPath: 'mapa-oblohy',
     image: IMAGES.pleiadesSky,
   },
   {
@@ -298,7 +298,7 @@ export const SKY_TONIGHT_OBJECTS: SkyObjectCard[] = [
     timeWindow: '19:15 – 21:10',
     desc: 'Plynný obor s výraznými prstencami, ktoré možno pozorovať hneď po zotmení nízko nad juhozápadným obzorom.',
     eyepiece: 'Okulár 10 mm + 3× Barlow (195×)',
-    targetPath: 'planety-mesiac',
+    targetPath: 'planety',
     image: IMAGES.saturnSky,
   },
 ];
@@ -315,13 +315,13 @@ export interface SkyHubSection {
 
 export const SKY_HUB_SECTIONS: SkyHubSection[] = [
   {
-    id: 'objekty',
-    title: 'Objekty',
-    subtitle: 'Prehľad všetkých cieľov na oblohe',
-    icon: 'auto_awesome',
+    id: 'mapa-oblohy',
+    title: 'Interaktívna mapa oblohy',
+    subtitle: 'Prehľad objektov a súradníc nad Arnutovcami',
+    icon: 'travel_explore',
     tone: 'primary',
     summary:
-      'Kompletný zoznam cieľov vhodných pre amatérsky reflektor Bresser Spica 130/650 EQ3 z nášho dvora v Arnutovciach.',
+      'Interaktívna projekcia oblohy s filtrami cieľov vhodných pre amatérsky reflektor Bresser Spica 130/650 EQ3 z nášho dvora v Arnutovciach.',
     highlights: [
       { name: 'Mesiac (Terminátor)', detail: 'Krátery Tycho, Copernicus a pohorie Apeniny', eyepiece: '10 mm (65×)' },
       { name: 'Jupiter a 4 mesiace', detail: 'Oblačné pásy a tanec Io, Europy, Ganymeda a Kallisto', eyepiece: '4 mm / 10 mm (65–162×)' },
@@ -329,41 +329,55 @@ export const SKY_HUB_SECTIONS: SkyHubSection[] = [
     ],
   },
   {
-    id: 'planety-mesiac',
-    title: 'Planéty a Mesiac',
-    subtitle: 'Jupiter, Saturn, krátery a fázy',
+    id: 'planety',
+    title: 'Planéty',
+    subtitle: 'Merkúr, Venuša, Mars, Jupiter, Saturn, Urán, Neptún',
     icon: 'public',
     tone: 'primary',
     summary:
-      'Najjasnejšie objekty slnečnej sústavy, ktoré spoľahlivo odolávajú aj miernemu svetelnému znečisteniu a prinášajú okamžitý efekt úžasu.',
+      'Najjasnejšie planéty slnečnej sústavy, ktoré spoľahlivo odolávajú aj miernemu svetelnému znečisteniu a prinášajú okamžitý efekt úžasu.',
     highlights: [
-      { name: 'Mesiac (Luna)', detail: 'Krátery, mesačné moria a ostré tiene pozdĺž terminátora podľa aktuálnej fázy.', eyepiece: '10 mm (65×)' },
-      { name: 'Jupiter · -2.4 mag', detail: 'Viditeľný vysoko nad južným obzorom od 20:00 do 01:30.', eyepiece: '10 mm + 3× Barlow (195×)' },
-      { name: 'Saturn · +0.9 mag', detail: 'Prstence sú pozorovateľné hneď po zotmení nad juhozápadom.', eyepiece: '4 mm (162,5×)' },
+      { name: 'Jupiter · oblačné pásy', detail: 'Štyri Galileove mesiace a rovníkové pásy priamo v 130 mm reflektore.', eyepiece: '10 mm + 2× Barlow (130×)' },
+      { name: 'Saturn · prstence a Titan', detail: 'Prstence sú zreteľné už od malého zväčšenia nad južným obzorom.', eyepiece: '10 mm + 2× Barlow (130×)' },
+      { name: 'Venuša a Mars', detail: 'Zreteľné fázy Venuše a polárne čiapočky Marsu počas opozícií.', eyepiece: '10 mm (65×)' },
+    ],
+  },
+  {
+    id: 'mesiac',
+    title: 'Mesiac',
+    subtitle: 'Aktuálna fáza, krátery a lunárny kalendár',
+    icon: 'dark_mode',
+    tone: 'secondary',
+    summary:
+      'Aktuálna fáza, osvetlenie kotúča, vek Mesiaca, presný čas východu a západu pre Arnutovce a kalendár štyroch hlavných lunárnych fáz.',
+    highlights: [
+      { name: 'Prvá a posledná štvrť', detail: 'Najplastickejšie tiene kráterov pozdĺž mesačného terminátora.', eyepiece: '10 mm (65×)' },
+      { name: 'Mesačné moria a pohoria', detail: 'More Pokoja, more Jasu a pohorie Apeniny.', eyepiece: '20 mm (32,5×)' },
+      { name: 'Plánovanie tmy bez Mesiaca', detail: 'Okolo Novu sú najlepšie podmienky na slabé hmloviny a galaxie.', eyepiece: 'Voľným okom' },
     ],
   },
   {
     id: 'slnko',
     title: 'Slnko',
-    subtitle: 'Slnečné škvrny a bezpečný filter',
+    subtitle: 'Slnečné škvrny, súmraky a bezpečný filter',
     icon: 'wb_sunny',
     tone: 'tertiary',
     summary:
       'Naša najbližšia hviezda sa pozoruje výhradne cez certifikovanú slnečnú fóliu Baader AstroSolar umiestnenú na prednom otvore tubusu.',
     highlights: [
       { name: 'Aktívne slnečné škvrny', detail: 'Chladnejšie oblasti v fotosfére s temnou umbrou a penumbrou.', eyepiece: '20 mm + Solar filter' },
-      { name: 'Fakulové polia', detail: 'Jasnejšie oblasti na okraji slnečného disku v okolí škvŕn.', eyepiece: '10 mm + Solar filter' },
+      { name: 'Občiansky a astronomický súmrak', detail: 'Presné časy prechodu do hlbokej tmy pre Arnutovce.', eyepiece: 'Prepočet pre 48.99° N' },
       { name: 'Bezpečnosť na prvom mieste', detail: 'Hľadáčik vždy zakrytý krytkou; nikdy nepozeráme bez filtra.', eyepiece: 'Sobota 13:00 – 15:00' },
     ],
   },
   {
-    id: 'hviezdy-suhvezdia',
-    title: 'Hviezdy a súhvezdia',
+    id: 'suhvezdia',
+    title: 'Súhvezdia',
     subtitle: 'Orión, Býk a orientácia na oblohe',
     icon: 'star',
     tone: 'secondary',
     summary:
-      'Orientácia na nočnej oblohe je základom každého večera. Od Veľkého voza po zimný šesťuholník s Oriónom a Síriom.',
+      'Orientácia na nočnej oblohe je základom každého večera. Prehľad súhvezdí aktuálne viditeľných nad Arnutovcami s prepojením na atlas 88 súhvezdí.',
     highlights: [
       { name: 'Súhvezdie Orión', detail: 'Betelgeuze (červený nadobor), Rigel (modrobiely obor) a trojhviezdny pás.', eyepiece: 'Voľným okom / 20 mm' },
       { name: 'Albireo (β Cygni)', detail: 'Ikonická farebná dvojhviezda — zlatistá a zafírovo modrá zložka.', eyepiece: '10 mm (65×)' },
@@ -371,59 +385,31 @@ export const SKY_HUB_SECTIONS: SkyHubSection[] = [
     ],
   },
   {
-    id: 'galaxie-hmloviny',
-    title: 'Galaxie a hmloviny',
-    subtitle: 'Hlboký vesmír vrátane M42 a M31',
-    icon: 'cyclone',
-    tone: 'primary',
-    summary:
-      'Objekty vzdialené stovky až milióny svetelných rokov. V 130 mm zrkadle sa ukážu ako jemné striebristé závoje svetla.',
-    highlights: [
-      { name: 'M42 · Veľká hmlovina v Orióne', detail: 'Štvorica mladých hviezd Trapézu ponorená v žiariacom oblaku plynu.', eyepiece: '20 mm (32,5×)' },
-      { name: 'M31 · Galaxia v Andromede', detail: 'Najvzdialenejší objekt viditeľný voľným okom, 2,5 milióna ly od nás.', eyepiece: '20 mm (32,5×)' },
-      { name: 'M57 · Prstencová hmlovina v Lýre', detail: 'Pozostatok umierajúcej hviezdy pripomínajúci drobný dymový krúžok.', eyepiece: '10 mm (65×)' },
-    ],
-  },
-  {
-    id: 'hviezdokopy',
-    title: 'Hviezdokopy',
-    subtitle: 'Plejády M45 a guľové kopy',
-    icon: 'grain',
-    tone: 'secondary',
-    summary:
-      'Stovky hviezd zviazaných gravitáciou. Otvorené hviezdokopy vyniknú v širokom zornom poli, guľové pôsobia ako trblietavé hviezdne klbká.',
-    highlights: [
-      { name: 'M45 · Plejády (Sedem sestier)', detail: 'Modrobiele mladé hviezdy v súhvezdí Býka.', eyepiece: '20 mm (32,5×)' },
-      { name: 'Dvojitá hviezdokopa v Perzeovi', detail: 'NGC 869 a NGC 884 — dve bohaté kopy v jednom zornom poli.', eyepiece: '20 mm (32,5×)' },
-      { name: 'M13 · Veľká guľová kopa v Herkulovi', detail: 'Vyše 300 000 starých hviezd zoskupených do jasnej gule.', eyepiece: '10 mm (65×)' },
-    ],
-  },
-  {
-    id: 'komety-asteroidy',
-    title: 'Kométy a asteroidy',
-    subtitle: 'Aktuálne prelety a jasnosti',
-    icon: 'rocket_launch',
+    id: 'meteoricke-roje',
+    title: 'Meteorické roje',
+    subtitle: 'Perzeidy, Geminidy, Kvadrantidy a ZHR',
+    icon: 'auto_awesome',
     tone: 'tertiary',
     summary:
-      'Ľadoví pútnici a kamenné pozostatky ranej slnečnej sústavy. Keď sa na oblohe objaví jasnejšia kométa, sledujeme ju z dvora pravidelne.',
+      'Ročný prehľad najbohatších meteorických rojov viditeľných z nášho územia vrátane maximálnej frekvencie ZHR, rýchlosti meteorov a vplyvu Mesiaca.',
     highlights: [
-      { name: '4 Vesta & 1 Ceres', detail: 'Najjasnejšie telesá hlavného pásu asteroidov v opozícii ako drobné pohybujúce sa hviezdičky.', eyepiece: '20 mm (32,5×)' },
-      { name: 'Sezónne kométy', detail: 'Aktuálne sledovanie komét do +10 mag pri tmavej oblohe mimo obce.', eyepiece: '20 mm (32,5×)' },
-      { name: 'Prelety ISS', detail: 'Jasné prelety Medzinárodnej vesmírnej stanice nad Spišom sledujeme voľným okom.', eyepiece: 'Voľným okom' },
+      { name: 'Perzeidy (August)', detail: 'Najpopulárnejší letný roj z kométy 109P/Swift-Tuttle.', eyepiece: 'Voľným okom' },
+      { name: 'Geminidy (December)', detail: 'Najbohatší zimný roj s jasnými pomalými meteormi.', eyepiece: 'Voľným okom' },
+      { name: 'Kvadrantidy a Lyridy', detail: 'Ostré maximá na prelome zimy a jari.', eyepiece: 'Voľným okom' },
     ],
   },
   {
     id: 'astronomicke-ukazy',
     title: 'Astronomické úkazy',
-    subtitle: 'Konjunkcie, roje a zatmenia',
+    subtitle: 'Konjunkcie, opozície a zatmenia',
     icon: 'flare',
     tone: 'primary',
     summary:
-      'Meteorické roje, blízke stretnutia Mesiaca s planétami a vzácne zatmenia, ktoré stoja za pozornosť aj bez ďalekohľadu.',
+      'Blízke stretnutia Mesiaca s planétami, opozície planét a zatmenia, ktoré stoja za pozornosť aj bez ďalekohľadu.',
     highlights: [
-      { name: 'Geminidy (December)', detail: 'Jeden z najbohatších meteorických rojov roka s pomalými, jasnými meteormi.', eyepiece: 'Voľným okom' },
-      { name: 'Konjunkcia Mesiaca a Jupitera', detail: 'Tesné zdanlivé priblíženie na večernej oblohe nad juhom.', eyepiece: 'Voľným okom / 20 mm' },
-      { name: 'Perzeidy (August)', detail: 'Letné pozorovania na lúke za obcou s desiatkami padajúcich hviezd za hodinu.', eyepiece: 'Ležadlo + voľným okom' },
+      { name: 'Aktuálne výstrahy a tipy noci', detail: 'Automatické vyhodnotenie výnimočných nocí pre Spiš.', eyepiece: 'Live prepočet' },
+      { name: 'Konjunkcie a opozície', detail: 'Overené dáta z katalógu udalostí observatória.', eyepiece: 'Voľným okom / 20 mm' },
+      { name: 'Prepojenie s magazínom', detail: 'Detailné sprievodné články ku kľúčovým úkazom.', eyepiece: 'Archív magazínu' },
     ],
   },
 ];

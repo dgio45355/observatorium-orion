@@ -850,7 +850,7 @@ export function OrionNetworkHub({ onNavigate }: OrionNetworkHubProps) {
             </span>
             <button
               type="button"
-              onClick={() => onNavigate('aktualne-na-oblohe', { skySection: 'kalendar' })}
+              onClick={() => onNavigate('aktualne-na-oblohe', { skySection: 'astronomicky-kalendar' })}
               className="text-electric hover:underline cursor-pointer shrink-0 font-medium"
             >
               Pozrieť efemeridy v Oblohe dnes →

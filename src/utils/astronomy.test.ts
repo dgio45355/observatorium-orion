@@ -5,11 +5,14 @@ import {
   computeAstronomicalSnapshot,
   computeDewPointCelsius,
   computeDewPointNumber,
+  computeLunarMonthCalendar,
   computeMoonEvents,
   computeMoonPhaseInfo,
   computeMoonPosition,
+  computePlanetEphemeris,
   computeSunEvents,
   computeSunPosition,
+  computeUpcomingLunarMilestones,
   formatCompassDirectionSk,
 } from './astronomy';
 
@@ -89,4 +92,36 @@ test('computes dew point Celsius and guards invalid inputs', () => {
   assert.equal(computeDewPointCelsius('—', '50 %'), '—');
   assert.equal(computeDewPointCelsius('12 °C', '0 %'), '—');
   assert.equal(computeDewPointNumber(20, 50), 9.3);
+});
+
+test('computes extended sun twilight timings, lunar calendar, milestones, and Keplerian planet ephemerides', () => {
+  const winterNoon = new Date('2026-12-04T11:00:00Z');
+  const sun = computeSunEvents(winterNoon, ARNUTOVCE_COORDS.latitude, ARNUTOVCE_COORDS.longitude);
+  assert.ok(sun.dayLengthMinutes > 460 && sun.dayLengthMinutes < 530);
+  assert.match(sun.dayLengthFormatted, /^\d+ h \d{2} min$/);
+  assert.match(sun.solarNoonFormatted, /^11:/);
+  assert.ok(sun.maxSunAltitudeDeg > 15 && sun.maxSunAltitudeDeg < 22);
+  assert.match(sun.civilDuskFormatted, /^\d{2}:\d{2}$/);
+  assert.match(sun.nauticalDuskFormatted, /^\d{2}:\d{2}$/);
+
+  const milestones = computeUpcomingLunarMilestones(winterNoon, 4);
+  assert.equal(milestones.length, 4);
+  for (let i = 1; i < milestones.length; i += 1) {
+    assert.ok(milestones[i].date.getTime() > milestones[i - 1].date.getTime());
+  }
+
+  const decDays = computeLunarMonthCalendar(2026, 12);
+  assert.equal(decDays.length, 31);
+  assert.ok(decDays.some((d) => d.milestoneType === 'new'));
+  assert.ok(decDays.some((d) => d.milestoneType === 'full'));
+
+  const planets = computePlanetEphemeris(winterNoon, ARNUTOVCE_COORDS.latitude, ARNUTOVCE_COORDS.longitude);
+  assert.equal(planets.length, 7);
+  for (const p of planets) {
+    assert.ok(p.earthDistanceAu > 0);
+    assert.ok(p.sunDistanceAu > 0.25);
+    assert.ok(p.raDeg >= 0 && p.raDeg < 360);
+    assert.ok(p.decDeg >= -90 && p.decDeg <= 90);
+    assert.ok(p.angularDiameterArcsec > 0);
+  }
 });

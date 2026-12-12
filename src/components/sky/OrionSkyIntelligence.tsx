@@ -25,14 +25,7 @@ import {
   SkyHistoryPoint,
 } from '../../utils/skyHistory';
 
-interface OrionSkyIntelligenceProps {
-  weather: WeatherState;
-  onRefreshWeather: () => void;
-  onNavigate: NavigateFn;
-  id?: string;
-}
-
-type IntelligenceTabId =
+export type IntelligenceTabId =
   | 'recommender'
   | '7day'
   | 'seeing'
@@ -41,6 +34,15 @@ type IntelligenceTabId =
   | 'sites'
   | 'bortle'
   | 'history';
+
+interface OrionSkyIntelligenceProps {
+  weather: WeatherState;
+  onRefreshWeather: () => void;
+  onNavigate: NavigateFn;
+  id?: string;
+  defaultTab?: IntelligenceTabId;
+  allowedTabs?: IntelligenceTabId[];
+}
 
 const TABS: { id: IntelligenceTabId; label: string; icon: string }[] = [
   { id: 'recommender', label: 'Odporúčanie cieľov', icon: 'auto_awesome' },
@@ -58,8 +60,16 @@ export function OrionSkyIntelligence({
   onRefreshWeather,
   onNavigate,
   id = 'orion-sky-intelligence',
+  defaultTab = 'recommender',
+  allowedTabs,
 }: OrionSkyIntelligenceProps) {
-  const [activeTab, setActiveTab] = useState<IntelligenceTabId>('recommender');
+  const visibleTabs = useMemo(
+    () => (allowedTabs ? TABS.filter((t) => allowedTabs.includes(t.id)) : TABS),
+    [allowedTabs]
+  );
+  const [activeTab, setActiveTab] = useState<IntelligenceTabId>(
+    visibleTabs.some((t) => t.id === defaultTab) ? defaultTab : visibleTabs[0]?.id || 'recommender'
+  );
 
   // Recommender filters
   const [instrument, setInstrument] = useState<InstrumentType>('all');
@@ -173,7 +183,7 @@ export function OrionSkyIntelligence({
           aria-label="Navigácia modulu Orion Sky Intelligence"
           className="flex gap-1.5 overflow-x-auto pb-2 border-b border-outline-variant/15"
         >
-          {TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
               <button

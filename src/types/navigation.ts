@@ -27,17 +27,15 @@ export type MainPageId =
 
 export type SkySubSection =
   | 'prehlad'
-  | 'objekty'
-  | 'planety-mesiac'
   | 'slnko'
-  | 'hviezdy-suhvezdia'
-  | 'galaxie-hmloviny'
-  | 'hviezdokopy'
-  | 'komety-asteroidy'
+  | 'mesiac'
+  | 'planety'
   | 'astronomicke-ukazy'
-  | 'kalendar'
-  | 'podmienky-pocasie'
-  | 'kde-pozorovat';
+  | 'pozorovacie-podmienky'
+  | 'suhvezdia'
+  | 'meteoricke-roje'
+  | 'astronomicky-kalendar'
+  | 'mapa-oblohy';
 
 export type ObservingSubSection =
   | 'prehlad'

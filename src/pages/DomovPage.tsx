@@ -179,7 +179,7 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
                   whileTap={{ scale: 0.98 }}
                   onClick={() =>
                     onNavigate('aktualne-na-oblohe', {
-                      skySection: 'podmienky-pocasie',
+                      skySection: 'pozorovacie-podmienky',
                     })
                   }
                   className="flex items-center gap-space-md bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/20 hover:border-primary/40 px-4 py-2.5 rounded-lg transition-colors cursor-pointer text-left"
@@ -740,7 +740,7 @@ export function DomovPage({ onNavigate, weather, onRefreshWeather }: DomovPagePr
               </div>
               <button
                 type="button"
-                onClick={() => onNavigate('aktualne-na-oblohe', { skySection: 'kalendar' })}
+                onClick={() => onNavigate('aktualne-na-oblohe', { skySection: 'astronomicky-kalendar' })}
                 className="text-xs font-label-md uppercase text-primary hover:underline cursor-pointer"
               >
                 Celý kalendár

@@ -1,32 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import {
-  CALENDAR_EVENTS,
-  IMAGES,
-  OBSERVATION_SPOTS,
-  SKY_HUB_SECTIONS,
-  SKY_TONIGHT_OBJECTS,
-  WeatherState,
-} from '../data/observatoryData';
+import { motion } from 'motion/react';
+import { WeatherState } from '../data/observatoryData';
 import { NavigateFn, SkySubSection } from '../types/navigation';
-import { SmartImage } from '../components/SmartImage';
-import { OPTIC_EASE, Reveal } from '../components/MotionPrimitives';
-import { OrionParallaxHero } from '../components/OrionParallaxHero';
-import { OrionParallaxSection } from '../components/OrionParallaxSection';
-import { OrionSkyMonitor } from '../components/sky/OrionSkyMonitor';
-import { OrionSkyIntelligence } from '../components/sky/OrionSkyIntelligence';
-import { OrionInteractiveSkyMap } from '../components/sky/OrionInteractiveSkyMap';
-import { OrionSolarSystem3D } from '../components/sky/OrionSolarSystem3D';
-import { OrionTelescopeGuide } from '../components/sky/OrionTelescopeGuide';
-import { OrionAstrophotographyPlanner } from '../components/sky/OrionAstrophotographyPlanner';
-import { OrionJournalAndCatalog } from '../components/sky/OrionJournalAndCatalog';
-import { OrionAIAssistant } from '../components/ai/OrionAIAssistant';
-import { OrionAstroImageAnalyzer } from '../components/ai/OrionAstroImageAnalyzer';
-import { OrionObservationReports } from '../components/observing/OrionObservationReports';
-import { OrionStatsAndRecommendations } from '../components/ai/OrionStatsAndRecommendations';
-import { OrionAstroCalendar } from '../components/sky/OrionAstroCalendar';
-import { resolveEncyclopediaArticleId } from '../data/encyclopediaDatabase';
-import { computeAstronomicalSnapshot } from '../utils/astronomy';
+import { OPTIC_EASE } from '../components/MotionPrimitives';
+import {
+  ARNUTOVCE_COORDS,
+  computeAstronomicalSnapshot,
+} from '../utils/astronomy';
+import {
+  SkyCalendarSubpage,
+  SkyConditionsSubpage,
+  SkyConstellationsSubpage,
+  SkyEventsSubpage,
+  SkyInteractiveMapSubpage,
+  SkyMeteorShowersSubpage,
+  SkyMoonSubpage,
+  SkyOverviewSubpage,
+  SkyPlanetsSubpage,
+  SkySunSubpage,
+} from '../components/sky/SkySubpages';
 
 interface AktualneNaOblohePageProps {
   onNavigate: NavigateFn;
@@ -37,29 +29,84 @@ interface AktualneNaOblohePageProps {
   targetArticleId?: string;
 }
 
-const PLANNER_LINKS: {
+interface SkySubpageMeta {
   id: SkySubSection;
+  tabLabel: string;
   title: string;
   subtitle: string;
   icon: string;
-}[] = [
+}
+
+const SKY_SUBPAGES: SkySubpageMeta[] = [
   {
-    id: 'kalendar',
-    title: 'Kalendár úkazov',
-    subtitle: 'Plán na najbližšie mesiace',
-    icon: 'calendar_month',
+    id: 'prehlad',
+    tabLabel: 'Prehľad',
+    title: 'Obloha dnes · Prehľad oblohy',
+    subtitle: 'Súhrn dnešnej noci, astronomická tma, aktuálna fáza Mesiaca a viditeľné ciele nad Spišom.',
+    icon: 'dashboard',
   },
   {
-    id: 'podmienky-pocasie',
-    title: 'Podmienky a počasie',
-    subtitle: 'Oblačnosť, seeing a teplota',
+    id: 'slnko',
+    tabLabel: 'Slnko',
+    title: 'Slnko a slnečné údaje',
+    subtitle: 'Východ, západ, poludnie, občiansky, námorný a astronomický súmrak pre Arnutovce.',
+    icon: 'wb_sunny',
+  },
+  {
+    id: 'mesiac',
+    tabLabel: 'Mesiac',
+    title: 'Mesiac a lunárne fázy',
+    subtitle: 'Aktuálne osvetlenie, vek Mesiaca, východ/západ a najbližšie hlavné lunárne míľniky.',
+    icon: 'dark_mode',
+  },
+  {
+    id: 'planety',
+    tabLabel: 'Planéty',
+    title: 'Planéty na dnešnej oblohe',
+    subtitle: 'Vypočítané efemeridy planét Slnečnej sústavy (J2000) a interaktívny 3D model.',
+    icon: 'public',
+  },
+  {
+    id: 'astronomicke-ukazy',
+    tabLabel: 'Úkazy',
+    title: 'Astronomické úkazy a výstrahy',
+    subtitle: 'Nočné výstrahy oblohy, kalendár úkazov a pozorovacie udalosti v regióne.',
+    icon: 'auto_awesome',
+  },
+  {
+    id: 'pozorovacie-podmienky',
+    tabLabel: 'Podmienky',
+    title: 'Pozorovacie podmienky',
+    subtitle: 'Live telemetria Open-Meteo, oblačnosť, seeing, rosný bod a 7-dňový výhľad pre Arnutovce.',
     icon: 'thermostat',
   },
   {
-    id: 'kde-pozorovat',
-    title: 'Kde pozorovať',
-    subtitle: 'Pozorovacie miesta v Arnutovciach',
-    icon: 'location_on',
+    id: 'suhvezdia',
+    tabLabel: 'Súhvezdia',
+    title: 'Súhvezdia nad Arnutovcami',
+    subtitle: 'Živá pozorovateľnosť všetkých 88 oficiálnych súhvezdí IAU podľa výšky nad obzorom.',
+    icon: 'auto_fix_high',
+  },
+  {
+    id: 'meteoricke-roje',
+    tabLabel: 'Meteory',
+    title: 'Meteorické roje',
+    subtitle: 'Ročné meteorické roje IMO/IAU, ich aktivita, ZHR a vplyv fázy Mesiaca pri maxime.',
+    icon: 'flare',
+  },
+  {
+    id: 'astronomicky-kalendar',
+    tabLabel: 'Kalendár',
+    title: 'Astronomický kalendár',
+    subtitle: 'Interaktívny mesačný lunárny kalendár, hlavné fázy a sezónne astronomické momenty.',
+    icon: 'calendar_month',
+  },
+  {
+    id: 'mapa-oblohy',
+    tabLabel: 'Mapa oblohy',
+    title: 'Interaktívna mapa oblohy',
+    subtitle: 'Hviezdna projekcia nad Arnutovcami, sprievodca okulármi Bresser Spica a štatistiky.',
+    icon: 'travel_explore',
   },
 ];
 
@@ -71,10 +118,29 @@ export function AktualneNaOblohePage({
   onRefreshWeather,
   targetArticleId,
 }: AktualneNaOblohePageProps) {
-  const [skyFilter, setSkyFilter] = useState<'all' | 'planets' | 'deepsky'>('all');
   const [focusedMapArticleId, setFocusedMapArticleId] = useState<string | undefined>(
     targetArticleId
   );
+
+  // Use stable minute-level timestamp synced on subpage switches
+  const now = useMemo(() => new Date(), [activeSubSection, weather.lastUpdated]);
+  const astroSnapshot = useMemo(() => computeAstronomicalSnapshot(now), [now]);
+
+  const bratislavaNowLabel = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat('sk-SK', {
+        timeZone: ARNUTOVCE_COORDS.timeZone,
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(now);
+    } catch {
+      return now.toLocaleString('sk-SK');
+    }
+  }, [now]);
 
   useEffect(() => {
     if (!targetArticleId) return;
@@ -86,713 +152,168 @@ export function AktualneNaOblohePage({
     return () => window.clearTimeout(timer);
   }, [targetArticleId]);
 
-  useEffect(() => {
-    if (targetArticleId) return;
-    if (activeSubSection === 'podmienky-pocasie') {
-      const monitor = document.getElementById('orion-sky-monitor');
-      monitor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else if (activeSubSection !== 'prehlad') {
-      const panel = document.getElementById('sky-subsection-detail');
-      panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, [activeSubSection, targetArticleId]);
+  const activeMeta =
+    SKY_SUBPAGES.find((s) => s.id === activeSubSection) ?? SKY_SUBPAGES[0];
 
-  const astroSnapshot = useMemo(() => computeAstronomicalSnapshot(new Date()), []);
-  const moonInfo = astroSnapshot.moonPhase;
-
-  const filteredObjects = SKY_TONIGHT_OBJECTS.filter(
-    (obj) => skyFilter === 'all' || obj.category === skyFilter
-  );
-
-  const rawSelectedHub = SKY_HUB_SECTIONS.find((s) => s.id === activeSubSection);
-  const selectedHub = useMemo(() => {
-    if (!rawSelectedHub) return undefined;
-    if (rawSelectedHub.id !== 'planety-mesiac') return rawSelectedHub;
-    return {
-      ...rawSelectedHub,
-      highlights: rawSelectedHub.highlights.map((h, idx) =>
-        idx === 0
-          ? {
-              ...h,
-              name: `Mesiac · ${moonInfo.illuminationPct} % osvetlenia`,
-              detail: `${moonInfo.phaseNameSk} — ${moonInfo.observingDetailSk}`,
-            }
-          : h
-      ),
-    };
-  }, [rawSelectedHub, moonInfo]);
-
-  const scrollToTonight = () => {
-    const el = document.getElementById('dnes-vecer');
-    el?.scrollIntoView({ behavior: 'smooth' });
+  const sharedProps = {
+    onNavigate,
+    onSelectSubSection,
+    weather,
+    onRefreshWeather,
+    astroSnapshot,
+    now,
   };
 
   return (
-    <div className="flex flex-col w-full">
-      {/* Hero Section with Parallax Scrolling & Background Zoom */}
-      <OrionParallaxHero
-        title="Aktuálne na oblohe"
-        subtitle="ARNUTOVCE · SPIŠ · 48.99° N, 20.53° E"
-        description={
-          weather.isFallback
-            ? `Aktuálne živé dáta oblačnosti sú momentálne nedostupné, efemeridy pre Arnutovce však pracujú naživo (${moonInfo.phaseNameSk}, ${moonInfo.illuminationPct} % osvetlenia Mesiaca).`
-            : weather.isGood
-            ? `Aktuálne podmienky nad Spišom sú priaznivé (${weather.statusLabel}, oblačnosť ${weather.clouds}, ${weather.temperature}). Ideálny čas pre ďalekohľad Bresser Spica 130/650 EQ3.`
-            : `Aktuálny stav oblohy nad Arnutovcami: ${weather.statusLabel} (oblačnosť ${weather.clouds}, ${weather.temperature}). Prehľad cieľov nižšie vám pomôže naplánovať pozorovanie na najbližšiu jasnú dieru v oblačnosti.`
-        }
-        bgImage={IMAGES.milkyWayEso}
-        bgAlt="Panoráma Mliečnej cesty na nočnej oblohe (ESO)"
-        photoCaption="Mliečna cesta · Európske južné observatórium (ESO)"
-        heightClass="min-h-[480px] sm:min-h-[540px]"
-        badgeText="Živé efemeridy & predpoveď"
-        badgeIcon="night_sight_auto"
-      >
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-space-sm">
-          <button
-            type="button"
-            onClick={scrollToTonight}
-            className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-6 py-3 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer shadow-lg"
-          >
-            <span>Čo pozorovať dnes večer</span>
-            <span className="material-symbols-outlined text-lg">arrow_downward</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('pozorovanie-astrofotografia')}
-            className="bg-[#0f1733]/90 backdrop-blur-md text-[#38bdf8] border border-[#38bdf8]/40 hover:bg-[#1b274d] font-title-md text-title-md px-6 py-3 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-lg">photo_camera</span>
-            <span>Pozorovanie a astrofotografia</span>
-          </button>
-        </div>
-      </OrionParallaxHero>
+    <div className="flex flex-col w-full bg-surface">
+      {/* Compact Cosmic Banner (Single H1 per active subpage) */}
+      <header className="relative overflow-hidden bg-[#060913] text-[#f8fafc] border-b border-[#1e293b]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.16),transparent_52%),radial-gradient(ellipse_at_bottom_left,rgba(56,189,248,0.12),transparent_58%)]"
+        />
 
-      {/* Quick Night Overview Card & Main Content Grid */}
-
-      {/* Quick Night Overview Card */}
-      <section className="w-full max-w-7xl mx-auto px-margin -mt-8 relative z-20 mb-8">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.38, delay: 0.12, ease: OPTIC_EASE }}
-          className="w-full"
-        >
-          <div className="bg-surface-container/85 backdrop-blur-xl rounded-xl p-6 shadow-xl flex flex-col gap-space-md">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-label-sm text-label-sm text-primary uppercase">
-                Rýchly prehľad dnešnej noci
+        <div className="relative z-10 max-w-7xl mx-auto px-margin py-8 sm:py-10 flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+            <div className="inline-flex items-center gap-2 text-[#F59E0B] uppercase tracking-wider">
+              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                {activeMeta.icon}
               </span>
-              <span className="font-label-sm text-label-sm text-on-surface-variant">
-                Europe/Bratislava
+              <span>
+                Obloha dnes · Arnutovce ({ARNUTOVCE_COORDS.latitude.toFixed(2)}° N,{' '}
+                {ARNUTOVCE_COORDS.longitude.toFixed(2)}° E · {ARNUTOVCE_COORDS.elevationM} m · Bortle 4)
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
-              <div className="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1">
-                <span className="material-symbols-outlined text-primary text-xl">
-                  dark_mode
+            <div className="flex flex-wrap items-center gap-3 text-[#cbd5e1]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-sm text-[#38bdf8]" aria-hidden="true">
+                  schedule
                 </span>
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">
-                  Fáza Mesiaca
-                </span>
-                <span className="font-title-md text-title-md text-on-surface">
-                  {moonInfo.shortPhaseSk}
-                </span>
-                <span className="font-label-sm text-label-sm text-primary tabular-nums">
-                  {moonInfo.illuminationPct} % osvetlenia
-                </span>
-              </div>
-
-              <div className="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1">
-                <span className="material-symbols-outlined text-tertiary text-xl">
-                  wb_twilight
-                </span>
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">
-                  Západ Slnka
-                </span>
-                <span className="font-title-md text-title-md text-on-surface tabular-nums">
-                  {astroSnapshot.sunEvents.sunsetFormatted}
-                </span>
-                <span className="font-label-sm text-label-sm text-on-surface-variant tabular-nums">
-                  {astroSnapshot.sunEvents.hasAstronomicalNight
-                    ? `Tma od ${astroSnapshot.sunEvents.astronomicalDuskFormatted}`
-                    : 'Letný súmrak'}
-                </span>
-              </div>
-
-              <div className="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1">
-                <span className="material-symbols-outlined text-secondary text-xl">
-                  visibility
-                </span>
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">
-                  Oblačnosť oblohy
-                </span>
-                <span className="font-title-md text-title-md text-on-surface tabular-nums">
-                  {weather.isFallback ? 'Nedostupná' : `${weather.clouds} oblakov`}
-                </span>
-                <span className="font-label-sm text-label-sm text-primary tabular-nums">
-                  {weather.isFallback
-                    ? 'Bortle 4 · Spiš'
-                    : weather.isStale
-                    ? `Zastarané (${weather.lastUpdated ?? '—'})`
-                    : weather.temperature}
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-low rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex flex-col">
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                  Okno astronomickej tmy
-                </span>
-                <span className="font-title-md text-title-md text-on-surface tabular-nums">
-                  {astroSnapshot.sunEvents.hasAstronomicalNight
-                    ? `${astroSnapshot.sunEvents.astronomicalDuskFormatted} – ${astroSnapshot.sunEvents.astronomicalDawnFormatted}`
-                    : astroSnapshot.sunEvents.astronomicalNightFormatted}
-                </span>
-              </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el = document.getElementById('orion-sky-monitor');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono text-electric hover:text-primary uppercase transition-colors cursor-pointer"
-                >
-                  <span>Sky Monitor</span>
-                  <span className="material-symbols-outlined text-base">arrow_downward</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el = document.getElementById('orion-sky-intelligence');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono text-primary hover:text-primary-container uppercase transition-colors cursor-pointer"
-                >
-                  <span>Intelligence</span>
-                  <span className="material-symbols-outlined text-base">auto_awesome</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Rozcestník */}
-      <section className="w-full py-space-xl bg-surface-container-low">
-        <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-lg">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
-            <div className="flex flex-col gap-space-xs">
-              <span className="font-label-sm text-label-sm text-primary uppercase">
-                Rozcestník
+                <span>{bratislavaNowLabel}</span>
               </span>
-              <h2 className="font-headline-lg text-headline-lg text-on-surface">
-                Preskúmajte sekcie oblohy
-              </h2>
-            </div>
-            <p className="font-body-md text-body-md text-on-surface-variant max-w-md">
-              Vyberte si kategóriu, ktorá vás dnes zaujíma – od aktuálnych planét až po podmienky
-              pozorovania v okolí Slovenského raja.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {SKY_HUB_SECTIONS.map((sec) => {
-              const isSelected = activeSubSection === sec.id;
-              const iconBg =
-                sec.tone === 'tertiary'
-                  ? 'bg-tertiary/15 text-tertiary group-hover:bg-tertiary group-hover:text-on-tertiary'
-                  : sec.tone === 'secondary'
-                  ? 'bg-secondary/15 text-secondary group-hover:bg-secondary group-hover:text-on-secondary'
-                  : 'bg-primary/15 text-primary group-hover:bg-primary group-hover:text-on-primary';
-
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => onSelectSubSection(isSelected ? 'prehlad' : sec.id)}
-                  className={`group text-left rounded-xl p-5 transition-all duration-200 flex items-start gap-4 shadow-md cursor-pointer ${
-                    isSelected
-                      ? 'bg-surface-container-high ring-1 ring-primary'
-                      : 'bg-surface-container hover:bg-surface-container-high'
-                  }`}
-                >
-                  <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${iconBg}`}
-                  >
-                    <span className="material-symbols-outlined">{sec.icon}</span>
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span
-                      className={`font-title-md text-title-md transition-colors ${
-                        isSelected
-                          ? 'text-primary'
-                          : 'text-on-surface group-hover:text-primary'
-                      }`}
-                    >
-                      {sec.title}
-                    </span>
-                    <span className="font-body-md text-body-md text-on-surface-variant line-clamp-2">
-                      {sec.subtitle}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {PLANNER_LINKS.map((item) => {
-              const isSelected = activeSubSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelectSubSection(isSelected ? 'prehlad' : item.id)}
-                  className={`group text-left rounded-xl p-5 transition-colors flex items-center justify-between gap-4 cursor-pointer ${
-                    isSelected
-                      ? 'bg-surface-container-high ring-1 ring-primary'
-                      : 'bg-surface-container-high/60 hover:bg-surface-container-high'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-primary">{item.icon}</span>
-                    <div className="flex flex-col">
-                      <span className="font-title-md text-title-md text-on-surface">
-                        {item.title}
-                      </span>
-                      <span className="font-label-sm text-label-sm text-on-surface-variant">
-                        {item.subtitle}
-                      </span>
-                    </div>
-                  </div>
-                  <span className="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">
-                    arrow_forward
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Interactive Sub-section Detail Panel */}
-          <AnimatePresence mode="wait">
-            {activeSubSection !== 'prehlad' && (
-              <motion.div
-                key={activeSubSection}
-                id="sky-subsection-detail"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: OPTIC_EASE }}
-                className="scroll-mt-24 bg-surface-container rounded-xl p-6 lg:p-8 shadow-xl border border-outline-variant/25 flex flex-col gap-space-md mt-2"
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide border ${
+                  weather.isFallback
+                    ? 'bg-red-950/50 border-red-500/40 text-red-200'
+                    : weather.isGood
+                    ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                    : 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+                }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-col gap-1">
-                    <span className="font-label-sm text-label-sm text-primary uppercase">
-                      Vybraná sekcia oblohy
-                    </span>
-                    <h3 className="font-headline-md text-headline-md text-on-surface">
-                      {selectedHub?.title ||
-                        PLANNER_LINKS.find((p) => p.id === activeSubSection)?.title}
-                    </h3>
-                  </div>
-                <button
-                  type="button"
-                  onClick={() => onSelectSubSection('prehlad')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-md text-label-md transition-colors cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-base">close</span>
-                  <span>Zavrieť detail</span>
-                </button>
-              </div>
-
-              {selectedHub && (
-                <>
-                  <p className="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                    {selectedHub.summary}
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                    {selectedHub.highlights.map((h) => (
-                      <div
-                        key={h.name}
-                        className="bg-surface-container-low rounded-lg p-5 flex flex-col justify-between gap-3"
-                      >
-                        <div className="flex flex-col gap-1">
-                          <span className="font-title-md text-title-md text-on-surface">
-                            {h.name}
-                          </span>
-                          <p className="font-body-md text-body-md text-on-surface-variant">
-                            {h.detail}
-                          </p>
-                        </div>
-                        <span className="font-label-sm text-label-sm text-primary uppercase">
-                          {h.eyepiece}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {activeSubSection === 'kalendar' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                  {CALENDAR_EVENTS.map((ev) => (
-                    <div
-                      key={ev.title}
-                      className="bg-surface-container-low rounded-lg p-5 flex flex-col gap-2"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-xs text-primary font-label-sm uppercase">
-                        <span>{ev.date}</span>
-                        <span>{ev.type}</span>
-                      </div>
-                      <h4 className="font-title-lg text-title-lg text-on-surface">{ev.title}</h4>
-                      <p className="font-body-md text-body-md text-on-surface-variant">{ev.note}</p>
-                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tabular-nums pt-1">
-                        Pozorovacie okno: {ev.window}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeSubSection === 'podmienky-pocasie' && (
-                <div className="flex flex-col gap-space-md pt-2">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-col gap-1">
-                      <p className="font-body-md text-body-md text-on-surface-variant">
-                        {weather.isFallback
-                          ? 'Dáta počasia nedostupné (Open-Meteo offline)'
-                          : weather.isStale
-                          ? `Zastarané údaje Open-Meteo (posledná aktualizácia ${weather.lastUpdated ?? '—'})`
-                          : `Open-Meteo · Arnutovce (aktualizované o ${weather.lastUpdated ?? 'teraz'})`}{' '}
-                        · Stav:{' '}
-                        <strong
-                          className={
-                            weather.isFallback
-                              ? 'text-error'
-                              : weather.isStale
-                              ? 'text-tertiary'
-                              : weather.isGood
-                              ? 'text-primary'
-                              : 'text-error'
-                          }
-                        >
-                          {weather.statusLabel}
-                        </strong>
-                      </p>
-                      {weather.error && (
-                        <p className="text-xs text-error font-body-md">{weather.error}</p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onRefreshWeather}
-                      disabled={weather.loading}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      <span className="material-symbols-outlined text-base">refresh</span>
-                      <span>{weather.loading ? 'Načítavam...' : 'Aktualizovať počasie'}</span>
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                    <div className="bg-surface-container-low rounded-lg p-4">
-                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                        Teplota
-                      </span>
-                      <div className="font-headline-sm text-headline-sm text-on-surface tabular-nums mt-1">
-                        {weather.temperature}
-                      </div>
-                    </div>
-                    <div className="bg-surface-container-low rounded-lg p-4">
-                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                        Oblačnosť
-                      </span>
-                      <div className="font-headline-sm text-headline-sm text-primary tabular-nums mt-1">
-                        {weather.clouds}
-                      </div>
-                    </div>
-                    <div className="bg-surface-container-low rounded-lg p-4">
-                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                        Vlhkosť
-                      </span>
-                      <div className="font-headline-sm text-headline-sm text-on-surface tabular-nums mt-1">
-                        {weather.humidity}
-                      </div>
-                    </div>
-                    <div className="bg-surface-container-low rounded-lg p-4">
-                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                        Vietor
-                      </span>
-                      <div className="font-headline-sm text-headline-sm text-on-surface tabular-nums mt-1">
-                        {weather.wind}
-                      </div>
-                    </div>
-                    <div className="bg-surface-container-low rounded-lg p-4">
-                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                        Tlak
-                      </span>
-                      <div className="font-headline-sm text-headline-sm text-on-surface tabular-nums mt-1">
-                        {weather.pressure}
-                      </div>
-                    </div>
-                    <div className="bg-surface-container-low rounded-lg p-4">
-                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                        Viditeľnosť
-                      </span>
-                      <div className="font-headline-sm text-headline-sm text-on-surface tabular-nums mt-1">
-                        {weather.visibility}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeSubSection === 'kde-pozorovat' && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                  {OBSERVATION_SPOTS.map((spot) => (
-                    <div
-                      key={spot.name}
-                      className="bg-surface-container-low rounded-lg p-5 flex flex-col gap-2"
-                    >
-                      <span className="font-label-sm text-label-sm text-primary uppercase tabular-nums">
-                        {spot.bortle}
-                      </span>
-                      <h4 className="font-title-lg text-title-lg text-on-surface">{spot.name}</h4>
-                      <p className="font-body-md text-body-md text-on-surface-variant">
-                        {spot.desc}
-                      </p>
-                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase pt-1">
-                        {spot.horizon}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-          )}
-          </AnimatePresence>
-        </div>
-      </section>
-
-      {/* Orion Sky Monitor (Etapa 1) */}
-      <OrionSkyMonitor
-        id="orion-sky-monitor"
-        weather={weather}
-        onRefreshWeather={onRefreshWeather}
-      />
-
-      {/* Orion Sky Intelligence (Etapa 2) */}
-      <OrionSkyIntelligence
-        id="orion-sky-intelligence"
-        weather={weather}
-        onRefreshWeather={onRefreshWeather}
-        onNavigate={onNavigate}
-      />
-
-      {/* Stage 3: Orion Astro Observatory Advanced Modules */}
-      <div className="max-w-7xl mx-auto px-margin py-space-xl flex flex-col gap-12 w-full">
-        <OrionInteractiveSkyMap
-          highlightedArticleId={focusedMapArticleId}
-          onOpenArticle={(art) => onNavigate('encyklopedia', { encyclopediaArticleId: art.id })}
-        />
-        <OrionSolarSystem3D />
-        <OrionTelescopeGuide
-          onOpenArticle={(art) => onNavigate('encyklopedia', { encyclopediaArticleId: art.id })}
-        />
-        <OrionAstrophotographyPlanner weather={weather} />
-        <OrionJournalAndCatalog
-          onOpenArticle={(art) => onNavigate('encyklopedia', { encyclopediaArticleId: art.id })}
-        />
-        <OrionAIAssistant weather={weather} onNavigate={onNavigate} />
-        <OrionAstroImageAnalyzer />
-        <OrionObservationReports />
-        <OrionStatsAndRecommendations
-          onOpenArticle={(art) => onNavigate('encyklopedia', { encyclopediaArticleId: art.id })}
-        />
-        <OrionAstroCalendar />
-      </div>
-
-      {/* Odporúčania pre ďalekohľad s nočnou oblohou v pozadí */}
-      <OrionParallaxSection
-        id="dnes-vecer"
-        bgImage={IMAGES.starrySkyEso}
-        bgAlt="Nočná hviezdna obloha nad observatóriom (ESO)"
-        photoCaption="Nočná obloha · Európske južné observatórium (ESO)"
-        speed={0.22}
-        overlayClassName="bg-gradient-to-b from-[#050814]/82 via-[#050814]/65 to-[#050814]/86"
-        className="py-space-xl border-t border-outline-variant/20"
-      >
-        <Reveal>
-        <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-lg">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
-            <div className="flex flex-col gap-space-xs">
-              <span className="font-label-sm text-label-sm text-[#f5cd58] uppercase">
-                Odporúčania pre ďalekohľad
+                {weather.isFallback ? 'Počasie nedostupné' : `${weather.clouds} oblačnosti · ${weather.temperature}`}
               </span>
-              <h2 className="font-headline-lg text-headline-lg text-[#f8fafc] astro-heading-shadow">
-                Čo je dnes večer najlepšie viditeľné
-              </h2>
-              <p className="font-body-md text-body-md text-[#cbd5e1] max-w-2xl">
-                Výber objektov optimalizovaný pre náš reflektor{' '}
-                <span className="text-[#f8fafc] font-title-md">Bresser Spica 130/650 EQ3</span> s
-                ohniskovou vzdialenosťou 650 mm.
+            </div>
+          </div>
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div className="flex flex-col gap-2 max-w-3xl">
+              <h1 className="font-headline-lg text-headline-lg text-[#f8fafc] tracking-tight">
+                {activeMeta.title}
+              </h1>
+              <p className="font-body-md text-body-md sm:text-body-lg text-[#cbd5e1]">
+                {activeMeta.subtitle}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {[
-                { key: 'all' as const, label: 'Všetky objekty' },
-                { key: 'planets' as const, label: 'Planéty a Mesiac' },
-                { key: 'deepsky' as const, label: 'Hlboký vesmír' },
-              ].map((tab) => {
-                const active = skyFilter === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setSkyFilter(tab.key)}
-                    className={`relative px-4 py-2 rounded-lg font-label-sm text-label-sm uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'text-on-primary'
-                        : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="sky-filter-pill"
-                        transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                        className="absolute inset-0 rounded-lg bg-primary pointer-events-none"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
-            {filteredObjects.map((obj) => {
-              const badgeColor =
-                obj.badgeTone === 'tertiary'
-                  ? 'text-tertiary'
-                  : obj.badgeTone === 'secondary'
-                  ? 'text-secondary'
-                  : 'text-primary';
-
-              return (
-                <motion.article
-                  key={obj.id}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.24, ease: OPTIC_EASE }}
-                  whileHover={{ y: -3 }}
-                  className="bg-surface-container rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group"
-                >
-                  <div className="relative h-52 overflow-hidden">
-                    <SmartImage
-                      src={obj.image}
-                      alt={obj.title}
-                      fallbackTitle={obj.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent" />
-                    <span
-                      className={`absolute top-4 left-4 px-3 py-1 rounded-lg bg-surface/85 backdrop-blur-md font-label-sm text-label-sm uppercase ${badgeColor}`}
-                    >
-                      {obj.badge}
-                    </span>
-                  </div>
-
-                  <div className="p-6 flex flex-col gap-space-sm flex-1 justify-between">
-                    <div className="flex flex-col gap-space-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-headline-md text-headline-md text-on-surface">
-                          {obj.title}
-                        </h3>
-                        <span className="font-label-sm text-label-sm text-primary tabular-nums shrink-0">
-                          {obj.timeWindow}
-                        </span>
-                      </div>
-                      <p className="font-body-md text-body-md text-on-surface-variant">
-                        {obj.desc}
-                      </p>
-                    </div>
-
-                    <div className="bg-surface-container-low rounded-lg p-3 flex flex-wrap items-center justify-between mt-2 gap-2">
-                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">
-                        {obj.eyepiece}
-                      </span>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const resolved = resolveEncyclopediaArticleId(obj.id);
-                            setFocusedMapArticleId(resolved);
-                            const mapEl = document.getElementById('interactive-sky-map');
-                            mapEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                          }}
-                          className="font-label-sm text-label-sm text-electric hover:underline uppercase cursor-pointer"
-                        >
-                          Mapa
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onNavigate('encyklopedia', {
-                              encyclopediaArticleId: resolveEncyclopediaArticleId(obj.id),
-                            })
-                          }
-                          className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary uppercase cursor-pointer"
-                        >
-                          Encyklopédia
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onSelectSubSection(obj.targetPath)}
-                          className="font-label-sm text-label-sm text-primary hover:underline uppercase cursor-pointer"
-                        >
-                          Detail
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </motion.article>
-              );
-            })}
-
-            {/* Live Observation Booking Card */}
-            <div className="bg-surface-container-high/60 rounded-xl p-6 flex flex-col justify-between gap-space-md">
-              <div className="flex flex-col gap-space-sm">
-                <span className="font-label-sm text-label-sm text-primary uppercase">
-                  Pozorovanie naživo
-                </span>
-                <h3 className="font-headline-md text-headline-md text-on-surface">
-                  Chcete tieto objekty vidieť vlastnými očami?
-                </h3>
-                <p className="font-body-md text-body-md text-on-surface-variant">
-                  Dohodnite si návštevu v Arnutovciach. Pripravíme Bresser Spica
-                  130/650 EQ3 a teplý čaj.
-                </p>
-              </div>
-              <motion.button
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
                 type="button"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => onNavigate('kontakt')}
-                className="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-title-md text-title-md px-5 py-3 rounded-lg transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                onClick={onRefreshWeather}
+                disabled={weather.loading}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[42px] rounded-lg bg-[#0D1323] hover:bg-[#172038] border border-[#334155] text-xs font-medium text-[#f8fafc] transition-colors cursor-pointer disabled:opacity-50"
               >
-                <span>Kontaktovať nás</span>
-                <span className="material-symbols-outlined text-lg">arrow_forward</span>
-              </motion.button>
+                <span className="material-symbols-outlined text-base text-[#F59E0B]" aria-hidden="true">
+                  refresh
+                </span>
+                <span>{weather.loading ? 'Načítavam...' : 'Aktualizovať počasie'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('pozorovanie-astrofotografia', { observingSection: 'planovac' })}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-lg bg-[#F59E0B] hover:bg-[#fbbf24] text-[#060913] text-xs font-semibold transition-colors cursor-pointer shadow-md"
+              >
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  photo_camera
+                </span>
+                <span>Plánovač pozorovania</span>
+              </button>
             </div>
           </div>
         </div>
-        </Reveal>
-      </OrionParallaxSection>
+      </header>
+
+      {/* Sticky Subpage Navigation Strip */}
+      <nav
+        aria-label="Podstránky sekcie Obloha dnes"
+        className="md:sticky md:top-16 z-30 bg-[#0D1323]/95 dark:bg-[#0D1323]/95 text-[#f8fafc] backdrop-blur-xl border-b border-[#1e293b]"
+      >
+        <div className="max-w-7xl mx-auto px-margin py-2 flex items-center gap-1 overflow-x-auto">
+          {SKY_SUBPAGES.map((tab) => {
+            const isActive = activeSubSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => onSelectSubSection(tab.id)}
+                className={`relative inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[38px] rounded-lg text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#F59E0B] ${
+                  isActive
+                    ? 'text-[#060913] font-semibold'
+                    : 'text-[#cbd5e1] hover:text-[#f8fafc] hover:bg-[#172038]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="sky-subpage-active-tab"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    className="absolute inset-0 rounded-lg bg-[#F59E0B] pointer-events-none"
+                  />
+                )}
+                <span
+                  className={`material-symbols-outlined text-[16px] relative z-10 ${
+                    isActive ? 'text-[#060913]' : 'text-[#F59E0B]'
+                  }`}
+                  aria-hidden="true"
+                >
+                  {tab.icon}
+                </span>
+                <span className="relative z-10">{tab.tabLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Active Focused Subpage Content */}
+      <div
+        id="sky-subpage-content"
+        className="max-w-7xl w-full mx-auto px-margin py-8 sm:py-10"
+      >
+        <motion.div
+          key={activeSubSection}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.14, ease: OPTIC_EASE }}
+          className="w-full"
+        >
+          {activeSubSection === 'prehlad' && <SkyOverviewSubpage {...sharedProps} />}
+          {activeSubSection === 'slnko' && <SkySunSubpage {...sharedProps} />}
+          {activeSubSection === 'mesiac' && <SkyMoonSubpage {...sharedProps} />}
+          {activeSubSection === 'planety' && <SkyPlanetsSubpage {...sharedProps} />}
+          {activeSubSection === 'astronomicke-ukazy' && <SkyEventsSubpage {...sharedProps} />}
+          {activeSubSection === 'pozorovacie-podmienky' && <SkyConditionsSubpage {...sharedProps} />}
+          {activeSubSection === 'suhvezdia' && <SkyConstellationsSubpage {...sharedProps} />}
+          {activeSubSection === 'meteoricke-roje' && <SkyMeteorShowersSubpage {...sharedProps} />}
+          {activeSubSection === 'astronomicky-kalendar' && <SkyCalendarSubpage {...sharedProps} />}
+          {activeSubSection === 'mapa-oblohy' && (
+            <SkyInteractiveMapSubpage
+              onNavigate={onNavigate}
+              focusedArticleId={focusedMapArticleId}
+            />
+          )}
+        </motion.div>
+      </div>
     </div>
   );
 }

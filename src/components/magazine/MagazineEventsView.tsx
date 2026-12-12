@@ -68,7 +68,7 @@ export function MagazineEventsOverview({
 
         <button
           type="button"
-          onClick={() => onNavigate('aktualne-na-oblohe', { skySection: 'kalendar' })}
+          onClick={() => onNavigate('aktualne-na-oblohe', { skySection: 'astronomicky-kalendar' })}
           className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-high border border-outline-variant/50 text-xs sm:text-sm font-medium text-on-surface hover:border-primary/60 transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">

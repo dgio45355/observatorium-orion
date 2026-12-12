@@ -383,7 +383,7 @@ export const LESSONS_COURSE_04: AcademyLesson[] = [
       { sk: 'Plejády sú obklopené jemnou modrastou reflexnou hmlovinou rozptyľujúcou svetlo mladých hviezd.', en: 'Pleiades stars illuminate wisps of bluish reflection dust.' },
     ],
     practicalTask: { sk: 'Pozrite si sekciu Hviezdokopy na stránke Obloha dnes.', en: 'Explore the Star Clusters section on Sky Tonight.' },
-    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'hviezdokopy', label: { sk: 'Hviezdokopy', en: 'Star Clusters' } },
+    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'mapa-oblohy', label: { sk: 'Mapa oblohy', en: 'Sky Map' } },
     summary: { sk: 'Poloha bodu odbočenia na H-R diagrame kopy je presnými kozmickými hodinami.', en: 'Cluster H-R turnoff points act as precise cosmic clocks.' },
     quiz: [
       {

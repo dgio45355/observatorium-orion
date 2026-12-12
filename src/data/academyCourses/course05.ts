@@ -68,7 +68,7 @@ export const LESSONS_COURSE_05: AcademyLesson[] = [
       { sk: 'Tím Event Horizon Telescope zachytil priamy obraz tieňa Sgr A* v roku 2022.', en: 'The EHT imaged Sagittarius A*’s shadow directly in 2022.' },
     ],
     practicalTask: { sk: 'Pozrite si sekciu Galaxie a hmloviny na stránke Obloha dnes.', en: 'Inspect Galaxies & Nebulae on Sky Tonight.' },
-    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'galaxie-hmloviny', label: { sk: 'Mliečna cesta & objekty', en: 'Milky Way & Deep Sky' } },
+    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'mapa-oblohy', label: { sk: 'Mapa oblohy', en: 'Sky Map' } },
     summary: { sk: 'Pás Mliečnej cesty na letnej oblohe je pohľadom zvnútra na rovinu nášho galaktického disku.', en: 'The summer Milky Way arch is our edge-on view through the galactic disk.' },
     quiz: [
       {

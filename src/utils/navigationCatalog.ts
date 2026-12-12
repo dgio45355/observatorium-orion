@@ -72,7 +72,7 @@ export const NAV_PAGE_CATALOG: NavPageEntry[] = [
     label: 'Obloha dnes',
     shortLabel: 'Obloha dnes',
     description: 'Interaktívna mapa oblohy, 3D slnečná sústava, planéty a počasie',
-    icon: 'night_sight_auto',
+    icon: 'explore',
     group: 'explore',
     keywords: ['aktualne na oblohe', 'planety', 'mesiac', 'efemeridy', 'hviezdy', 'pocasie'],
   },
@@ -293,19 +293,57 @@ export const ORDERED_FLOW_PAGES: MainPageId[] = [
   'kontakt',
 ];
 
-const SKY_SUBSECTION_LABELS: Record<SkySubSection, { label: string; desc: string; icon: string }> = {
-  prehlad: { label: 'Prehľad oblohy', desc: 'Rýchly prehľad dnešnej noci', icon: 'dashboard' },
-  objekty: { label: 'Objekty na oblohe', desc: 'Zoznam cieľov vhodných pre teleskop', icon: 'auto_awesome' },
-  'planety-mesiac': { label: 'Planéty a Mesiac', desc: 'Jupiter, Saturn, krátery a mesačné fázy', icon: 'public' },
-  slnko: { label: 'Slnko', desc: 'Slnečné škvrny a bezpečný solárny filter', icon: 'wb_sunny' },
-  'hviezdy-suhvezdia': { label: 'Hviezdy a súhvezdia', desc: 'Orión, dvojhviezdy a orientácia', icon: 'star' },
-  'galaxie-hmloviny': { label: 'Galaxie a hmloviny', desc: 'M42, Andromeda M31 a hlboký vesmír', icon: 'cyclone' },
-  hviezdokopy: { label: 'Hviezdokopy', desc: 'Plejády M45 a guľová kopa M13', icon: 'grain' },
-  'komety-asteroidy': { label: 'Kométy a asteroidy', desc: 'Aktuálne prelety, ISS a jasné asteroidy', icon: 'rocket_launch' },
-  'astronomicke-ukazy': { label: 'Astronomické úkazy', desc: 'Konjunkcie, meteorické roje a zatmenia', icon: 'flare' },
-  kalendar: { label: 'Kalendár úkazov', desc: 'Plán pozorovaní na najbližšie mesiace', icon: 'calendar_month' },
-  'podmienky-pocasie': { label: 'Podmienky a počasie', desc: 'Živá oblačnosť, seeing a teplota v Arnutovciach', icon: 'thermostat' },
-  'kde-pozorovat': { label: 'Kde pozorovať', desc: 'Pozorovacie miesta v Arnutovciach a okolí', icon: 'location_on' },
+export const SKY_SUBSECTION_LABELS: Record<SkySubSection, { label: string; desc: string; icon: string }> = {
+  prehlad: {
+    label: 'Prehľad oblohy',
+    desc: 'Aktuálny súhrn noci nad Arnutovcami, najjasnejšie ciele a astronomické okno',
+    icon: 'dashboard',
+  },
+  slnko: {
+    label: 'Slnko',
+    desc: 'Východ, západ, slnečné poludnie, občiansky/nautický/astronomický súmrak a bezpečnosť',
+    icon: 'wb_sunny',
+  },
+  mesiac: {
+    label: 'Mesiac',
+    desc: 'Aktuálna fáza, osvetlenie, vek Mesiaca, východy/západy a kalendár lunárnych fáz',
+    icon: 'dark_mode',
+  },
+  planety: {
+    label: 'Planéty',
+    desc: 'Aktuálne súradnice Merkúra, Venuše, Marsu, Jupitera, Saturnu, Uránu a Neptúna + 3D model',
+    icon: 'public',
+  },
+  'astronomicke-ukazy': {
+    label: 'Astronomické úkazy',
+    desc: 'Aktívne astronomické upozornenia, konjunkcie, opozície, zatmenia a slnovraty',
+    icon: 'flare',
+  },
+  'pozorovacie-podmienky': {
+    label: 'Pozorovacie podmienky',
+    desc: 'Živá telemetria Open-Meteo, Seeing, priezračnosť oblohy a 7-dňová predpoveď',
+    icon: 'thermostat',
+  },
+  suhvezdia: {
+    label: 'Súhvezdia',
+    desc: 'Súhvezdia viditeľné dnes večer nad Arnutovcami s atlasom najjasnejších objektov',
+    icon: 'star',
+  },
+  'meteoricke-roje': {
+    label: 'Meteorické roje',
+    desc: 'Ročný katalóg hlavných meteorických rojov, ZHR, rýchlosti a podmienky podľa Mesiaca',
+    icon: 'auto_awesome',
+  },
+  'astronomicky-kalendar': {
+    label: 'Astronomický kalendár',
+    desc: 'Mesačný lunárny kalendár a celoročný prehľad kľúčových úkazov na oblohe',
+    icon: 'calendar_month',
+  },
+  'mapa-oblohy': {
+    label: 'Interaktívna mapa oblohy',
+    desc: 'Polárna a projekčná mapa oblohy nad Arnutovcami a odporúčania okulárov',
+    icon: 'travel_explore',
+  },
 };
 
 const OBSERVING_SUBSECTION_LABELS: Record<
@@ -525,7 +563,9 @@ export const ALL_NAV_SEARCH_TARGETS: NavSearchTarget[] = [
 
 const CURATED_DEFAULT_IDS = [
   'page:aktualne-na-oblohe',
-  'sky:podmienky-pocasie',
+  'sky:pozorovacie-podmienky',
+  'sky:planety',
+  'sky:mapa-oblohy',
   'obs:planovac',
   'page:encyklopedia',
   'enc:atlas',
@@ -810,3 +850,216 @@ export function getAdjacentFlowPages(currentPage: MainPageId): {
     next: nextId ? PAGE_ENTRY_MAP[nextId] : undefined,
   };
 }
+
+export interface PageSeoMetadata {
+  title: string;
+  description: string;
+}
+
+const ACADEMY_SECTION_SEO: Record<AcademySectionId, { label: string; desc: string }> = {
+  overview: {
+    label: 'Centrum Akadémie Orion',
+    desc: 'Komplexná astronomická akadémia s 10 kurzami, pojmovou mapou vesmíru, 3D simuláciami a testami.',
+  },
+  'concept-map': {
+    label: 'Pojmová mapa vesmíru',
+    desc: 'Interaktívna sieť 83 astronomických pojmov a vedeckých väzieb v Akadémii Orion.',
+  },
+  fields: {
+    label: 'Odbory astronómie',
+    desc: 'Prehľad odborov astronómie a astrofyziky v Akadémii Orion.',
+  },
+  courses: {
+    label: 'Kurzy a lekcie (100 lekcií)',
+    desc: 'Štruktúrovaných 10 astronomických kurzov od orientácie na oblohe po relativitu.',
+  },
+  'my-study': {
+    label: 'Moje štúdium',
+    desc: 'Osobný študijný pokrok, rozčítané lekcie a splnené úlohy v Akadémii Orion.',
+  },
+  exams: {
+    label: 'Skúšky a testy',
+    desc: 'Kurzové testy a záverečná skúška Akadémie Orion.',
+  },
+  lab: {
+    label: 'Laboratórium Orion',
+    desc: 'Interaktívne fyzikálne a optické simulácie ďalekohľadov, dráh a exoplanét.',
+  },
+  practical: {
+    label: 'Praktické pozorovacie úlohy',
+    desc: 'Úlohy spájajúce teóriu Akadémie Orion s reálnym pozorovaním oblohy.',
+  },
+  library: {
+    label: 'Študijná knižnica & Zbierka',
+    desc: 'Odborné materiály, vzorce a referenčná zbierka objektov Akadémie Orion.',
+  },
+  'ai-teacher': {
+    label: 'Orion AI učiteľ',
+    desc: 'Osobný astronomický AI mentor pre vysvetlenie postupov a astrofyziky.',
+  },
+  projects: {
+    label: 'Vedecké projekty',
+    desc: 'Študentské a pozorovateľské projekty v Akadémii Orion.',
+  },
+  certificates: {
+    label: 'Certifikáty Akadémie',
+    desc: 'Prehľad a overenie získaných certifikátov Akadémie Orion.',
+  },
+  achievements: {
+    label: 'Úspechy a odznaky',
+    desc: 'Prehľad splnených míľnikov a odznakov v Akadémii Orion.',
+  },
+  settings: {
+    label: 'Nastavenia & Export štúdia',
+    desc: 'Nastavenia študijného profilu a export údajov z Akadémie Orion.',
+  },
+};
+
+export function getPageSeoMetadata(input: BreadcrumbInput): PageSeoMetadata {
+  const suffix = 'Observatórium Orion – Arnutovce';
+
+  if (input.currentPage === 'domov') {
+    return {
+      title: 'Observatórium Orion – Arnutovce | Digitálne planetárium, Akadémia & Encyklopédia',
+      description:
+        'Amatérske observatórium v Arnutovciach na Spiši: aktuálna obloha dnes, pozorovacie podmienky, Vesmírna encyklopédia, Akadémia Orion a odborný magazín.',
+    };
+  }
+
+  if (input.currentPage === 'aktualne-na-oblohe') {
+    const sec = input.skySection || 'prehlad';
+    const meta = SKY_SUBSECTION_LABELS[sec];
+    return {
+      title: `${meta.label} · Obloha dnes · ${suffix}`,
+      description: `${meta.desc} – výpočty pre Arnutovce (48.99° N, 20.53° E).`,
+    };
+  }
+
+  if (input.currentPage === 'pozorovanie-astrofotografia') {
+    const sec = input.observingSection || 'prehlad';
+    const meta = OBSERVING_SUBSECTION_LABELS[sec];
+    return {
+      title:
+        sec === 'prehlad'
+          ? `Pozorovanie a astrofotografia · ${suffix}`
+          : `${meta.label} · Pozorovanie · ${suffix}`,
+      description: meta.desc,
+    };
+  }
+
+  if (input.currentPage === 'komunita') {
+    const sec = input.communitySection || 'prehlad';
+    const meta = COMMUNITY_SUBSECTION_LABELS[sec];
+    return {
+      title:
+        sec === 'prehlad'
+          ? `Komunita a zážitok z astronómie · ${suffix}`
+          : `${meta.label} · Komunita · ${suffix}`,
+      description: meta.desc,
+    };
+  }
+
+  if (input.currentPage === 'orion-academy') {
+    const sec = input.academySection || 'overview';
+    const meta = ACADEMY_SECTION_SEO[sec] || ACADEMY_SECTION_SEO.overview;
+    return {
+      title: `${meta.label} · Akadémia Orion · ${suffix}`,
+      description: meta.desc,
+    };
+  }
+
+  if (input.currentPage === 'lesson-detail') {
+    const num = input.lessonId ?? 1;
+    return {
+      title: `Lekcia ${num} · Akadémia Orion · ${suffix}`,
+      description: `Študijná lekcia č. ${num} z kurzu Akadémie Orion s tromi úrovňami výkladu, pojmami a overovacím kvízom.`,
+    };
+  }
+
+  if (input.currentPage === 'encyklopedia') {
+    if (input.encyclopediaArticleId) {
+      return {
+        title: `${input.encyclopediaArticleId} · Vesmírna encyklopédia · ${suffix}`,
+        description: `Encyklopedický profil vesmírneho objektu (${input.encyclopediaArticleId}) s parametrami pre amatérske pozorovanie.`,
+      };
+    }
+    if (input.encyclopediaHubMode === 'atlas') {
+      return {
+        title: `Astronomický atlas (88 súhvezdí) · Vesmírna encyklopédia · ${suffix}`,
+        description: 'Súradnicový atlas oblohy RA/Dec a prehľad všetkých 88 oficiálnych súhvezdí IAU.',
+      };
+    }
+    if (input.encyclopediaHubMode === 'science') {
+      return {
+        title: `Vedecké údaje a tabuľky · Vesmírna encyklopédia · ${suffix}`,
+        description: 'Fyzikálne tabuľky, štatistiky katalógu a odborné referencie objektov.',
+      };
+    }
+    if (input.encyclopediaCategory && input.encyclopediaCategory !== 'all') {
+      return {
+        title: `Kategória ${input.encyclopediaCategory} · Vesmírna encyklopédia · ${suffix}`,
+        description: `Objekty kategórie ${input.encyclopediaCategory} vo Vesmírnej encyklopédii Observatória Orion.`,
+      };
+    }
+  }
+
+  if (input.currentPage === 'magazin') {
+    if (input.magazineView === 'events') {
+      return {
+        title: `Astronomické dianie a udalosti · Magazín · ${suffix}`,
+        description: 'Overené astronomické udalosti, zatmenia, opozície planét a pozorovacie termíny.',
+      };
+    }
+    if (input.magazineView === 'favorites') {
+      return {
+        title: `Obľúbené články · Astronomický magazín · ${suffix}`,
+        description: 'Vami uložené články z Astronomického magazínu Observatória Orion.',
+      };
+    }
+    if (input.magazineView === 'admin') {
+      return {
+        title: `Redakčná administrácia · Astronomický magazín · ${suffix}`,
+        description: 'Interná redakčná správa článkov Astronomického magazínu.',
+      };
+    }
+    if (input.magazineView === 'category' && input.magazineCategoryTitle) {
+      return {
+        title: `${input.magazineCategoryTitle} · Astronomický magazín · ${suffix}`,
+        description: `Odborné články z rubriky ${input.magazineCategoryTitle} v Astronomickom magazíne Observatória Orion.`,
+      };
+    }
+    if (input.magazineView === 'event-detail' && input.magazineEventTitle) {
+      return {
+        title: `${input.magazineEventTitle} · Udalosti · ${suffix}`,
+        description: `Podrobnosti astronomickej udalosti ${input.magazineEventTitle} a podmienky viditeľnosti na Spiši.`,
+      };
+    }
+    return {
+      title: `Astronomický magazín · ${suffix}`,
+      description:
+        'Objavuj vesmír, spoznávaj najnovšie astronomické objavy a sleduj fascinujúce príbehy z kozmu v Astronomickom magazíne Observatória Orion.',
+    };
+  }
+
+  if (input.currentPage === 'profil' && input.profileUsername) {
+    return {
+      title: `Profil @${input.profileUsername} · ${suffix}`,
+      description: `Verejný pozorovateľský profil člena @${input.profileUsername} v komunite Observatória Orion.`,
+    };
+  }
+
+  const entry = PAGE_ENTRY_MAP[input.currentPage];
+  if (entry) {
+    return {
+      title: `${entry.label} · ${suffix}`,
+      description: entry.description,
+    };
+  }
+
+  return {
+    title: suffix,
+    description:
+      'Amatérske observatórium, Akadémia Orion, astronomická encyklopédia a virtuálne planetárium v Arnutovciach na Spiši.',
+  };
+}
+

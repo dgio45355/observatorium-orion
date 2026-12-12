@@ -169,17 +169,16 @@ export function MagazineAdminPanel({
     async function verifySession() {
       try {
         const token = sessionStorage.getItem('orion_admin_jwt');
-        const res = await fetch(apiUrl('/api/admin/verify'), {
-          method: 'POST',
+        const res = await fetch(apiUrl('/api/admin/session'), {
+          method: 'GET',
           headers: {
-            'Content-Type': 'application/json',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
           credentials: 'include',
         });
         if (res.ok) {
           const data = await res.json();
-          if (mounted && data.ok) {
+          if (mounted && data.ok && data.authenticated) {
             setIsAuthenticated(true);
             onSignInAdmin();
             fetchAuditLogs(token);

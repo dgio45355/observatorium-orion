@@ -177,7 +177,7 @@ export function CommunityChallengesSection({ onNavigate }: CommunitySectionBaseP
         <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
-            onClick={() => onNavigate('aktualne-na-oblohe', { skySection: 'kalendar' })}
+            onClick={() => onNavigate('aktualne-na-oblohe', { skySection: 'astronomicky-kalendar' })}
             className="px-4 py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-electric border border-electric/30 telemetry-label cursor-pointer"
           >
             Kalendár úkazov

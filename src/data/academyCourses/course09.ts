@@ -248,7 +248,7 @@ export const LESSONS_COURSE_09: AcademyLesson[] = [
       { sk: 'Komunikačné oneskorenie rádiového signálu k Marsu trvá 4 až 24 minút jedným smerom, preto rovery musia jazdiť autonómne.', en: '4–24 minute one-way light delay requires autonomous rover hazard avoidance.' },
     ],
     practicalTask: { sk: 'Pozrite si aktuálnu polohu Mesiaca a Marsu na stránke Obloha dnes.', en: 'Check Moon and Mars visibility tonight in Planets & Moon.' },
-    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'planety-mesiac', label: { sk: 'Mesiac & Mars dnes', en: 'Moon & Mars Tonight' } },
+    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'planety', label: { sk: 'Mesiac & Mars dnes', en: 'Moon & Mars Tonight' } },
     summary: { sk: 'Robotické laboratóriá pripravujú vedeckú aj technickú cestu budúcej ľudskej výprave.', en: 'Robotic rovers lay the geological and operational groundwork for human voyages.' },
     quiz: [
       {
@@ -338,7 +338,7 @@ export const LESSONS_COURSE_09: AcademyLesson[] = [
       { sk: 'Kľúčom k záchrane je včasné zistenie roky vopred — stačí potom nepatrná odchýlka rýchlosti o mm/s.', en: 'Years of advance warning turn a millimeter-per-second nudge into an Earth miss.' },
     ],
     practicalTask: { sk: 'Pozrite si sekciu Kométy a asteroidy na stránke Obloha dnes.', en: 'Browse Comets & Asteroids on Sky Tonight.' },
-    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'komety-asteroidy', label: { sk: 'Kométy a asteroidy', en: 'Comets & Asteroids' } },
+    practicalTaskTarget: { page: 'aktualne-na-oblohe', skySection: 'astronomicke-ukazy', label: { sk: 'Astronomické úkazy', en: 'Sky Events' } },
     summary: { sk: 'Včasná detekcia oblohy a kinetický zásah robia z planetárnej obrany riešiteľnú výzvu.', en: 'Early sky surveys paired with kinetic impactors make asteroid risk manageable.' },
     quiz: [
       {
